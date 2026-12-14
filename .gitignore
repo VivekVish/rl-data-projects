@@ -1,0 +1,12 @@
+.venv/
+.cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# large artifacts (model checkpoints, caches) stay local; small JSON results are committed
+runs/**/checkpoints/
+runs/_cache/
+*.safetensors
+*.pt

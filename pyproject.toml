@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rl-data-projects"
+version = "0.1.0"
+description = "Three representative RL-data research projects: an open-ended eval, a training-method comparison, and the experiment tool they run on"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy",
+  "scipy",
+  "pandas",
+  "pyyaml",
+  "click",
+  "jinja2",
+]
+
+[project.optional-dependencies]
+ml = [
+  "torch",
+  "transformers",
+  "datasets",
+  "scikit-learn",
+  "rouge-score",
+  "sentencepiece",
+  "matplotlib",
+]
+claude = ["anthropic"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+runlab = "runlab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "slow: loads a real pretrained model from the local Hugging Face cache",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
