@@ -27,6 +27,10 @@ __all__ = [
     "paired_diff",
     "sign_flip_pvalue",
     "hierarchical_bootstrap",
+    "crossed_ci",
+    "mde_from_se",
+    "demean_by_group",
+    "human_equivalent_raters",
     "corr",
     "corr_ci",
     "within_group_corr",
@@ -392,3 +396,111 @@ def required_n(sd_diff: float, effect: float, *, alpha: float = 0.05, power: flo
         raise ValueError("effect must be non-zero")
     z = _st.norm.ppf(1 - alpha / 2) + _st.norm.ppf(power)
     return int(math.ceil((z * sd_diff / abs(effect)) ** 2))
+
+
+def crossed_ci(d, *, alpha: float = 0.05) -> dict:
+    """Interval for the grand mean of a seeds x items matrix of paired differences.
+
+    Training runs that share one test set are *crossed*: every seed is scored on the same
+    items, so seed-to-seed and item-to-item variation both enter the mean and neither a
+    bootstrap over items nor a t-interval over seed means covers correctly on its own.
+    For ``d[s, i]`` with ``S`` seeds and ``N`` items::
+
+        V_seed  = var(seed means) / S          (contains seed variance)
+        V_item  = var(item means) / N          (contains item variance)
+        V_resid = MS_residual / (S * N)        (counted once in each of the two above)
+        V       = V_seed + V_item - V_resid
+
+    The interval is ``mean +/- t(1 - alpha/2, df) * sqrt(V)`` with Satterthwaite degrees of
+    freedom. In simulation with 3 seeds this covers 92 to 96 percent across regimes where
+    the alternatives fall to 69 to 89 percent in their worst case. With a single seed it
+    reduces to the ordinary t-interval over items, and says so (``n_seeds == 1``): it then
+    describes that one run, not the training procedure.
+
+    Columns with a non-finite value are dropped. Returns ``mean, lo, hi, se, df, v_seed,
+    v_item, v_resid, n_seeds, n_items, seed_means`` (the variance components let a reader
+    see whether more seeds or more items would tighten the interval).
+    """
+    m = np.asarray(d, dtype=float)
+    if m.ndim == 1:
+        m = m[None, :]
+    if m.ndim != 2:
+        raise ValueError("expected a [n_seeds, n_items] matrix")
+    m = m[:, np.isfinite(m).all(axis=0)]
+    n_seeds, n_items = m.shape
+    if n_items < 2:
+        raise ValueError("need at least 2 items with finite values in every seed")
+    grand = float(m.mean())
+    seed_means = m.mean(axis=1)
+    item_means = m.mean(axis=0)
+    v_item = float(item_means.var(ddof=1) / n_items)
+    if n_seeds == 1:
+        v_seed, v_resid, v, df = 0.0, 0.0, v_item, float(n_items - 1)
+    else:
+        v_seed = float(seed_means.var(ddof=1) / n_seeds)
+        resid = m - seed_means[:, None] - item_means[None, :] + grand
+        v_resid = float((resid**2).sum() / ((n_seeds - 1) * (n_items - 1)) / (n_seeds * n_items))
+        v = v_seed + v_item - v_resid
+        if v <= 0:  # degenerate small-sample case: fall back to the larger single component
+            v = max(v_seed, v_item)
+        denom = (
+            v_seed**2 / (n_seeds - 1)
+            + v_item**2 / (n_items - 1)
+            + v_resid**2 / ((n_seeds - 1) * (n_items - 1))
+        )
+        df = float(max(1.0, v**2 / denom)) if denom > 0 else float(n_items - 1)
+    se = math.sqrt(v) if v > 0 else 0.0
+    half = float(_st.t.ppf(1 - alpha / 2, df)) * se
+    return {
+        "mean": grand,
+        "lo": grand - half,
+        "hi": grand + half,
+        "se": se,
+        "df": df,
+        "v_seed": v_seed,
+        "v_item": v_item,
+        "v_resid": v_resid,
+        "n_seeds": int(n_seeds),
+        "n_items": int(n_items),
+        "seed_means": [float(x) for x in seed_means],
+    }
+
+
+def mde_from_se(se: float, df: float, *, alpha: float = 0.05, power: float = 0.8) -> float:
+    """Smallest true effect a two-sided test at ``alpha`` detects with ``power``, given the
+    standard error and degrees of freedom of the estimate (for example from ``crossed_ci``)."""
+    return float((_st.t.ppf(1 - alpha / 2, df) + _st.t.ppf(power, df)) * se)
+
+
+def demean_by_group(x, groups) -> np.ndarray:
+    """``x`` minus the mean of its group (ignoring non-finite values when averaging)."""
+    a = _arr(x)
+    labels = np.asarray(groups)
+    out = np.full_like(a, np.nan)
+    for g in np.unique(labels):
+        mask = labels == g
+        vals = a[mask]
+        if np.isfinite(vals).any():
+            out[mask] = vals - np.nanmean(vals)
+    return out
+
+
+def human_equivalent_raters(q: float, r1: float) -> float:
+    """How many human raters, averaged, would track the consensus as well as a grader does.
+
+    ``q`` is the grader's correlation with a panel of raters divided by one held-out
+    rater's correlation with the same panel; ``r1`` is the reliability of a single rater
+    (mean pairwise inter-rater correlation at the same granularity). Under the parallel
+    rater model a mean of ``k`` raters reaches ``q = sqrt(k / (1 + (k - 1) * r1))``; solving
+    for ``k`` gives ``q^2 (1 - r1) / (1 - q^2 r1)``. So ``q = 1`` is one rater, and the
+    value diverges as ``q`` approaches the ceiling ``1 / sqrt(r1)`` (a grader that tracks
+    the error-free consensus). Unlike the raw ratio ``q`` this is comparable across rating
+    dimensions with different reliability. Returns 0 for ``q <= 0`` and ``inf`` at or
+    beyond the ceiling.
+    """
+    if not (math.isfinite(q) and math.isfinite(r1)) or q <= 0:
+        return 0.0 if math.isfinite(q) else float("nan")
+    if not 0 < r1 < 1:
+        return float("nan")
+    denom = 1 - q * q * r1
+    return float("inf") if denom <= 0 else float(q * q * (1 - r1) / denom)

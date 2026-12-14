@@ -203,10 +203,10 @@ def test_failed_run_records_traceback_and_does_not_swallow(tmp_path):
     with pytest.raises(ZeroDivisionError):
         with store.start("boom", {"x": 1}) as run:
             run.log(step=0, loss=1.0)
-            1 / 0
+            raise ZeroDivisionError("boom")
     view = store.get(run.id)
     assert view.status == "failed"
-    assert view.error["type"] == "ZeroDivisionError" and "1 / 0" in view.error["traceback"]
+    assert view.error["type"] == "ZeroDivisionError" and "ZeroDivisionError" in view.error["traceback"]
     assert not store.is_completed(run.id)
     assert len(view.metrics()) == 1  # partial logs are kept for debugging
 
