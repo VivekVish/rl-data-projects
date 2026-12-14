@@ -143,3 +143,55 @@ def test_mde_and_required_n_are_inverse():
     n = stats.required_n(sd, 0.1)
     assert stats.mde(sd, n) <= 0.1 < stats.mde(sd, n - 5)
     assert stats.mde(sd, 0) == float("inf")
+
+
+def test_crossed_ci_matches_variance_components_and_covers():
+    from runlab.stats import crossed_ci, mde_from_se
+
+    rng = np.random.default_rng(0)
+    covered = {"seed_noise": 0, "item_noise": 0}
+    n_sim = 400
+    for regime, (sd_seed, sd_item) in {"seed_noise": (1.0, 0.3), "item_noise": (0.05, 1.0)}.items():
+        for _ in range(n_sim):
+            d = rng.normal(0, sd_seed, (3, 1)) + rng.normal(0, sd_item, (1, 60)) + rng.normal(0, 1.0, (3, 60))
+            out = crossed_ci(d)
+            covered[regime] += out["lo"] <= 0 <= out["hi"]
+    # nominal 95 percent; the reviewer's simulation found 92 to 96 across regimes with 3 seeds
+    assert 0.90 <= covered["seed_noise"] / n_sim <= 0.99
+    assert 0.90 <= covered["item_noise"] / n_sim <= 0.99
+
+    d = rng.normal(0.5, 1.0, (4, 200))
+    out = crossed_ci(d)
+    assert out["n_seeds"] == 4 and out["n_items"] == 200 and len(out["seed_means"]) == 4
+    assert out["lo"] < out["mean"] < out["hi"] and abs(out["mean"] - d.mean()) < 1e-12
+    assert math.isclose(out["se"] ** 2, out["v_seed"] + out["v_item"] - out["v_resid"], rel_tol=1e-9)
+    assert mde_from_se(out["se"], out["df"]) > 2.5 * out["se"]
+
+
+def test_crossed_ci_single_seed_is_item_t_interval_and_drops_nan_columns():
+    from scipy import stats as st
+
+    from runlab.stats import crossed_ci
+
+    rng = np.random.default_rng(1)
+    x = rng.normal(0.2, 1.0, 50)
+    out = crossed_ci(x)
+    lo, hi = st.t.interval(0.95, 49, loc=x.mean(), scale=st.sem(x))
+    assert out["n_seeds"] == 1 and math.isclose(out["lo"], lo, rel_tol=1e-9) and math.isclose(out["hi"], hi, rel_tol=1e-9)
+    d = rng.normal(0, 1, (3, 10))
+    d[1, 4] = np.nan
+    assert crossed_ci(d)["n_items"] == 9
+
+
+def test_human_equivalent_raters_and_demean():
+    from runlab.stats import demean_by_group, human_equivalent_raters
+
+    assert math.isclose(human_equivalent_raters(1.0, 0.5), 1.0)
+    # a mean of k parallel raters has q = sqrt(k / (1 + (k - 1) r1)); the formula inverts it
+    for k, r1 in [(2, 0.4), (3, 0.65), (5, 0.2)]:
+        q = math.sqrt(k / (1 + (k - 1) * r1))
+        assert math.isclose(human_equivalent_raters(q, r1), k, rel_tol=1e-9)
+    assert human_equivalent_raters(0.8, 0.43) < 0.6  # a ratio of 0.8 is worth about half a rater
+    assert human_equivalent_raters(2.0, 0.5) == float("inf") and human_equivalent_raters(-0.1, 0.5) == 0.0
+    out = demean_by_group([1.0, 3.0, 10.0, 20.0, 30.0], ["a", "a", "b", "b", "b"])
+    assert np.allclose(out, [-1, 1, -10, 0, 10])
