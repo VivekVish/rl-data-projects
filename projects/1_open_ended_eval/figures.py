@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import figstyle as fs  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+
 from runlab.label import wilson  # noqa: E402
 
 P1 = HERE.parent.parent / "runs" / "p1"
