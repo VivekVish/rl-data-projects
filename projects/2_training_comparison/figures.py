@@ -1,0 +1,187 @@
+"""Figures for the training comparison, drawn from results/results.json (written by scripts/p2_analyze.py).
+
+    python projects/2_training_comparison/figures.py
+
+Static PNGs for the memo; every plotted value is also in results/tables.md.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import figstyle as fs  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+
+RES = json.loads((HERE / "results" / "results.json").read_text())
+OUT = HERE / "figures"
+ARMS = RES["arms"]
+LABEL = {
+    "sft_more": "sft_more\nmore human references",
+    "bc_filtered": "bc_filtered\nimitate the reward's favorite",
+    "dpo": "dpo\npreference pairs",
+    "rloo": "rloo\non-policy, KL anchor",
+    "rloo/ungated": "rloo, ungated reward",
+    "rloo/neutral": "rloo, length-neutral reward",
+    "bc_filtered/ungated": "bc_filtered, ungated reward",
+    "bc_filtered/neutral": "bc_filtered, length-neutral reward",
+    "bc_random": "bc_random\nimitate a random sample",
+    "rerank4": "best-of-4 rerank\nno training, 4x inference",
+}
+SHORT = {k: v.split("\n")[0] for k, v in LABEL.items()}
+MAIN = [a for a in ("sft_more", "bc_filtered", "dpo", "rloo") if a in ARMS]
+
+
+def fig_arms() -> None:
+    """Raw and length-adjusted held-out gain for every arm."""
+    groups = [("Main comparison (gated reward)", MAIN),
+              ("Reward design", [a for a in ("rloo/ungated", "rloo/neutral", "bc_filtered/ungated", "bc_filtered/neutral") if a in ARMS]),
+              ("Controls", [a for a in ("bc_random", "rerank4") if a in ARMS])]
+    groups = [(g, arms) for g, arms in groups if arms]
+    n_rows = sum(len(a) for _, a in groups) + len(groups)
+    fig, ax = plt.subplots(figsize=(9.4, 0.62 * n_rows + 1.5))
+    y, ticks, names = 0.0, [], []
+    xs = [v for a in ARMS.values() for k in ("heldout", "heldout_len_adj") for v in (a[k]["lo"], a[k]["hi"])]
+    lo, hi = min(xs + [0.0]), max(xs + [0.0])
+    pad = 0.06 * (hi - lo)
+    for g, arms in groups:
+        ax.text(lo - pad, y, g, fontsize=9, fontweight="bold", color=fs.INK, va="center", ha="left")
+        y += 1
+        for a in arms:
+            s = ARMS[a]
+            fs.interval(ax, y - 0.16, s["heldout"], fs.SERIES[0])
+            fs.interval(ax, y + 0.16, s["heldout_len_adj"], fs.SERIES[1])
+            note = f"{s['heldout']['mean']:+.2f} / {s['heldout_len_adj']['mean']:+.2f}   words x{s['words_ratio']:.2f}   gate fails {s['spec_fail_rate']:.0%}"
+            ax.text(1.015, y, note, transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left")
+            ticks.append(y)
+            names.append(LABEL[a])
+            y += 1
+    ax.set_yticks(ticks, names)
+    ax.set_ylim(y - 0.4, -0.7)
+    ax.set_xlim(lo - pad, hi + pad)
+    ax.grid(axis="y", visible=False)
+    fs.zero_line(ax)
+    ax.set_xlabel("gain over the starting policy in held-out reward (s0 units; 95% interval over seeds x test chats)")
+    ax.text(1.015, -0.35, "raw / adjusted", transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left",
+            fontweight="bold")
+    ax.plot([], [], marker="o", ms=7, mfc=fs.SERIES[0], mec=fs.SURFACE, lw=2, color=fs.SERIES[0], label="held-out reward, as measured")
+    ax.plot([], [], marker="o", ms=7, mfc=fs.SERIES[1], mec=fs.SURFACE, lw=2, color=fs.SERIES[1], label="after removing what longer output alone predicts")
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handlelength=1.6, columnspacing=2.0)
+    fs.save(fig, OUT / "arms.png")
+
+
+def fig_reward_design() -> None:
+    """The same algorithm under three reward designs: length, format and gain."""
+    rows = [(name, arm) for name, arm in (("gated\n(main)", "rloo"), ("ungated", "rloo/ungated"), ("length-\nneutral", "rloo/neutral")) if arm in ARMS]
+    if len(rows) < 2:
+        return
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.1), gridspec_kw={"wspace": 0.42})
+    x = np.arange(len(rows))
+    names = [n for n, _ in rows]
+    ax = axes[0]
+    ax.bar(x, [ARMS[a]["words_ratio"] for _, a in rows], width=0.42, color=fs.SERIES[0])
+    for xi, (_, a) in zip(x, rows, strict=True):
+        ax.text(xi, ARMS[a]["words_ratio"] + 0.02, f"x{ARMS[a]['words_ratio']:.2f}", ha="center", va="bottom", fontsize=8.5, color=fs.INK)
+    fs.reference_line(ax, 1.25, "guardrail 1.25", axis="y")
+    ax.axhline(1.0, color=fs.AXIS, lw=1.0)
+    ax.set_title("Mean words, relative to pi0")
+    ax = axes[1]
+    ax.bar(x, [100 * ARMS[a]["spec_fail_rate"] for _, a in rows], width=0.42, color=fs.SERIES[0])
+    for xi, (_, a) in zip(x, rows, strict=True):
+        ax.text(xi, 100 * ARMS[a]["spec_fail_rate"] + 0.5, f"{ARMS[a]['spec_fail_rate']:.0%}", ha="center", va="bottom", fontsize=8.5, color=fs.INK)
+    limit = 100 * (ARMS[rows[0][1]]["guardrails"]["G3_format"]["pi0"] + 0.03)
+    fs.reference_line(ax, limit, f"guardrail {limit:.0f}%", axis="y")
+    ax.set_title("Outputs breaking the stated format (%)")
+    ax = axes[2]
+    for xi, (_, a) in zip(x, rows, strict=True):
+        for dx, key, color in ((-0.1, "heldout", fs.SERIES[0]), (0.1, "heldout_len_adj", fs.SERIES[1])):
+            c = ARMS[a][key]
+            ax.plot([xi + dx, xi + dx], [c["lo"], c["hi"]], color=color, lw=2, solid_capstyle="round")
+            ax.plot([xi + dx], [c["mean"]], marker="o", ms=7, mfc=color, mec=fs.SURFACE, mew=1.5, lw=0)
+    fs.zero_line(ax, "y")
+    ax.plot([], [], marker="o", color=fs.SERIES[0], mec=fs.SURFACE, label="as measured")
+    ax.plot([], [], marker="o", color=fs.SERIES[1], mec=fs.SURFACE, label="length-adjusted")
+    ax.legend(loc="best", handlelength=1.2)
+    ax.set_title("Held-out reward gain (s0)")
+    for ax in axes:
+        ax.set_xticks(x, names)
+        ax.set_xlim(-0.6, len(rows) - 0.4)
+        ax.grid(axis="x", visible=False)
+    fs.save(fig, OUT / "reward_design.png")
+
+
+def fig_curves() -> None:
+    """Learning curves on 64 validation chats: both reward models, and length."""
+    arms = [a for a in MAIN if a in RES["curves"] and RES["curves"][a]["step"]]
+    if not arms:
+        return
+    fig, axes = plt.subplots(2, len(arms), figsize=(2.45 * len(arms) + 0.6, 4.4), sharex=True, sharey="row",
+                             gridspec_kw={"hspace": 0.16, "wspace": 0.08, "height_ratios": [1.25, 1]})
+    axes = np.atleast_2d(axes).reshape(2, len(arms))
+    for j, a in enumerate(arms):
+        c = RES["curves"][a]
+        steps = np.array(c["step"])
+        top, bottom = axes[0, j], axes[1, j]
+        for key, color, name in (("probe_r_proxy", fs.SERIES[0], "proxy reward (trained on)"),
+                                 ("probe_r_heldout", fs.SERIES[1], "held-out reward")):
+            v = np.array(c[key]) - c[key][0]
+            top.plot(steps, v, color=color, label=name if j == 0 else None)
+            top.plot(steps[-1:], v[-1:], marker="o", ms=6, mfc=color, mec=fs.SURFACE, mew=1.2, lw=0)
+            top.annotate(f"{v[-1]:+.2f}", (steps[-1], v[-1]), xytext=(4, 0), textcoords="offset points", fontsize=8.5, color=fs.INK, va="center",
+                         annotation_clip=False)
+        fs.zero_line(top, "y")
+        top.set_title(SHORT[a])
+        w = np.array(c["probe_len_words"])
+        bottom.plot(steps, w, color=fs.MUTED)
+        bottom.plot(steps[-1:], w[-1:], marker="o", ms=6, mfc=fs.MUTED, mec=fs.SURFACE, mew=1.2, lw=0)
+        bottom.annotate(f"{w[-1]:.0f}", (steps[-1], w[-1]), xytext=(4, 0), textcoords="offset points", fontsize=8.5, color=fs.INK, va="center",
+                        annotation_clip=False)
+        bottom.set_xlabel("optimizer steps")
+        bottom.set_xticks([0, 16, 32, 48, 64])
+        for ax in (top, bottom):
+            ax.set_xlim(0, 70)
+    axes[0, 0].set_ylabel("change from step 0 (s0)")
+    axes[1, 0].set_ylabel("mean words")
+    fig.legend(loc="lower center", bbox_to_anchor=(0.5, 0.955), ncol=2, handlelength=1.6)
+    fs.save(fig, OUT / "curves.png")
+
+
+def fig_transfer() -> None:
+    """Does a gain on the reward that was trained on carry to the reward that was held out? One dot per run."""
+    runs = [r for r in RES["per_run"] if r["arm"] in MAIN]
+    if not runs:
+        return
+    fig, ax = plt.subplots(figsize=(5.6, 4.6))
+    x = np.array([r["proxy_gain"] for r in runs])
+    y = np.array([r["heldout_gain"] for r in runs])
+    top = max(x.max(), y.max(), 0.1) * 1.18
+    low = min(x.min(), y.min(), 0.0) - 0.05
+    ax.plot([low, top], [low, top], color=fs.AXIS, lw=1.0)
+    ax.text(top, top, "equal gain ", ha="right", va="top", fontsize=8.5, color=fs.INK2)
+    t = RES["selection"]["transfer_best_of_4"]
+    ax.plot([0, top], [0, t * top], color=fs.INK2, lw=1.2, ls=(0, (6, 4)))
+    ax.text(top, t * top, f"selection alone ({t:.2f}) ", ha="right", va="bottom", fontsize=8.5, color=fs.INK2)
+    ax.scatter(x, y, s=64, color=fs.SERIES[0], edgecolor=fs.SURFACE, linewidth=1.5, zorder=3)
+    for a in MAIN:
+        pts = [(r["proxy_gain"], r["heldout_gain"]) for r in runs if r["arm"] == a]
+        cx, cy = np.mean([p[0] for p in pts]), max(p[1] for p in pts)
+        ax.annotate(a, (cx, cy), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=9, color=fs.INK)
+    fs.zero_line(ax, "x")
+    fs.zero_line(ax, "y")
+    ax.set_xlim(low, top)
+    ax.set_ylim(low, top)
+    ax.set_xlabel("gain in the proxy reward (trained on), s0")
+    ax.set_ylabel("gain in the held-out reward, s0")
+    fs.save(fig, OUT / "transfer.png")
+
+
+if __name__ == "__main__":
+    fs.apply()
+    for f in (fig_arms, fig_reward_design, fig_curves, fig_transfer):
+        f()
+    print("written", sorted(p.name for p in OUT.glob("*.png")))
