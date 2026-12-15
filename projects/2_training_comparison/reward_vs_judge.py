@@ -135,6 +135,23 @@ def main() -> None:
              "## 3. Within a chat, across the five model outputs", "",
              "Correlation with the judge's content rating after removing each chat's mean.", "",
              md(["signal", "correlation with the judge"], [[SIGNALS[k], est(within[k])] for k in SIGNALS]), ""]
+    # examples chosen by rule, not by eye: the judged chats where one arm gained the most held-out reward
+    arm = "dpo"
+    lines += [f"## 4. The three judged chats where `{arm}` gained the most held-out reward", "",
+              "Chosen by rule (largest gain first). Reward in s0 units; an output that breaks the format gets the floor. Judge: consistency / relevance, 1 to 5.", ""]
+    examples = []
+    for j in np.argsort(-gains[arm]["r_heldout"])[:3]:
+        c = chats[int(j)]
+        rows = []
+        for s in ("pi0", arm):
+            r, q = samples[s][c], rating[(s, c)]
+            rows.append([f"`{s}`", r["output"], int(r["len_words"]), "passes" if r["spec_ok"] else "fails", f"{float(r['r_heldout']):+.2f}",
+                         f"{q['consistency']:.0f} / {q['relevance']:.0f}"])
+        examples.append({"item_id": c, "source": samples["pi0"][c]["source"], "reference": samples["pi0"][c]["reference"], "rows": rows})
+        lines += [f"**Chat {c}** (reference: \"{samples['pi0'][c]['reference']}\")", "",
+                  md(["system", "output", "words", "format gate", "held-out reward", "judge"], rows), ""]
+    payload["examples"] = examples
+    (OUT / "reward_vs_judge.json").write_text(json.dumps(payload, indent=1))
     (OUT / "reward_vs_judge.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 

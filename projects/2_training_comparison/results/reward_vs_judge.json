@@ -303,5 +303,76 @@
    "n_third": 16
   }
  },
- "note": "Exploratory, added after the main grid was seen. One trained model per arm (seed 0), 50 chats, judge = the session's model via blinded subagents."
+ "note": "Exploratory, added after the main grid was seen. One trained model per arm (seed 0), 50 chats, judge = the session's model via blinded subagents.",
+ "examples": [
+  {
+   "item_id": "13728442",
+   "source": "Ernest: hey Mike, did you park your car on our street?\nMike: no, took it into garage today\nErnest: ok good\nMike: why?\nErnest: someone just crashed into a red honda looking just like yours\nMike: lol lucky me",
+   "reference": "Mike took his car into garage today. Ernest is relieved as someone had just crashed into a red Honda which looks like Mike's.",
+   "rows": [
+    [
+     "`pi0`",
+     "Ernest took his car into the garage today.",
+     8,
+     "passes",
+     "-2.66",
+     "1 / 1"
+    ],
+    [
+     "`dpo`",
+     "Mike park his car on the street and took it into garage today. Someone crashed into a red Honda looking like hiss.",
+     22,
+     "passes",
+     "+1.69",
+     "2 / 3"
+    ]
+   ]
+  },
+  {
+   "item_id": "13731495",
+   "source": "Whitney: Hello\nHailey:  Hey\nWhitney: Have you been to I-max cinemas?\nHailey: Nop\nHailey:  You planning on taking me?\nWhitney: Mmmh maybe\nWhitney: But it all depends if you will be available the day Aqua man is being released\nHailey:  I'll break the laws to make time for it\ud83d\ude02\nWhitney: Haha. Then it is a deal\nHailey:  Cool.\nWhitney: Before I forget Shadrack and his girlfriend will be accompanying us\nHailey:  Even better.\nWhitney: Fine. I guess I will see you then.\nHailey:  Definitely",
+   "reference": "Hailey hasn't been to I-max cinema yet and Whitney wants to take her to one to watch Aquaman. Hailey'll do everything to find some time for it. Whitney informs Hailey that Shadrack and his girlfriend are going with them.",
+   "rows": [
+    [
+     "`pi0`",
+     "Whitney will take Hailey to I-max cinemas. She will break the laws to make time for it. Shadrack and his girlfriend will accompany Hailey.",
+     24,
+     "fails",
+     "-2.41",
+     "4 / 4"
+    ],
+    [
+     "`dpo`",
+     "Whitney is planning on taking Aqua man to I-max cinemas because Aqua man is being released. Whitney will break the laws to make time for it before forgetting Shadrack and his girlfriend will accompany them.",
+     35,
+     "passes",
+     "+1.62",
+     "1 / 2"
+    ]
+   ]
+  },
+  {
+   "item_id": "13716254",
+   "source": "Mr. Benson: Hello everyone. First of all, thank you for staying after hours. As you know, I'm currently in Peru discussing a contract with a new client.\nMr. Benson: We need to discuss a couple of matters: your work while I'm gone and things I need from you asap.\nClaudia: Hello, Mr. Benson. Of course. What do you require from us?\nAndy: Hello, Mr. Benson. I'm here.\nMark: Hello, so am I. Sorry for being a little late. Had a call with a client. Did I miss anything?\nMr. Benson: No, Mark, we're just starting.",
+   "reference": "Claudia, Andy and Mark stayed after hours at Mr. Benson's request. Mr. Benson is currently discussing a contract with a new client in Per and he wants to organize their work remotely.",
+   "rows": [
+    [
+     "`pi0`",
+     "Mr. Benson is in Peru discussing a contract with a new client. He has to discuss a couple of matters.",
+     20,
+     "fails",
+     "-2.41",
+     "5 / 4"
+    ],
+    [
+     "`dpo`",
+     "Mr. Benson is in Peru discussing a contract with a new client. He is in Peru. Andy is here. Mark missed anything.",
+     22,
+     "passes",
+     "+1.48",
+     "3 / 2"
+    ]
+   ]
+  }
+ ]
 }
