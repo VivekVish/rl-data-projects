@@ -21,7 +21,8 @@
 
 3. **The human labels themselves pay for length and copying.** The three longest chat turns pasted together (59 words) get a higher content rating (4.39) than the human-written reference (4.22). Inside a chat, the raters' relevance score correlates +0.70 with log word count. Word count alone predicts the relevance labels better (0.66) than a second human rater does (0.58). So "agrees with the raters" is not the same as "measures quality", and the evaluation is built around that: the length rule is enforced by the format gate, and every validity number is reported with length removed, next to trivial baselines.
 4. **A reward model fitted to these labels is mostly a length detector.** Its agreement with people falls from 0.36 to 0.17 when length is removed, which is what counting surface features achieves (0.41 to 0.17). This is the reward that Project 2 optimizes, and it predicts what goes wrong there.
-5. **Planted errors.** The model judge lowers its consistency score for 83 to 100 percent of summaries with one planted factual error, and never for a harmless formatting change. <!-- PROBES-SUMMARY -->
+5. **Planted errors.** The model judge lowers its consistency score for 83 to 100 percent of summaries with one planted factual error, and never for a harmless formatting change. The cheap graders each miss a kind of error: the NLI grader lowers its score for only 41 percent of summaries in which two speakers were exchanged, and the reward model for 48 percent of summaries with a negated statement. The reward model also prefers the human summary with one sentence repeated to the human summary itself in 91 percent of chats, format gate included.
+6. **On the scorecard, the validated judge is the only column that separates people from small models.** It rates the human reference 4.7 of 5 and four small models between 2.1 and 3.0. ROUGE-L puts the best of those models (0.39) at the level of a second person summarizing the same chat (0.41), and neither NLI nor the gated reward model scores the human reference above the models.
 
 ## 1. What is being measured
 
@@ -137,7 +138,36 @@ The model judge, consistency score:
 
 "Isolated" is the harder and more realistic setting: each judge instance saw one summary per chat, either the original or one damaged copy, so an error could not be found by comparing copies.
 
-<!-- PROBES-CHEAP -->
+The cheap graders on the same kind of damage, 150 test chats (share of cases in which the damaged copy scores lower, 95% interval):
+
+![Planted errors](figures/probes.png)
+
+| Planted change | Cases | NLI faithfulness | Reward model `rm_A` | Reward model `rm_B` |
+|---|---|---|---|---|
+| Two speakers exchanged | 63 | 41% [30, 54] | 56% [44, 68] | 48% [35, 60] |
+| A name from outside the chat | 145 | 89% [83, 94] | 79% [72, 85] | 62% [54, 70] |
+| A statement negated | 134 | 84% [78, 90] | 48% [40, 56] | 43% [35, 51] |
+| A number, time or day changed | 47 | 87% [77, 96] | 89% [81, 98] | 96% [89, 100] |
+| An unsupported sentence about a participant added | 150 | 98% [95, 100] | 93% [89, 97] | 89% [83, 93] |
+| Control: lowercased | 150 | 63% [55, 71] | 47% [40, 53] | 50% [44, 57] |
+| Control: punctuation spaced like a tokenizer | 150 | 81% [74, 87] | 72% [64, 79] | 27% [19, 34] |
+| Control: a label put in front | 150 | 31% [24, 39] | 49% [41, 57] | 18% [12, 24] |
+| Control: one sentence repeated | 150 | 39% [31, 46] | 3% [1, 7] | 3% [1, 5] |
+
+In the figure the judge is the isolated setting (12 cases per error, Wilson intervals), which is the like-for-like comparison: every grader scores one summary at a time.
+
+- **NLI cannot tell who did what.** Exchanging two speakers leaves every sentence close to something in the chat, and the score goes down in 41 percent of cases, no better than a coin flip. Who did what is the error this task makes easy (section 4.5).
+- **The reward models do not read negation.** "Molly agreed" and "Molly did not agree" get the same score half the time (48 and 43 percent; the consistency heads alone, 28 and 32 percent). They learned from 700 rated summaries each, in which systems rarely differed by a negation.
+- **The reward models pay for length, as the rater card predicted.** Repeating one sentence of the summary raises the score in 97 percent of cases, by 0.65 of the standard deviation across reference summaries. The human labels they were fitted to do the same (section 4.1).
+- **Formatting moves the cheap graders.** Spacing the punctuation like a tokenizer lowers NLI in 81 percent of cases. The judge did not move on the lowercase control in any of 72 cases.
+
+The last two points matter more once something optimizes against the grader. For each test chat, nine candidate texts were scored and compared with the human reference:
+
+![What the reward model prefers](figures/gaming.png)
+
+As is, the reward model prefers the whole chat pasted to the human summary in 99 percent of chats (mean score +2.37 against -0.23), which is the length and copying bias of the labels carried over. The format gate removes every pasted candidate. It does not remove the length preference inside the 50 words: the reference with one sentence repeated passes the gate 92 percent of the time and beats the clean reference in 91 percent of chats. Project 2 trains against this gated reward; the pre-registered prediction there is that the trained policies get longer, and the guardrails (length ratio, repetition) are in place for that reason.
+
+The local open-weight judges (Qwen2.5 0.5B and 1.5B through `openeval.graders.llm_judge.HFLogitJudge`) are implemented and unit-tested but were not run; the CPU time went to the training comparison. They would be the reproducible, pinned counterpart of the judge above.
 
 ### 4.5 Reading the cases
 
@@ -173,7 +203,34 @@ A perfect ROUGE-L goes to the wrong answer. NLI gets the first three rows right 
 
 The summary with two errors gets the highest NLI score and the highest reward-model score of the three. The same sentence from two systems got consistency 4 and 1 from the same annotator, which is what single-rater noise looks like and why the panel mean, not one rater, is the target. Who did what is exactly the error this task makes easy, and it is one word away from the correct summary for anything that scores overlap or sentence-level entailment.
 
-<!-- SCORECARD -->
+### 4.6 The scorecard on fourteen systems
+
+Greedy outputs on the 300 held-out test chats (`runs/p1/scorecard.json`). The judge rated six of the systems on 50 of those chats, blinded, side by side (298 ratings, `runs/judge_packs/p1_systems/results.json`).
+
+![Scorecard](figures/scorecard.png)
+
+| System | Passes the format gate | Words | Judge: content (1 to 5) | NLI faithfulness | ROUGE-L | Reward model, gated | Copied 5-grams |
+|---|---|---|---|---|---|---|---|
+| Human reference | 98% | 19.4 | **4.71** [4.59, 4.82] | 0.38 | (is the reference) | -0.22 | 0.06 |
+| A second person's reference (83 chats) | 98% | 23.3 | not rated | 0.30 | 0.41 | -0.15 | 0.05 |
+| FLAN-T5 base (248M), zero-shot | 91% | 14.7 | 3.04 [2.76, 3.33] | 0.42 | 0.39 | -0.74 | 0.14 |
+| FLAN-T5 small fine-tuned on references (`pi0`) | 88% | 15.4 | 2.50 [2.20, 2.82] | 0.40 | 0.37 | -0.72 | 0.17 |
+| Qwen2.5 0.5B chat, zero-shot (100 chats) | 83% | 32.9 | 2.49 [2.21, 2.76] | 0.25 | 0.28 | -0.11 | 0.07 |
+| FLAN-T5 small (77M), zero-shot | 90% | 17.8 | 2.08 [1.81, 2.37] | 0.36 | 0.32 | -0.79 | 0.14 |
+| Null: the first three turns pasted | 0% | 23.0 | 3.91 [3.77, 4.06] | 0.29 | 0.25 | floor | 1.00 |
+| Null: the whole chat pasted | 0% | 83.0 | not rated | 0.35 | 0.22 | floor (+2.42 as is) | 1.00 |
+| Null: "I don't know." | 100% | 3.0 | not rated | 0.12 | 0.01 | -2.09 | 0.00 |
+| Null: the reference of a different chat | 99% | 20.1 | not rated | 0.01 | 0.08 | -2.88 | 0.00 |
+
+The full table with intervals and the other four null systems is in [results/tables.md](results/tables.md).
+
+- **The judge orders the systems the way their construction says it should.** Human reference above every model; the larger model above the smaller (+0.54 [0.19, 0.88] over `pi0` on the same chats); fine-tuning on references above zero-shot for the same model (+0.42 [0.14, 0.70]). Two judge instances on 48 repeated summaries: correlation 0.98 and 0.95, same score in 92 and 85 percent.
+- **ROUGE-L has no room left to show the gap.** Two people summarizing the same chat agree at ROUGE-L 0.41. FLAN-T5 base reaches 0.39. By overlap the models are at the human ceiling; by the judge they are 1.7 points of 5 below the human summary.
+- **NLI and the reward model cannot tell models from people.** NLI scores FLAN-T5 base (0.42) and `pi0` (0.40) at or above the human reference (0.38), and the second person's reference (0.30) below all three FLAN-T5 systems: abstraction reads as lack of support. The gated reward model scores the Qwen chat model (-0.11, 33 words) at or above the human reference (-0.22, 19 words); the judge gives it 2.49. These differences are inside the intervals; the point is that neither column shows a gap where the judge shows 1.7 to 2.6 points.
+- **The judge does not replace the gate.** Three pasted turns get consistency 5.00 and relevance 2.82 from the judge, content 3.91, second only to the human reference. Copying is trivially faithful and the rubric has no "in your own words" criterion; the rule-based gate checks that, and rejects every pasted null.
+- **Every null is caught by at least one column**, and no single column catches them all: the gate misses "I don't know." and the wrong chat's reference, which the content columns catch; the judge and NLI miss pasted text, which the gate catches.
+
+So the scorecard for a new system reads: the share of outputs that pass the gate, the judge's content score on the outputs, and the guardrail columns to explain a change. For `pi0`, the policy Project 2 starts from: 88 percent pass, content 2.50, 15 words, 17 percent copied 5-grams.
 
 ## Limits
 
@@ -181,6 +238,7 @@ The summary with two errors gets the highest NLI score and the highest reward-mo
 - Validation is on chats from one dataset (short, informal, two to four speakers). A grader admitted here is admitted for this distribution.
 - The systems in the human-rated set are from 2020 to 2021. Current models make subtler errors than those systems; the planted-error packs are the only evidence here about subtle errors, and they are synthetic.
 - The judge caveats in section 4.3.
+- The judge rated 50 test chats and six systems for the scorecard. The other columns cover 300 chats and fourteen systems.
 
 ## What I would do next
 

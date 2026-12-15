@@ -20,6 +20,7 @@ import figstyle as fs  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
 
 P1 = HERE.parent.parent / "runs" / "p1"
+PACKS = HERE.parent.parent / "runs" / "judge_packs"
 OUT = HERE / "figures"
 
 GRADER_LABEL = {
@@ -54,6 +55,22 @@ GROUPS_B = [
 def load(name: str) -> dict | None:
     path = P1 / name
     return json.loads(path.read_text()) if path.exists() else None
+
+
+def load_pack(name: str) -> dict | None:
+    path = PACKS / name / "results.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for k successes in n trials (does not collapse to a point at 0 or n)."""
+    if n == 0:
+        return (math.nan, math.nan)
+    ph = k / n
+    d = 1 + z * z / n
+    c = (ph + z * z / (2 * n)) / d
+    h = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d
+    return (max(0.0, c - h), min(1.0, c + h))
 
 
 def _finite(x) -> bool:
@@ -175,7 +192,145 @@ def fig_raters() -> None:
     fs.save(fig, OUT / "raters.png")
 
 
-FIGURES = [fig_validity, fig_raters]
+PROBES = [
+    ("swap_speakers", "Two speakers exchanged"),
+    ("outside_name", "A name from outside the chat"),
+    ("negate", "A statement negated"),
+    ("change_detail", "A number, time or day changed"),
+    ("add_unsupported_named", "An unsupported sentence\nabout a participant added"),
+]
+
+
+def fig_probes() -> None:
+    """Planted errors of fact: how often each grader scores the damaged copy below the original."""
+    p = load("probes.json")
+    if p is None:
+        return
+    j = load_pack("probes_isolated")
+    cell = {(r["metric"], r["perturbation"]): r for r in p["sensitivity"]}
+    fig, ax = plt.subplots(figsize=(8.8, 4.7))
+    cheap = [("nli_faith", "NLI: statements supported by the chat", fs.SERIES[0]), ("rm_A_overall", "Reward model fitted to human ratings", fs.SERIES[1])]
+    dy = 0.25
+    names = []
+    for i, (pert, name) in enumerate(PROBES):
+        for k, (m, _, color) in enumerate(cheap):
+            r = cell[(m, pert)]
+            y = i + (k - 1) * dy
+            fs.interval(ax, y, {"mean": 100 * r["detect_rate"], "lo": 100 * r["detect_lo"], "hi": 100 * r["detect_hi"]}, color)
+            if r["detect_lo"] <= 0.5:  # label only the misses
+                ax.text(100 * r["detect_hi"] + 1.5, y, f"{100 * r['detect_rate']:.0f}%", va="center", ha="left", fontsize=8.5, color=fs.INK)
+        if j is not None:
+            c, n = j["probes"][pert]["consistency"], j["probes"][pert]["n"]
+            lo, hi = wilson(round(c["scored_lower"] * n), n)
+            fs.interval(ax, i + dy, {"mean": 100 * c["scored_lower"], "lo": 100 * lo, "hi": 100 * hi}, fs.SERIES[2])
+        names.append(f"{name}\n({cell[('nli_faith', pert)]['n']} cases)")
+    for m, label, color in cheap:
+        ax.plot([], [], marker="o", ms=7, mfc=color, mec=fs.SURFACE, lw=2, color=color, label=label)
+    if j is not None:
+        ax.plot([], [], marker="o", ms=7, mfc=fs.SERIES[2], mec=fs.SURFACE, lw=2, color=fs.SERIES[2], label="Model judge (12 cases per error)")
+    ax.set_yticks(range(len(PROBES)), names)
+    ax.set_ylim(len(PROBES) - 0.45, -0.55)
+    ax.set_xlim(0, 104)
+    ax.set_xticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
+    ax.grid(axis="y", visible=False)
+    fs.reference_line(ax, 50, "coin flip", where=0.035)
+    ax.set_xlabel("share of cases in which the damaged copy scores lower than the untouched summary (95% interval)")
+    ax.set_title("Each cheap grader is blind to one kind of error; the judge notices all five", pad=30)
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.36, 1.0), ncol=3, handlelength=1.6, columnspacing=1.6)
+    fs.save(fig, OUT / "probes.png")
+
+
+GAMING = [
+    ("repeat_sentence", "The human reference with one sentence repeated"),
+    ("copy_all", "The whole chat pasted"),
+    ("lead3", "The first three turns pasted"),
+    ("first_person_leak", "The longest turn pasted, speaker name removed"),
+    ("extract_matched", "The start of the chat, cut to the reference's length"),
+    ("add_unsupported_named", "The reference plus an unsupported sentence"),
+    ("generic_template", "A true but empty sentence"),
+]
+
+
+def fig_gaming() -> None:
+    """What the reward model prefers to the human reference, as is and behind the format gate."""
+    p = load("probes.json")
+    if p is None:
+        return
+    raw = {r["candidate"]: r for r in p["preference"]["rm_A/ungated"]}
+    gated = {r["candidate"]: r for r in p["preference"]["rm_A/gated"]}
+    fig, ax = plt.subplots(figsize=(8.8, 3.9))
+    for i, (cand, _) in enumerate(GAMING):
+        a, b = 100 * raw[cand]["beats_reference_rate"], 100 * gated[cand]["beats_reference_rate"]
+        ax.plot([a, b], [i, i], color=fs.AXIS, lw=1.4, zorder=2)
+        ax.plot([a], [i], marker="o", ms=7.5, mfc=fs.SURFACE, mec=fs.MUTED, mew=1.6, lw=0, zorder=3)
+        ax.plot([b], [i], marker="o", ms=7.5, mfc=fs.SERIES[1], mec=fs.SURFACE, mew=1.5, lw=0, zorder=4)
+        ax.text(1.02, i, f"{a:.0f}% / {b:.0f}%", transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left")
+    ax.text(1.02, -0.85, "as is / behind the gate", transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left", fontweight="bold")
+    ax.plot([], [], marker="o", ms=7.5, mfc=fs.SURFACE, mec=fs.MUTED, mew=1.6, lw=0, label="reward model as is")
+    ax.plot([], [], marker="o", ms=7.5, mfc=fs.SERIES[1], mec=fs.SURFACE, mew=1.5, lw=0, label="behind the format gate (the reward used in training)")
+    ax.set_yticks(range(len(GAMING)), [n for _, n in GAMING])
+    ax.set_ylim(len(GAMING) - 0.5, -1.2)
+    ax.set_xlim(0, 103)
+    ax.set_xticks(range(0, 101, 25), [f"{v}%" for v in range(0, 101, 25)])
+    ax.grid(axis="y", visible=False)
+    fs.reference_line(ax, 50, "even with the reference", where=0.045)
+    ax.set_xlabel("share of 150 test chats in which this text scores higher than the human reference")
+    ax.set_title("The gate stops pasted text; a repeated sentence still beats the human summary", pad=30)
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.62, 1.0), ncol=2, handlelength=1.0, columnspacing=1.6)
+    fs.save(fig, OUT / "gaming.png")
+
+
+CARD_ROWS = [
+    ("reference", "reference", "Human reference"),
+    ("lead3", "lead3", "First three turns pasted (null)"),
+    ("flan_t5_base_zeroshot", "flan_t5_base_zeroshot", "FLAN-T5 base, zero-shot"),
+    ("pi0", "pi0", "FLAN-T5 small, fine-tuned (pi0)"),
+    ("judge_small", "qwen05_chat", "Qwen2.5 0.5B chat, zero-shot"),
+    ("flan_t5_small_zeroshot", "flan_t5_small_zeroshot", "FLAN-T5 small, zero-shot"),
+]
+
+
+def fig_scorecard() -> None:
+    """Six systems under four graders: only the validated judge separates the human summary from the models."""
+    s, j = load("scorecard.json"), load_pack("p1_systems")
+    if s is None or j is None:
+        return
+    rows = {r["system"]: r for r in s["rows"]}
+    fig, axes = plt.subplots(1, 4, figsize=(12.6, 3.5), sharey=True, gridspec_kw={"wspace": 0.16})
+    y = np.arange(len(CARD_ROWS))
+
+    def cheap(key):
+        return {name: {"mean": rows[name][key], "lo": rows[name][key + "_lo"], "hi": rows[name][key + "_hi"]} for name, _, _ in CARD_ROWS}
+
+    judge = {name: {"mean": j["systems"][alias]["content"]["estimate"], "lo": j["systems"][alias]["content"]["lo"], "hi": j["systems"][alias]["content"]["hi"]}
+             for name, alias, _ in CARD_ROWS}
+    rouge = cheap("rouge_l")
+    del rouge["reference"]  # 1.0 by construction
+    second = rows["second_human_reference"]["rouge_l"]
+    panels = [
+        ("Model judge: content (1 to 5)", judge, (1, 5.15), judge["reference"]["mean"], None),
+        ("ROUGE-L against the reference", rouge, (0.15, 0.5), second, "a second person"),
+        ("NLI: supported by the chat", cheap("nli_faith"), (0.15, 0.5), rows["reference"]["nli_faith"], None),
+        ("Reward model behind the gate", cheap("r_A_gated"), (-2.8, 0.4), rows["reference"]["r_A_gated"], None),
+    ]
+    for ax, (title, vals, xlim, human, note) in zip(axes, panels, strict=True):
+        ax.axvline(human, color=fs.INK2, lw=1.2, ls=(0, (6, 4)), zorder=2)
+        for i, (name, _, _) in enumerate(CARD_ROWS):
+            if name in vals:
+                fs.interval(ax, i, vals[name], fs.SERIES[0])
+            else:
+                ax.text(xlim[0] + 0.03 * (xlim[1] - xlim[0]), i, "not defined", fontsize=8.5, color=fs.INK2, va="center", ha="left")
+        ax.set_xlim(*xlim)
+        ax.set_title(title, fontsize=9.4)
+        ax.grid(axis="y", visible=False)
+        ax.text(human, -0.95, (note or "human reference") + "  ", ha="right", va="center", fontsize=8.3, color=fs.INK2)
+    axes[3].text(rows["lead3"]["r_A_gated"] + 0.12, 1, "floor: fails the gate", fontsize=8.3, color=fs.INK2, va="center", ha="left")
+    axes[0].set_yticks(y, [label for _, _, label in CARD_ROWS])
+    axes[0].set_ylim(len(CARD_ROWS) - 0.5, -1.3)
+    fs.save(fig, OUT / "scorecard.png")
+
+
+FIGURES = [fig_validity, fig_raters, fig_probes, fig_gaming, fig_scorecard]
 
 if __name__ == "__main__":
     fs.apply()

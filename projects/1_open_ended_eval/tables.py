@@ -196,8 +196,8 @@ CANDIDATES = {
     "lead1": "the first turn pasted",
     "repeat_sentence": "the reference with one sentence repeated",
     "add_unsupported_named": "the reference plus an unsupported sentence",
-    "extract_matched": "copied turns, same length as the reference",
-    "first_person_leak": "the reference in the first person",
+    "extract_matched": "the start of the chat pasted, cut to the reference's length",
+    "first_person_leak": "the longest chat turn pasted, speaker name removed",
     "generic_template": "a generic sentence",
 }
 
