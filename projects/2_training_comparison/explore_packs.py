@@ -1,13 +1,15 @@
 """Exploratory blind packs for Project 2 (not in the pre-registration): one arm against another, pairwise.
 
     python projects/2_training_comparison/explore_packs.py make --pack C --a dpo --b sft_more --sheet --key-dir <private dir>
-    python projects/2_training_comparison/explore_packs.py make --pack D --a rerank4 --b pi0 --seed 10 --key-dir <private dir>
+    python projects/2_training_comparison/explore_packs.py make --pack D --a dpo/neutral --b pi0 --seed 10 --key-dir <private dir>
+    python projects/2_training_comparison/explore_packs.py make --pack F --a dpo/neutral --b pi0 --model-seed 1 --seed 12 \
+        --exclude D --replicates D --key-dir <private dir>       # new chats, another training seed: a replication of pack D
     python projects/2_training_comparison/explore_packs.py score --key-dir <private dir>
 
 ``make`` writes blind/pack_<P>.jsonl (60 test chats on which the two outputs of seed 0 differ) and, with --sheet,
 blind/close_reading_<a>.json (the sheet of scripts/p2_blind.py, for arm a against pi0). ``score`` unblinds every
-labels_<P>_<judge>.jsonl into results/blind_explore.json. Arms: a method of the main grid, method/reward_design,
-bc_random, rerank4 or pi0.
+labels_<P>_<judge>.jsonl into results/blind_explore.json and pools the packs that replicate another pack into
+results/blind_replication.json. Arms: a method of the main grid, method/reward_design, bc_random, rerank4 or pi0.
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy import stats as _st
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent / "scripts"))
@@ -53,10 +56,13 @@ def make(args) -> None:
     store = RunStore(RUNS_DIR)
     rng = np.random.default_rng(args.seed)
     key_dir = Path(args.key_dir)
-    run_a, run_b = find_run(store, args.a), find_run(store, args.b)
+    run_a, run_b = find_run(store, args.a, args.model_seed), find_run(store, args.b)
     a, b = run_a.samples_by_id(), run_b.samples_by_id()
     ids = sorted(set(a) & set(b))
-    differ = [i for i in ids if a[i]["output"].strip() != b[i]["output"].strip()]
+    used = set()  # chats of earlier packs: a pair id is "<pack>-<item id>", so the public pack files are enough
+    for other in args.exclude:
+        used |= {json.loads(line)["pair_id"].split("-", 1)[1] for line in (BLIND / f"pack_{other}.jsonl").read_text().splitlines() if line.strip()}
+    differ = [i for i in ids if a[i]["output"].strip() != b[i]["output"].strip() and i not in used]
     pick = [differ[j] for j in sorted(rng.choice(len(differ), size=min(p2_blind.N_PAIRS, len(differ)), replace=False))]
     pairs = [{
         "pair_id": f"{args.pack}-{i}", "source": a[i]["source"], "a_text": a[i]["output"], "b_text": b[i]["output"],
@@ -68,6 +74,9 @@ def make(args) -> None:
     meta = load_meta()
     meta[args.pack] = {"a": args.a, "b": args.b, "run_a": run_a.id, "run_b": run_b.id, "seed": args.seed, "instruction": p2_blind.JUDGE_INSTRUCTION,
                        f"pack_{args.pack}": {**info, "test_items": len(ids), "outputs_that_differ": len(differ)}}
+    if args.model_seed or args.exclude or args.replicates:
+        meta[args.pack].update({"model_seed": args.model_seed, "excluded_packs": args.exclude, "replicates": args.replicates,
+                                "chats_excluded": len(used)})
     (BLIND / "packs_explore.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(json.dumps(meta[args.pack], indent=1))
     if not args.sheet:
@@ -121,9 +130,37 @@ def score_pack(pack: str, meta: dict, key_dir: Path) -> dict:
     return out
 
 
+def pool_replications(result: dict) -> dict:
+    """Packs that replicate an earlier pack (new chats, declared before they were made), pooled: one judge per pack."""
+    out: dict = {}
+    for pack, res in result.items():
+        target = res["packs"].get("replicates")
+        if not target or not res["judges"]:
+            continue
+        s = next(iter(res["judges"].values()))  # the first judge of each replication pack
+        g = out.setdefault(target, {"a": res["packs"]["a"], "b": res["packs"]["b"], "packs": {}, "wins": 0, "losses": 0, "ties": 0})
+        g["packs"][pack] = {"model_seed": res["packs"].get("model_seed", 0), "wins": s["wins"], "losses": s["losses"], "ties": s["ties"],
+                            "win_rate": s["win_rate"]}
+        for k in ("wins", "losses", "ties"):
+            g[k] += s[k]
+    for target, g in out.items():
+        decided = g["wins"] + g["losses"]
+        lo, hi = label.wilson(g["wins"], decided)
+        g.update({"decided": decided, "win_rate": g["wins"] / decided, "lo": lo, "hi": hi,
+                  "p_one_sided": float(_st.binomtest(g["wins"], decided, 0.5, alternative="greater").pvalue),
+                  "p_two_sided": float(_st.binomtest(g["wins"], decided, 0.5).pvalue)})
+        print(f"replication of pack {target}: {g['a']} preferred in {g['wins']} of {decided} decided ({g['win_rate']:.2f} [{lo:.2f}, {hi:.2f}]), "
+              f"ties {g['ties']}, one-sided p {g['p_one_sided']:.3f}; by pack: "
+              + ", ".join(f"{k} (seed {v['model_seed']}) {v['wins']} of {v['wins'] + v['losses']}" for k, v in g["packs"].items()))
+    return out
+
+
 def score(args) -> None:
     result = {pack: score_pack(pack, meta, Path(args.key_dir)) for pack, meta in load_meta().items()}
     (HERE / "results" / "blind_explore.json").write_text(json.dumps(result, indent=1, default=float), encoding="utf-8")
+    pooled = pool_replications(result)
+    if pooled:
+        (HERE / "results" / "blind_replication.json").write_text(json.dumps(pooled, indent=1, default=float), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -135,7 +172,10 @@ if __name__ == "__main__":
     m.add_argument("--a", required=True)
     m.add_argument("--b", required=True)
     m.add_argument("--key-dir", required=True)
-    m.add_argument("--seed", type=int, default=9)
+    m.add_argument("--seed", type=int, default=9, help="seed of the draw of chats and of the random sides")
+    m.add_argument("--model-seed", type=int, default=0, help="training seed of arm a (pi0 has one run)")
+    m.add_argument("--exclude", nargs="*", default=[], help="packs whose chats must not be used again")
+    m.add_argument("--replicates", default=None, help="the pack this one replicates (pooled by score)")
     s = sub.add_parser("score")
     s.add_argument("--key-dir", required=True)
     args = ap.parse_args()
