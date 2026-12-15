@@ -73,4 +73,5 @@ def test_normalize_summary():
     assert normalize_summary("Summary:  Tom is late .\n") == "Tom is late."
     assert normalize_summary("summary : Tom is late.") == "Tom is late."
     assert normalize_summary("Tom said: see you :) later") == "Tom said: see you :) later"  # emoticons untouched
+    assert normalize_summary("I have to work late :( Tom: see you ( maybe ) later :)") == "I have to work late :( Tom: see you (maybe) later :)"
     assert normalize_summary("") == "" and normalize_summary(None) == ""

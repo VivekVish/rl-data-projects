@@ -130,7 +130,11 @@ JUDGED_DIMENSIONS = ("consistency", "relevance")
 
 
 def task_spec() -> dict:
-    """Everything that defines the task, for cache keys and run metadata."""
+    """Everything that defines the task, for cache keys and run metadata.
+
+    Nest it under one key of a grader or system spec (``{"version": 1, "task": task_spec()}``).
+    Do not merge it with ``**``: its ``version`` key would overwrite the caller's own.
+    """
     return {
         "task": TASK_NAME,
         "version": TASK_VERSION,

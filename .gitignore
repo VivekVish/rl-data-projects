@@ -10,3 +10,5 @@ runs/**/checkpoints/
 runs/_cache/
 *.safetensors
 *.pt
+runs/models/
+runs/**/artifacts/model/
