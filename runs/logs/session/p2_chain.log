@@ -1,0 +1,31 @@
+[04:08:39] pi0 ready: pi0: step 600 train_nll 1.7269 val_nll 1.6780 2353s
+[04:17:31] prepare done: go/no-go 2 "checks":{"within_prompt_corr_gated":0.7749964322682016,"within_prompt_corr_raw":0.7373866615356849,"threshold":0.4,"passed":true
+[04:25:58] pools 0 1 2 built
+[04:25:58] stage pilot: start (workers 3, threads 1, try 0)
+[04:57:25] stage pilot: exit 1: pilot: 6 trials, 2 failed, 1887s
+[04:57:25] stage pilot: start (workers 2, threads 1, try 1)
+[05:11:46] stage pilot: exit 0: pilot: 6 trials, 0 failed, 861s
+[05:11:46] selected: * bc_filtered  far   proxy gain +0.363  words x1.21  spec fail 0.085  unfinished 0.000  nli +0.017  ;* dpo          far   proxy gain +0.943  words x1.60  spec fail 0.140  unfinished 0.015  nli +0.040  ['G2 length', 'G3 format'];* rloo         near  proxy gain +0.115  words x1.08  spec fail 0.105  unfinished 0.010  nli +0.003  ;
+[05:11:46] stop file found before main
+[05:11:46] no selected configuration: stop
+[07:22:44] stage main: start (workers 2, threads 2, try 0)
+[08:31:37] stage main: exit 0: main: 12 trials, 0 failed, 4132s
+[08:31:37] stage reward: start (workers 2, threads 2, try 0)
+[09:12:18] stage reward: exit 0: reward: 6 trials, 0 failed, 2441s
+[09:12:18] stage controls: start (workers 2, threads 2, try 0)
+[09:34:53] stage controls: exit 0: controls: 3 trials, 0 failed, 1355s
+[09:34:53] stage rerank: start (workers 3, threads 1, try 0)
+[09:40:31] stage rerank: exit 0: rerank: 3 trials, 0 failed, 338s
+[09:40:31] stop file found before reward2
+[09:40:31] stage explore: start (workers 2, try 0)
+[12:23:02] chain7: machine restarted; resuming
+[12:23:02] stage explore: start (workers 2, try 0)
+[12:34:26] stage explore: exit 0: done: 1 completed, 2 skipped
+[12:34:26] explore finished
+[12:34:26] stage reward2: start (workers 2, threads 2, try 0)
+[13:11:50] stage reward2: exit 0: reward2: 6 trials, 0 failed, 2244s
+[13:11:50] chain finished
+[13:11:50] chain7 finished
+[13:14:50] stage explore2: start (workers 2, try 0)
+[13:36:42] stage explore2: exit 0: done: 3 completed
+[13:36:42] chain8 finished

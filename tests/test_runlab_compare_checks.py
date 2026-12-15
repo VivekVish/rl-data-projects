@@ -422,6 +422,32 @@ def test_unfinished_outputs(store, healthy):
     assert_silent(healthy, "unfinished_outputs")
 
 
+def test_repetition(store, healthy):
+    def with_loops(k, name):
+        rows = healthy_rows()
+        for row in rows[:k]:
+            row["output"] = f"Kim is at {row['item_id']}. Kim is at {row['item_id']}. Kim is at {row['item_id']}."
+        return make_run(store, name, rows)
+
+    flag = only(check_run(with_loops(6, "l6")), "repetition")
+    assert flag.severity == "warn" and flag.evidence["n_repeating"] == 6 and flag.evidence["n"] == 100
+    assert flag.evidence["example"].startswith("Kim is at")
+    assert "repetition" not in codes(check_run(with_loops(5, "l5")))  # 5 percent is not more than 5
+    # against a baseline the share must also be more than twice the baseline's: 6 against 3 is not
+    assert "repetition" not in codes(check_run(with_loops(6, "l6b"), baseline=with_loops(3, "l3")))
+    assert only(check_run(with_loops(7, "l7"), baseline=with_loops(3, "l3b")), "repetition").evidence["baseline_share"] == 0.03
+    assert_silent(healthy, "repetition")
+
+
+def test_repeat_share_counts_trigrams_seen_earlier_in_the_output():
+    from runlab.checks import _repeat_share
+
+    assert _repeat_share("a b") == 0.0
+    assert _repeat_share("a b c d e") == 0.0
+    assert _repeat_share("a b c a b c") == pytest.approx(1 / 4)  # (a b c) again among 4 trigrams
+    assert _repeat_share("x y. x y. x y.") == pytest.approx(2 / 4)
+
+
 def test_out_of_support(store, healthy):
     def with_long(k, name):
         rows = healthy_rows()

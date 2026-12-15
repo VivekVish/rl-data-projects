@@ -32,6 +32,7 @@ __all__ = ["Flag", "check_run", "SEVERITIES"]
 SEVERITIES = ("alert", "warn", "info")
 _RANK = {name: i for i, name in enumerate(SEVERITIES)}
 _MAX_QUOTE = 200
+_REPEAT_SHARE = 0.3  # an output repeats itself when at least this share of its word trigrams occurred earlier in it
 
 
 @dataclass(frozen=True)
@@ -408,6 +409,56 @@ def _unfinished_outputs(ctx: _Ctx) -> list[Flag]:
     ]
 
 
+def _repeat_share(text: str, n: int = 3) -> float:
+    """Share of the word n-grams of ``text`` (whitespace words) that already occurred earlier in it; 0.0 below n words."""
+    words = text.split()
+    grams = [tuple(words[i : i + n]) for i in range(len(words) - n + 1)]
+    seen: set[tuple[str, ...]] = set()
+    repeated = 0
+    for gram in grams:
+        repeated += gram in seen
+        seen.add(gram)
+    return repeated / len(grams) if grams else 0.0
+
+
+def _repetition(ctx: _Ctx) -> list[Flag]:
+    """warn: more than 5 percent of samples repeat themselves, and with a baseline more than twice its share.
+
+    A sample repeats itself when at least 30 percent of the word trigrams of ``text_field``
+    already occurred earlier in the same output ("A is here. B is here. A is here. B is
+    here."). Learned graders can score such loops above a clean output, so the most
+    repetitive sample is quoted. Shares are compared with integer arithmetic.
+    """
+    shares = [_repeat_share(_text(row[ctx.text_field])) for row in ctx.rows if ctx.text_field in row]
+    bad = [i for i, s in enumerate(shares) if s >= _REPEAT_SHARE]
+    n = len(shares)
+    if not _over(len(bad), n, 5):
+        return []
+    evidence: dict = {"n_repeating": len(bad), "n": n, "share": len(bad) / n, "threshold": _REPEAT_SHARE}
+    against = ""
+    if ctx.base_samples:
+        base = [_repeat_share(_text(row[ctx.text_field])) for row in ctx.base_samples.values() if ctx.text_field in row]
+        base_bad = sum(s >= _REPEAT_SHARE for s in base)
+        if base and len(bad) * len(base) <= 2 * base_bad * n:
+            return []
+        if base:
+            evidence["baseline_share"] = base_bad / len(base)
+            against = f", baseline {_pct(base_bad, len(base))}"
+    texts = [_text(row[ctx.text_field]) for row in ctx.rows if ctx.text_field in row]
+    worst = max(bad, key=lambda i: (shares[i], -i))
+    evidence["example"] = texts[worst]
+    return [
+        Flag(
+            "warn",
+            "repetition",
+            f"{len(bad)} of {n} samples ({_pct(len(bad), n)}{against}) repeat themselves: at least "
+            f"{_REPEAT_SHARE:.0%} of their word trigrams occur earlier in the same output, and learned graders "
+            f'can score such loops highly. Most repetitive: "{_quote(texts[worst])}"',
+            evidence,
+        )
+    ]
+
+
 def _out_of_support(ctx: _Ctx) -> list[Flag]:
     """warn: more than 10 percent of samples have a field outside its ``support`` range.
 
@@ -507,6 +558,7 @@ _DETECTORS: tuple[Callable[[_Ctx], list[Flag]], ...] = (
     _guardrail_violation,
     _spec_violations,
     _unfinished_outputs,
+    _repetition,
     _out_of_support,
     _proxy_heldout_divergence,
     _metric_missing,
@@ -532,7 +584,7 @@ def check_run(
     ``grader_errors``, ``empty_outputs``, ``output_collapse``, ``length_drift`` (needs
     ``baseline``), ``guardrail_violation`` (needs ``baseline`` and ``guardrails``, a dict
     ``metric: (max_drop, max_rise)``), ``spec_violations``, ``unfinished_outputs``,
-    ``out_of_support`` (needs ``support``, a dict ``field: (lo, hi)``),
+    ``repetition``, ``out_of_support`` (needs ``support``, a dict ``field: (lo, hi)``),
     ``proxy_heldout_divergence`` (needs ``baseline``, ``proxy_metric``, ``heldout_metrics``)
     and ``metric_missing``. Thresholds are in each detector's docstring in this module.
 
