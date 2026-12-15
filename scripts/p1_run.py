@@ -479,9 +479,35 @@ def stage_raters(args) -> None:
             "pooled_pairwise_r_released": [float(np.corrcoef(Hr[:, a], Hr[:, b])[0, 1]) for a, b in ((0, 1), (0, 2), (1, 2))],
             "pooled_pairwise_r_corrected": [float(np.corrcoef(Hc[:, a], Hc[:, b])[0, 1]) for a, b in ((0, 1), (0, 2), (1, 2))],
         }
+    # The same card for every language model judge that rated summaries: how it uses the scale, what it does
+    # with length, and how it agrees with each rater next to how the raters agree with each other.
+    card["judges"] = {}
+    for path in sorted(P1_DIR.glob("dse_judge_*_scores.json")):
+        payload = json.loads(path.read_text())
+        name = path.name.removeprefix("dse_").removesuffix("_scores.json")
+        entry = {"note": payload.get("note"), "n_rated": payload.get("n_rated"), "self_agreement": payload.get("self_agreement")}
+        for dim in ("consistency", "relevance"):
+            if f"{name}_{dim}" not in payload["columns"]:
+                continue
+            j = np.array([np.nan if v is None else v for v in payload["columns"][f"{name}_{dim}"]], dtype=float)
+            m = np.isfinite(j) & neural
+            sub = [r for r, keep in zip(rows, m, strict=True) if keep]
+            H = metaeval.rater_matrix(sub, dim)
+            pairs = [(a, b) for a in range(H.shape[1]) for b in range(a + 1, H.shape[1])]
+            entry[dim] = {
+                "n": int(m.sum()), "mean": float(j[m].mean()), "sd": float(j[m].std()), "share_of_5": float((j[m] == 5).mean()),
+                "human_mean": float(H.mean()),
+                "length_slope_within": float(metaeval.within_corr(j[m], w[m], g[m])),
+                "human_length_slope_within": float(metaeval.within_corr(H.mean(axis=1), w[m], g[m])),
+                "with_rater_mean_within": float(metaeval.within_corr(j[m], H.mean(axis=1), g[m])),
+                "with_each_rater_within": [float(metaeval.within_corr(j[m], H[:, a], g[m])) for a in range(H.shape[1])],
+                "rater_pairs_within": {f"{a}-{b}": float(metaeval.within_corr(H[:, a], H[:, b], g[m])) for a, b in pairs},
+            }
+        card["judges"][name] = entry
     dump(P1_DIR / "raters.json", card)
     print(json.dumps(card["agreement"], indent=1))
     print(json.dumps(card["length"], indent=1))
+    print(json.dumps({k: {d: v[d] for d in ("consistency", "relevance") if d in v} for k, v in card["judges"].items()}, indent=1))
 
 
 def main() -> None:

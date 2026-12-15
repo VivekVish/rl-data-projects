@@ -258,5 +258,67 @@
     0.7432214348625954
    ]
   }
+ },
+ "judges": {
+  "judge_claude": {
+   "note": "Ratings by the model that ran this session (Claude, via blinded subagents at medium effort), not through the API: each subagent saw one pack file (chats and unlabeled summaries, nine per chat, side by side), the rubric text of the local judges, and nothing else. Not a human rating and not a pinned model snapshot.",
+   "n_rated": 450,
+   "self_agreement": {
+    "n_summaries": 108,
+    "n_dialogues": 12,
+    "consistency": {
+     "within_dialogue_r": 0.9720693632139761,
+     "pooled_r": 0.980711596239725,
+     "exact": 0.9074074074074074,
+     "within_one": 1.0
+    },
+    "relevance": {
+     "within_dialogue_r": 0.923741112551021,
+     "pooled_r": 0.9185476970117351,
+     "exact": 0.7037037037037037,
+     "within_one": 1.0
+    }
+   },
+   "consistency": {
+    "n": 450,
+    "mean": 3.891111111111111,
+    "sd": 1.3789403697077973,
+    "share_of_5": 0.5288888888888889,
+    "human_mean": 3.937777777777778,
+    "length_slope_within": -0.14826664375046866,
+    "human_length_slope_within": -0.019484356800653576,
+    "with_rater_mean_within": 0.7554156963689608,
+    "with_each_rater_within": [
+     0.42775644651060357,
+     0.6830529944546655,
+     0.6890938802041482
+    ],
+    "rater_pairs_within": {
+     "0-1": 0.3974746642683402,
+     "0-2": 0.4284909958931928,
+     "1-2": 0.602133199200007
+    }
+   },
+   "relevance": {
+    "n": 450,
+    "mean": 3.528888888888889,
+    "sd": 1.1451583533821807,
+    "share_of_5": 0.2311111111111111,
+    "human_mean": 3.3577777777777778,
+    "length_slope_within": 0.2856494932410246,
+    "human_length_slope_within": 0.6734952399922924,
+    "with_rater_mean_within": 0.530120202129748,
+    "with_each_rater_within": [
+     0.4013032262804419,
+     0.3982603538948917,
+     0.5182162201872147
+    ],
+    "rater_pairs_within": {
+     "0-1": 0.4691918249275615,
+     "0-2": 0.48106588760160446,
+     "1-2": 0.6715140583441204
+    }
+   }
+  }
  }
 }
