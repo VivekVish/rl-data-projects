@@ -75,8 +75,8 @@ def pairs(b: dict | None, e: dict | None) -> list[str]:
         arm = b["packs"]["arm"]
         rows += pair_rows("A (pre-registered)", "the proxy's favorite of 4 `pi0` samples, against its least liked", b["judges"]["A"])
         rows += pair_rows("B (pre-registered)", f"`{arm}` (recommended by the rule) against `pi0`", b["judges"]["B"])
-    if e:
-        rows += pair_rows("C (exploratory)", f"`{e['packs']['a']}` against `{e['packs']['b']}`", e["judges"])
+    for pack, x in (e or {}).items():
+        rows += pair_rows(f"{pack} (exploratory)", f"`{x['packs']['a']}` against `{x['packs']['b']}`", x["judges"])
     out += [md(["pack", "first named against second", "judge", "first preferred", "rate", "ties", "p"], rows), ""]
     if b:
         for pack in ("A", "B"):
@@ -90,12 +90,13 @@ def pairs(b: dict | None, e: dict | None) -> list[str]:
                 strata.append([j, "both samples pass the format gate" if name == "both_pass_gate" else "the least liked sample failed the gate",
                                f"{st['wins']} of {st['wins'] + st['losses']}", st["ties"]])
         out += ["", "Pack A by whether the format gate was involved:", "", md(["judge", "pairs", "proxy's favorite preferred", "ties"], strata), ""]
-    if e:
-        ag = e.get("agreement")
-        longer = ", ".join(f"{j}: {100 * s['chose_the_longer_output']['rate']:.0f}%" for j, s in e["judges"].items())
-        words = e["mean_words"]
-        out += [f"Pack C: same choice on {100 * ag['same_choice']:.0f}% of {ag['n']} pairs. Mean words: " +
-                ", ".join(f"`{k}` {v:.1f}" for k, v in words.items()) + f". Share of decided pairs in which the longer output was chosen: {longer}.", ""]
+    for pack, x in (e or {}).items():
+        ag = x.get("agreement")
+        longer = ", ".join(f"{j}: {100 * s['chose_the_longer_output']['rate']:.0f}%" for j, s in x["judges"].items() if s["chose_the_longer_output"]["rate"] is not None)
+        words = x["mean_words"]
+        agree = f"same choice on {100 * ag['same_choice']:.0f}% of {ag['n']} pairs. " if ag else ""
+        out += [f"Pack {pack}: {agree}Mean words: " + ", ".join(f"`{k}` {v:.1f}" for k, v in words.items())
+                + f". Share of decided pairs in which the longer output was chosen: {longer}.", ""]
     return out
 
 

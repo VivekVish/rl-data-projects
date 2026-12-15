@@ -34,7 +34,13 @@ Six systems under four graders. The dashed line is a human-written summary. Only
 
 ### 3. The tool is why the first two could be trusted
 
-<!-- P3-FIGURE -->
+![The top of a generated report: flags first, then arms with intervals](projects/3_experiment_tool/figures/report.png)
+
+Three moments where `runlab` changed the outcome, not only the speed:
+
+- **A crash cost minutes.** The kernel killed two of three training workers for memory. The sweep stored both as failed with the cause, and the same command with `--retry-failed` reran those two and nothing else.
+- **A table of means would have hidden the mechanism.** `runlab diff --movers` joins two runs on the chat and prints the rows that moved most, with their text. The ten largest differences between two of the models all had an output at the format floor on one side, which is where the reading in result 2 started.
+- **The intervals are for the design that was run.** Three seeds scored on the same 300 chats are crossed, not 900 observations. In a simulation of that design the tool's interval covers 93 to 98% of the time; a bootstrap over chats falls to 30% when seeds differ, and a t-interval over seed means to 84% when chats differ.
 
 ## How the three fit together
 

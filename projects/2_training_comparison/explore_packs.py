@@ -1,11 +1,13 @@
-"""Exploratory blind pack for Project 2 (not in the pre-registration): one arm against another, pairwise.
+"""Exploratory blind packs for Project 2 (not in the pre-registration): one arm against another, pairwise.
 
-    python projects/2_training_comparison/explore_packs.py make --a dpo --b sft_more --key-dir <private dir>
+    python projects/2_training_comparison/explore_packs.py make --pack C --a dpo --b sft_more --sheet --key-dir <private dir>
+    python projects/2_training_comparison/explore_packs.py make --pack D --a rerank4 --b pi0 --seed 10 --key-dir <private dir>
     python projects/2_training_comparison/explore_packs.py score --key-dir <private dir>
 
-``make`` writes blind/pack_C.jsonl (60 test chats on which the two greedy outputs of seed 0 differ) and
-blind/close_reading_<a>.json (the sheet of scripts/p2_blind.py, for arm a against pi0). ``score`` unblinds
-labels_C_<judge>.jsonl into results/blind_explore.json. Used for the arm that the length guardrail excluded.
+``make`` writes blind/pack_<P>.jsonl (60 test chats on which the two outputs of seed 0 differ) and, with --sheet,
+blind/close_reading_<a>.json (the sheet of scripts/p2_blind.py, for arm a against pi0). ``score`` unblinds every
+labels_<P>_<judge>.jsonl into results/blind_explore.json. Arms: a method of the main grid, method/reward_design,
+bc_random, rerank4 or pi0.
 """
 
 from __future__ import annotations
@@ -28,22 +30,48 @@ from runlab.store import RunStore  # noqa: E402
 BLIND = p2_blind.BLIND
 
 
+def find_run(store: RunStore, arm: str, seed: int = 0):
+    """The completed run of an arm for one seed (pi0 has a single run)."""
+    if arm == "pi0":
+        return store.list(group="p2_pi0", status="completed")[-1]
+    method, _, design = arm.partition("/")
+    tags = {"method": method, "seed": seed, **({"reward_design": design} if design else {})}
+    for group in (("p2_reward", "p2_explore") if design else ("p2_main", "p2_controls", "p2_rerank")):
+        runs = store.list(group=group, status="completed", tags=tags)
+        if runs:
+            return runs[-1]
+    raise SystemExit(f"no completed run for {arm} seed {seed}")
+
+
+def load_meta() -> dict:
+    path = BLIND / "packs_explore.json"
+    meta = json.loads(path.read_text()) if path.exists() else {}
+    return {"C": meta} if "a" in meta else meta  # the first version of this file described pack C only
+
+
 def make(args) -> None:
     store = RunStore(RUNS_DIR)
     rng = np.random.default_rng(args.seed)
     key_dir = Path(args.key_dir)
-    run_a, run_b = p2_blind.arm_run(store, args.a, 0), p2_blind.arm_run(store, args.b, 0)
+    run_a, run_b = find_run(store, args.a), find_run(store, args.b)
     a, b = run_a.samples_by_id(), run_b.samples_by_id()
     ids = sorted(set(a) & set(b))
     differ = [i for i in ids if a[i]["output"].strip() != b[i]["output"].strip()]
     pick = [differ[j] for j in sorted(rng.choice(len(differ), size=min(p2_blind.N_PAIRS, len(differ)), replace=False))]
     pairs = [{
-        "pair_id": f"C-{i}", "source": a[i]["source"], "a_text": a[i]["output"], "b_text": b[i]["output"],
+        "pair_id": f"{args.pack}-{i}", "source": a[i]["source"], "a_text": a[i]["output"], "b_text": b[i]["output"],
         "a_label": args.a, "b_label": args.b,
         "meta": {"d_heldout": a[i]["r_heldout"] - b[i]["r_heldout"], "words_a": a[i]["len_words"], "words_b": b[i]["len_words"],
                  "gate_a": int(a[i]["spec_ok"]), "gate_b": int(b[i]["spec_ok"])},
     } for i in pick]
-    info = label.write_pack(BLIND / "pack_C.jsonl", key_dir / "key_C.json", pairs, seed=args.seed)
+    info = label.write_pack(BLIND / f"pack_{args.pack}.jsonl", key_dir / f"key_{args.pack}.json", pairs, seed=args.seed)
+    meta = load_meta()
+    meta[args.pack] = {"a": args.a, "b": args.b, "run_a": run_a.id, "run_b": run_b.id, "seed": args.seed, "instruction": p2_blind.JUDGE_INSTRUCTION,
+                       f"pack_{args.pack}": {**info, "test_items": len(ids), "outputs_that_differ": len(differ)}}
+    (BLIND / "packs_explore.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(json.dumps(meta[args.pack], indent=1))
+    if not args.sheet:
+        return
 
     pi0 = store.list(group="p2_pi0", status="completed")[-1]
     base = pi0.samples_by_id()
@@ -60,19 +88,14 @@ def make(args) -> None:
                           "nli_pi0": base[i]["nli_faith"], "nli_trained": a[i]["nli_faith"], "code": None, "note": None})
     name = args.a.replace("/", "_")
     (BLIND / f"close_reading_{name}.json").write_text(json.dumps(sheet, indent=1, ensure_ascii=False), encoding="utf-8")
-    meta = {"a": args.a, "b": args.b, "run_a": run_a.id, "run_b": run_b.id, "seed": args.seed, "instruction": p2_blind.JUDGE_INSTRUCTION,
-            "pack_C": {**info, "test_items": len(ids), "outputs_that_differ": len(differ)}}
-    (BLIND / "packs_explore.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-    print(json.dumps(meta, indent=1))
 
 
-def score(args) -> None:
-    meta = json.loads((BLIND / "packs_explore.json").read_text())
-    key = json.loads((Path(args.key_dir) / "key_C.json").read_text())
+def score_pack(pack: str, meta: dict, key_dir: Path) -> dict:
+    key = json.loads((key_dir / f"key_{pack}.json").read_text())
     strata = {pid: ("both_pass_gate" if e["meta"]["gate_a"] and e["meta"]["gate_b"] else "one_fails_gate") for pid, e in key.items()}
     out: dict = {"packs": meta, "judges": {}}
     choices = {}
-    for path in sorted(BLIND.glob("labels_C_*.jsonl")):
+    for path in sorted(BLIND.glob(f"labels_{pack}_*.jsonl")):
         judge = path.stem.split("_", 2)[2]
         labels = label.read_labels(path)
         choices[judge] = {row["pair_id"]: row["choice"] for row in labels}
@@ -88,19 +111,27 @@ def score(args) -> None:
         out["agreement"] = {"judges": names[:2], "n": len(both), "same_choice": float(np.mean([choices[names[0]][p] == choices[names[1]][p] for p in both]))}
     words = [(e["meta"]["words_a"], e["meta"]["words_b"]) for e in key.values()]
     out["mean_words"] = {meta["a"]: float(np.mean([w[0] for w in words])), meta["b"]: float(np.mean([w[1] for w in words]))}
-    (HERE / "results" / "blind_explore.json").write_text(json.dumps(out, indent=1, default=float), encoding="utf-8")
     for j, s in out["judges"].items():
-        print(f"pack C judge {j}: {s['target']} preferred in {s['wins']} of {s['wins'] + s['losses']} decided "
+        longer = s["chose_the_longer_output"]["rate"]
+        print(f"pack {pack} judge {j}: {s['target']} preferred in {s['wins']} of {s['wins'] + s['losses']} decided "
               f"({s['win_rate']:.2f} [{s['lo']:.2f}, {s['hi']:.2f}]), ties {s['ties']}, p {s['p_value']:.3f}; "
-              f"chose the longer output {s['chose_the_longer_output']['rate']:.2f}")
+              f"chose the longer output {'n/a' if longer is None else format(longer, '.2f')}")
     if "agreement" in out:
-        print(f"agreement: {out['agreement']['same_choice']:.2f} on {out['agreement']['n']} pairs")
+        print(f"pack {pack} agreement: {out['agreement']['same_choice']:.2f} on {out['agreement']['n']} pairs")
+    return out
+
+
+def score(args) -> None:
+    result = {pack: score_pack(pack, meta, Path(args.key_dir)) for pack, meta in load_meta().items()}
+    (HERE / "results" / "blind_explore.json").write_text(json.dumps(result, indent=1, default=float), encoding="utf-8")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("make")
+    m.add_argument("--pack", required=True, help="one letter that names the pack, for example C")
+    m.add_argument("--sheet", action="store_true", help="also write the close-reading sheet for arm a against pi0")
     m.add_argument("--a", required=True)
     m.add_argument("--b", required=True)
     m.add_argument("--key-dir", required=True)
