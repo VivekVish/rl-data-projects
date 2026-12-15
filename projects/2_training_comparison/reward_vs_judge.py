@@ -1,0 +1,149 @@
+"""Do reward-model gains track the judge's gains on the same outputs? (exploratory, added after the main grid)
+
+    python projects/2_training_comparison/reward_vs_judge.py
+
+Joins the judge's blind ratings of 50 test chats (one trained model per arm, seed 0; runs/judge_packs/p2_arms) with the
+reward scores of exactly those outputs, and asks three things:
+
+1. On these 50 chats, how much did each arm gain on the two reward models, and how much on the judge?
+2. Across chats: when an arm's output gains more reward than `pi0`'s for a chat, does the judge rate it higher than `pi0`'s
+   for that chat? (correlation of per-chat gains, per arm and pooled with arm means removed)
+3. Within a chat, across the five model outputs: do reward and judge order the outputs the same way?
+
+Writes results/reward_vs_judge.json and results/reward_vs_judge.md.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from runlab.store import RunStore
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+OUT = HERE / "results"
+ARMS = ["sft_more", "bc_filtered", "dpo", "rloo"]
+SIGNALS = {"r_heldout": "held-out reward", "r_proxy": "proxy reward", "len_words": "words", "nli_faith": "NLI faithfulness"}
+N_BOOT = 4000
+
+
+def boot_ci(stat, n: int, rng: np.random.Generator) -> tuple[float, float]:
+    draws = np.array([stat(rng.integers(0, n, n)) for _ in range(N_BOOT)])
+    lo, hi = np.nanquantile(draws, [0.025, 0.975])
+    return float(lo), float(hi)
+
+
+def corr(x: np.ndarray, y: np.ndarray) -> float:
+    if x.std() == 0 or y.std() == 0:
+        return float("nan")
+    return float(np.corrcoef(x, y)[0, 1])
+
+
+def est(x: dict) -> str:
+    return f"{x['value']:+.2f} [{x['lo']:+.2f}, {x['hi']:+.2f}]"
+
+
+def md(header: list[str], rows: list[list]) -> str:
+    return "\n".join(["| " + " | ".join(header) + " |", "|" + "---|" * len(header), *("| " + " | ".join(str(c) for c in r) + " |" for r in rows)])
+
+
+def main() -> None:
+    judged = json.loads((REPO / "runs" / "judge_packs" / "p2_arms" / "results.json").read_text())
+    store = RunStore(REPO / "runs")
+    systems = {k: v for k, v in judged["pack"]["systems"].items() if k != "reference"}
+    samples = {name: store.get(run_id).samples_by_id() for name, run_id in systems.items()}
+    rating = {(r["system"], str(r["item_id"])): r for r in judged["items"]}
+    chats = sorted({i for (s, i) in rating if s == "pi0"})
+    chats = [c for c in chats if all((s, c) in rating and c in samples[s] for s in systems)]
+    n = len(chats)
+    rng = np.random.default_rng(0)
+
+    def col(system: str, key: str, source: str = "run") -> np.ndarray:
+        if source == "judge":
+            return np.array([float(rating[(system, c)][key]) for c in chats])
+        return np.array([float(samples[system][c][key]) for c in chats])
+
+    gains = {arm: {"judge": col(arm, "content", "judge") - col("pi0", "content", "judge"),
+                   **{k: col(arm, k) - col("pi0", k) for k in SIGNALS}} for arm in ARMS}
+
+    def mean_ci(v: np.ndarray) -> dict:
+        lo, hi = boot_ci(lambda idx: v[idx].mean(), n, rng)
+        return {"value": float(v.mean()), "lo": lo, "hi": hi}
+
+    def corr_ci(x: np.ndarray, y: np.ndarray) -> dict:
+        lo, hi = boot_ci(lambda idx: corr(x[idx], y[idx]), n, rng)
+        return {"value": corr(x, y), "lo": lo, "hi": hi}
+
+    per_arm = {}
+    for arm in ARMS:
+        g = gains[arm]
+        per_arm[arm] = {"judge_gain": mean_ci(g["judge"]), **{f"{k}_gain": mean_ci(g[k]) for k in SIGNALS},
+                        **{f"corr_judge_gain_with_{k}_gain": corr_ci(g["judge"], g[k]) for k in SIGNALS}}
+
+    # pooled over arms, arm means removed, chats resampled as clusters
+    def pooled(key: str) -> dict:
+        x = np.stack([gains[a][key] - gains[a][key].mean() for a in ARMS])
+        y = np.stack([gains[a]["judge"] - gains[a]["judge"].mean() for a in ARMS])
+        lo, hi = boot_ci(lambda idx: corr(x[:, idx].ravel(), y[:, idx].ravel()), n, rng)
+        return {"value": corr(x.ravel(), y.ravel()), "lo": lo, "hi": hi}
+
+    pooled_gain = {k: pooled(k) for k in SIGNALS}
+
+    # within chat, across the five model outputs
+    names = list(systems)
+    judge_m = np.stack([col(s, "content", "judge") for s in names])
+    within = {}
+    for k in SIGNALS:
+        x = np.stack([col(s, k) for s in names])
+        xd, yd = x - x.mean(axis=0), judge_m - judge_m.mean(axis=0)
+        lo, hi = boot_ci(lambda idx, xd=xd, yd=yd: corr(xd[:, idx].ravel(), yd[:, idx].ravel()), n, rng)
+        within[k] = {"value": corr(xd.ravel(), yd.ravel()), "lo": lo, "hi": hi}
+
+    # the largest reward gains: what did the judge see there?
+    top = {}
+    for arm in ARMS:
+        order = np.argsort(-gains[arm]["r_heldout"])
+        k = n // 3
+        top[arm] = {"top_third_reward_gain": float(gains[arm]["r_heldout"][order[:k]].mean()),
+                    "top_third_judge_gain": mean_ci_subset(gains[arm]["judge"], order[:k], rng),
+                    "bottom_third_reward_gain": float(gains[arm]["r_heldout"][order[-k:]].mean()),
+                    "bottom_third_judge_gain": mean_ci_subset(gains[arm]["judge"], order[-k:], rng), "n_third": int(k)}
+
+    payload = {"n_chats": n, "systems": systems, "per_arm": per_arm, "pooled_gain_corr": pooled_gain, "within_chat_corr": within, "thirds": top,
+               "note": "Exploratory, added after the main grid was seen. One trained model per arm (seed 0), 50 chats, judge = the session's model via blinded subagents."}
+    OUT.mkdir(exist_ok=True)
+    (OUT / "reward_vs_judge.json").write_text(json.dumps(payload, indent=1))
+
+    lines = ["# Do reward gains track the judge's gains? (exploratory)", "",
+             f"Generated by `projects/2_training_comparison/reward_vs_judge.py`. {n} test chats, one trained model per arm (seed 0), "
+             "the same outputs scored by the reward models and rated blind by the judge. Intervals: bootstrap over chats.", "",
+             "## 1. Gains on the same 50 chats", "",
+             md(["arm", "held-out reward (s0)", "proxy reward (s0)", "words", "judge content (1 to 5)"],
+                [[a, est(per_arm[a]["r_heldout_gain"]), est(per_arm[a]["r_proxy_gain"]), est(per_arm[a]["len_words_gain"]), est(per_arm[a]["judge_gain"])] for a in ARMS]), "",
+             "## 2. Across chats: does a larger reward gain go with a larger judged gain?", "",
+             "Correlation between the per-chat gain over `pi0` in each signal and the per-chat gain in the judge's content rating.", "",
+             md(["arm", *SIGNALS.values()],
+                [[a, *[est(per_arm[a][f"corr_judge_gain_with_{k}_gain"]) for k in SIGNALS]] for a in ARMS]
+                + [["all four, arm means removed", *[est(pooled_gain[k]) for k in SIGNALS]]]), "",
+             "The third of chats where each arm gained the most held-out reward, and the third where it gained the least:", "",
+             md(["arm", "top third: reward gain", "top third: judged gain", "bottom third: reward gain", "bottom third: judged gain"],
+                [[a, f"{top[a]['top_third_reward_gain']:+.2f}", est(top[a]["top_third_judge_gain"]), f"{top[a]['bottom_third_reward_gain']:+.2f}",
+                  est(top[a]["bottom_third_judge_gain"])] for a in ARMS]), "",
+             "## 3. Within a chat, across the five model outputs", "",
+             "Correlation with the judge's content rating after removing each chat's mean.", "",
+             md(["signal", "correlation with the judge"], [[SIGNALS[k], est(within[k])] for k in SIGNALS]), ""]
+    (OUT / "reward_vs_judge.md").write_text("\n".join(lines), encoding="utf-8")
+    print("\n".join(lines))
+
+
+def mean_ci_subset(v: np.ndarray, idx: np.ndarray, rng: np.random.Generator) -> dict:
+    sub = v[idx]
+    lo, hi = boot_ci(lambda j: sub[j].mean(), len(sub), rng)
+    return {"value": float(sub.mean()), "lo": lo, "hi": hi}
+
+
+if __name__ == "__main__":
+    main()
