@@ -1,0 +1,183 @@
+"""Figures for the open-ended evaluation, drawn from the stored results in runs/p1/.
+
+    python projects/1_open_ended_eval/figures.py
+
+Static PNGs for the design document; every plotted value is in runs/p1/*.json.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import figstyle as fs  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+
+P1 = HERE.parent.parent / "runs" / "p1"
+OUT = HERE / "figures"
+
+GRADER_LABEL = {
+    "rouge_l": "ROUGE-L against the reference",
+    "emb_ref_sim": "Embedding similarity to the reference",
+    "nlicov_ref_cov": "NLI: reference content covered",
+    "nli_faith": "NLI: statements supported by the chat",
+    "nliwin_faith": "NLI: supported by the chat (windowed)",
+    "rm_oof_overall": "Reward model fitted to the ratings",
+    "rm_A_overall": "Reward model fitted to the other half",
+    "judge_claude_content": "Model judge with the rubric (blinded)",
+    "judge_qwen15_content": "Small local judge (Qwen 1.5B)",
+    "judge_qwen05_content": "Small local judge (Qwen 0.5B)",
+    "base_words": "Word count alone",
+    "base_surface": "Length, copying and other surface features",
+    "base_system_lookup": "Only knowing which system wrote it",
+}
+GROUPS_ALL = [
+    ("Compare with a reference summary", ["rouge_l", "emb_ref_sim", "nlicov_ref_cov"]),
+    ("Read only the chat", ["nli_faith", "nliwin_faith"]),
+    ("Learned from the human ratings (scored on chats it never saw)", ["rm_oof_overall"]),
+    ("Know nothing about content", ["base_words", "base_surface", "base_system_lookup"]),
+]
+GROUPS_B = [
+    ("Compare with a reference, or read only the chat", ["rouge_l", "nli_faith"]),
+    ("Learned from the human ratings (scored on chats it never saw)", ["rm_A_overall"]),
+    ("Language model judges", ["judge_claude_content", "judge_qwen15_content", "judge_qwen05_content"]),
+    ("Know nothing about content", ["base_words", "base_surface", "base_system_lookup"]),
+]
+
+
+def load(name: str) -> dict | None:
+    path = P1 / name
+    return json.loads(path.read_text()) if path.exists() else None
+
+
+def _finite(x) -> bool:
+    return x is not None and not (isinstance(x, float) and math.isnan(x))
+
+
+def validity_panel(ax, table: list[dict], groups, target: str, title: str, *, legend: bool) -> None:
+    rows = {r["metric"]: r for r in table if r["target"] == target}
+    y, ticks, names = 0.0, [], []
+    human = None
+    for g, metrics in groups:
+        present = [m for m in metrics if m in rows]
+        if not present:
+            continue
+        ax.text(0.0, y, g, transform=ax.get_yaxis_transform(), fontsize=8.8, fontweight="bold", color=fs.INK, va="center", ha="left")
+        y += 1
+        for m in present:
+            r = rows[m]
+            human = r["human_partial"]
+            ax.plot([r["plain"]], [y], marker="o", ms=7, mfc=fs.SURFACE, mec=fs.MUTED, mew=1.6, lw=0, zorder=3)
+            if _finite(r["partial"]):
+                fs.interval(ax, y, {"mean": r["partial"], "lo": r["partial_lo"], "hi": r["partial_hi"]}, fs.SERIES[0])
+                note = f"{r['plain']:.2f} / {r['partial']:.2f}"
+            else:
+                note = f"{r['plain']:.2f} / n.a."
+            ax.text(1.02, y, note, transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left")
+            ticks.append(y)
+            names.append(GRADER_LABEL.get(m, m))
+            y += 1
+    ax.set_yticks(ticks, names)
+    ax.set_ylim(y - 0.4, -0.75)
+    ax.set_xlim(-0.12, 0.75)
+    ax.grid(axis="y", visible=False)
+    fs.zero_line(ax)
+    if human is not None:
+        fs.reference_line(ax, human, f"one human rater, scored the same way: {human:.2f}", where=1.0 - 0.6 / max(y, 1), ha="right")
+    ax.set_title(title, pad=22 if legend else 8)
+    ax.text(1.02, -0.45, "as measured / length removed", transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left",
+            fontweight="bold")
+    if legend:
+        ax.plot([], [], marker="o", ms=7, mfc=fs.SURFACE, mec=fs.MUTED, mew=1.6, lw=0, label="as measured")
+        ax.plot([], [], marker="o", ms=7, mfc=fs.SERIES[0], mec=fs.SURFACE, lw=2, color=fs.SERIES[0],
+                label="after removing what word count explains (95% interval)")
+        ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, handlelength=1.6, columnspacing=2.0)
+
+
+def fig_validity() -> None:
+    """Agreement of every grader with the human panel, before and after removing word count."""
+    v = load("validity.json")
+    if v is None:
+        return
+    has_b = any(r["metric"].startswith("judge_") for r in v["table_half_b"])
+    n_all = sum(len(m) for _, m in GROUPS_ALL) + len(GROUPS_ALL)
+    rows_b = {r["metric"] for r in v["table_half_b"]}
+    groups_b = [(g, [m for m in ms if m in rows_b]) for g, ms in GROUPS_B]
+    groups_b = [(g, ms) for g, ms in groups_b if ms]
+    n_b = sum(len(m) for _, m in groups_b) + len(groups_b)
+    if has_b:
+        fig, axes = plt.subplots(2, 1, figsize=(9.2, 0.42 * (n_all + n_b) + 2.4), gridspec_kw={"height_ratios": [n_all, n_b], "hspace": 0.42})
+        validity_panel(axes[0], v["table_all"], GROUPS_ALL, "content", "All 100 rated chats", legend=True)
+        validity_panel(axes[1], v["table_half_b"], groups_b, "content", "The 50 held-out chats (where the judges were run)", legend=False)
+        axes[1].set_xlabel("within-chat correlation with the human panel, nine pretrained summarizers")
+    else:
+        fig, ax = plt.subplots(figsize=(9.2, 0.42 * n_all + 1.6))
+        validity_panel(ax, v["table_all"], GROUPS_ALL, "content", "All 100 rated chats", legend=True)
+        ax.set_xlabel("within-chat correlation with the human panel, nine pretrained summarizers")
+    fs.save(fig, OUT / "validity.png")
+
+
+def fig_raters() -> None:
+    """What the human ratings reward: mean rating against mean length, per system; and the within-chat length correlation."""
+    r = load("raters.json")
+    if r is None:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(10.0, 4.3), gridspec_kw={"width_ratios": [1.45, 1], "wspace": 0.5})
+    ax = axes[0]
+    systems = r["systems"]
+    cluster = [s for s in systems if s not in ("Reference", "LONGEST-3", "LEAD-3", "PGN", "Transformer")]
+    for name, s in systems.items():
+        ax.plot([s["words"]], [s["content"]], marker="o", ms=8, mfc=fs.SERIES[0], mec=fs.SURFACE, mew=1.5, lw=0, zorder=3)
+    labels = {
+        "Reference": ("human-written reference", (8, 8), "left"),
+        "LONGEST-3": ("copies the 3 longest turns", (-8, -3), "right"),
+        "LEAD-3": ("copies the first 3 turns", (9, -3), "left"),
+        "PGN": ("PGN (older, trained from scratch)", (9, -2), "left"),
+        "Transformer": ("Transformer (trained from scratch)", (9, -2), "left"),
+    }
+    for name, (text, off, ha) in labels.items():
+        s = systems[name]
+        ax.annotate(text, (s["words"], s["content"]), xytext=off, textcoords="offset points", fontsize=8.8, color=fs.INK, ha=ha, va="center")
+    cx = float(np.mean([systems[s]["words"] for s in cluster]))
+    cy = float(np.min([systems[s]["content"] for s in cluster]))
+    ax.annotate("nine pretrained\nsummarizers", (cx, cy), xytext=(14, -22), textcoords="offset points", fontsize=8.8, color=fs.INK, ha="left", va="top")
+    ax.set_xlabel("mean words per summary")
+    ax.set_ylabel("mean human rating of content (1 to 5)")
+    ax.set_xlim(5, 66)
+    ax.set_ylim(1.5, 4.7)
+    ax.set_title("Each system's mean rating against its length")
+
+    ax = axes[1]
+    targets = [("relevance", "Relevance"), ("consistency", "Consistency"), ("content", "Content\n(mean of the two)"), ("form", "Form\n(fluency, coherence)")]
+    y = np.arange(len(targets))
+    h = 0.3
+    for dy, key, color, name in ((-h / 2 - 0.02, "within_dialogue_neural9", fs.SERIES[0], "nine pretrained summarizers"),
+                                 (h / 2 + 0.02, "within_dialogue_all", fs.SERIES[1], "all 14 systems")):
+        vals = [r["length"][t][key] for t, _ in targets]
+        ax.barh(y + dy, vals, height=h, color=color, label=name)
+        for yi, val in zip(y + dy, vals, strict=True):
+            ax.text(val + (0.02 if val >= 0 else -0.02), yi, f"{val:+.2f}", va="center", ha="left" if val >= 0 else "right", fontsize=8.5, color=fs.INK)
+    ax.set_yticks(y, [n for _, n in targets])
+    ax.set_ylim(len(targets) - 0.5, -0.5)
+    ax.set_xlim(-0.42, 0.95)
+    ax.grid(axis="y", visible=False)
+    fs.zero_line(ax)
+    ax.set_xlabel("within-chat correlation of the rating with log word count")
+    ax.set_title("Longer summaries of the same chat are rated higher", pad=26)
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, handlelength=1.0, columnspacing=1.4)
+    fs.save(fig, OUT / "raters.png")
+
+
+FIGURES = [fig_validity, fig_raters]
+
+if __name__ == "__main__":
+    fs.apply()
+    for f in FIGURES:
+        f()
+    print("written", sorted(p.name for p in OUT.glob("*.png")))
