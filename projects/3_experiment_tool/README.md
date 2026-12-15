@@ -193,7 +193,7 @@ runlab label projects/2_training_comparison/blind/pack_B.jsonl --out labels_B_me
 runlab label-score labels_B_me.jsonl <key outside the repo>/key_B.json --target trained
 ```
 
-A pack is a JSONL file of pairs (`pair_id`, `source`, `text_1`, `text_2`) in random order with random sides; the key that says which side is which is written separately. Labeling in the terminal is resumable. Scoring reports the win rate with a Wilson interval and the ties. The model judges of Project 2 read exactly these files (packs A to H), so a person can label the same packs later and the two can be compared pair by pair.
+A pack is a JSONL file of pairs (`pair_id`, `source`, `text_1`, `text_2`) in random order with random sides; the key that says which side is which is written separately. Labeling in the terminal is resumable. Scoring reports the win rate with a Wilson interval and the ties. The model judges of Project 2 read exactly these files (packs A to K), so a person can label the same packs later and the two can be compared pair by pair.
 
 ## The cache, in numbers
 

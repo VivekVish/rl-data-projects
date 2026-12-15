@@ -56,7 +56,7 @@ reward models fitted to the ratings (half A: proxy, half B: held out) -> reward 
 - **Errors are not scores.** An infrastructure failure returns `{"_error": ...}` and is never cached.
 - **Determinism.** Everything is seeded, and anything whose order reaches a model or a result file is sorted.
 - **Models.** Only ids listed in `openeval.hf.MODELS`, loaded from the local cache with `HF_HUB_OFFLINE=1`. bf16 autocast for FLAN-T5 and the MiniLM and DistilRoBERTa cross-encoders; float32 for Qwen and DeBERTa.
-- **Provenance.** A run records the commit it was made from and any uncommitted file under `src/`, `scripts/` or `pyproject.toml`. The Project 2 analysis refuses runs that do not descend from the pre-registration commit.
+- **Provenance.** A run records the commit it was made from and any uncommitted file under `src/`, `scripts/` or `pyproject.toml`. The Project 2 analysis reports, for every run, whether its commit descends from the pre-registration commit and which code files were uncommitted when it started; it reports such runs and does not refuse them.
 
 ## Tests
 
