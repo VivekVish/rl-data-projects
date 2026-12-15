@@ -216,10 +216,13 @@ def run(config: dict, run) -> None:
 
     # ------------------------------------------------------------------ evaluation
     t1 = time.perf_counter()
-    val_rows = evaluate(policy, ctx, val, seed=cfg.seed, sample=False)
+    # Pilot runs choose a configuration: they score the whole validation set with the guardrail
+    # graders and must not look at the test set. Every other run reports on the test set and needs
+    # validation only for the last point of its learning curve (the probe subset).
+    pilot = not config.get("eval_test", True)
+    val_rows = evaluate(policy, ctx, val if pilot else probe_items, seed=cfg.seed, sample=False, guardrails=pilot)
     run.log_samples(val_rows, table="val")
-    # Pilot runs choose a configuration and must not look at the test set.
-    test_rows = evaluate(policy, ctx, test, seed=cfg.seed, sample=True) if config.get("eval_test", True) else []
+    test_rows = [] if pilot else evaluate(policy, ctx, test, seed=cfg.seed, sample=True)
     if test_rows:
         run.log_samples(test_rows)
     if probe_every:
