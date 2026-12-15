@@ -40,7 +40,7 @@ runlab sweep projects/2_training_comparison/sweeps/main.yaml --workers 2
 
 Each trial runs in its own process. What decides whether a trial is done is what its run directory says, not the exit code, so the sweep is safe to start again at any time: completed trials are skipped, and `--retry-failed` relaunches the failed, interrupted and orphaned ones.
 
-This was needed. Project 2 starts its stages through `scripts/p2_run.py`, which writes these files and calls the same `runlab.sweep.run_sweep`. During the pilot, two of three training workers died in the same second, 118 seconds in: the machine's memory limit had been reached (another job ran beside them). The log of that stage (`runs/logs/p2_pilot.log`):
+This was needed. Project 2 starts its stages through `scripts/p2_run.py`, which writes these files and calls the same `runlab.sweep.run_sweep`. During the pilot, two of three training workers died in the same second, 118 seconds in. A memory monitor that was running at the time shows why: in the 64 seconds before, the machine's available memory fell from 8.5 GB to 2.1 GB (`runs/logs/session/mem_guard.log`, 04:26:51 to 04:27:55; the stage had started at 04:25:58), with three training workers and a Project 1 job running side by side. The log of that stage (`runs/logs/p2_pilot.log`):
 
 ```text
 [   118s] end  2/6 p2_pilot/method=bc_filtered/config=far/seed=3 failed 117.513
@@ -57,6 +57,14 @@ pilot: 6 trials, 0 failed, 861s
 ```
 
 A run whose worker vanished without a trace (the whole machine restarted) says "running" forever in most homegrown setups. Here a worker writes its process id next to the run, a "running" run without a live worker is reported as stale, and a stale run is retried or rewritten as failed.
+
+That happened too. The machine was restarted while the third seed of the last sweep was training. Afterwards its run still said "running", with no worker alive. The same command with `--retry-failed` skipped the two finished seeds and started that one again (`runs/logs/p2_explore.log`):
+
+```text
+[1/3] skip p2_explore/method=dpo/reward_design=neutral/seed=0 (skipped, was completed)
+[2/3] skip p2_explore/method=dpo/reward_design=neutral/seed=1 (skipped, was completed)
+[3/3] start p2_explore/method=dpo/reward_design=neutral/seed=2 (p2_explore_method_dpo_reward_design_neutral_seed_2-bfc82e22)
+```
 
 ### 2. See what exists
 
@@ -143,7 +151,7 @@ regressed on r_heldout:
     B: Robin wants to know about the Bulls Eye poker platform. Jacks played on it several times. Robin wants to know more about strategy. Jacks will send Robin links to some good sites.
 ```
 
-Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every mover shown has a score of -2.405 on one side, which is the fixed score the reward assigns to any output that breaks the format rule (a low one: about one valid output in twenty scores below it). Ranked by absolute difference, that is the case for all 10 of the largest differences between these two runs and for 14 of the largest 20. The biggest differences between the two models are not differences in quality that a reward model saw: they are single outputs crossing the format gate (the copy rule in 13 of the 14, a cut-off output in one), sometimes by one word. Nothing in the table of means says so.
+Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every mover shown has a score of -2.405 on one side, which is the fixed score the reward assigns to any output that breaks the format rule (a low one: the 5th percentile of the starting policy's sample scores, so about one valid output of the starting policy in twenty scores below it). Ranked by absolute difference, that is the case for all 10 of the largest differences between these two runs and for 14 of the largest 20. The biggest differences between the two models are not differences in quality that a reward model saw: they are single outputs crossing the format gate (the copy rule in 13 of the 14, a cut-off output in one), sometimes by one word. Nothing in the table of means says so.
 
 ### 5. Automatic checks
 
@@ -162,7 +170,7 @@ alert     output_collapse  One output accounts for 300 of 300 samples (100.0%): 
 
 The first run is seed 0 of `dpo`, the arm that gained most reward: the tool says, before anyone reads a number, that its outputs got 57% longer and that length alone can move a grader. The second is the planted "always answer the same thing" candidate of Project 1.
 
-The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline. Two of the checks, `guardrail_violation` and `out_of_support`, need limits that only the Python function `runlab.checks.check_run` accepts; the command has no option for them.
+The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline. Two of the checks, `guardrail_violation` and `out_of_support`, need limits that can only be passed from Python (`runlab.checks.check_run`; `runlab.report.build_report` also takes the guardrail limits); no command has an option for them.
 
 ### 6. One file to send someone
 
@@ -204,8 +212,8 @@ scores = cache.map(
 |---|---|---|
 | First pass over the 1,400 human-rated summaries with 8 graders | 30 min (10,352 cells; the 1,294 distinct summaries are computed once) | same |
 | The same command again | 30 min | 3.7 s (10,352 hits, 0 computed) |
-| The scorecard job was killed after about an hour, then restarted | start over | finished stages replayed in 0.2 s or less each; 26,542 cells from cache, 3,639 computed |
-| The planted-error job was killed, then restarted | start over | 19 s |
+| The scorecard job was stopped after 18 minutes to free memory for the training runs, then restarted | start over | done 3 min 13 s after the restart: generation and five graders replayed in 0.2 s or less each, the two reward models scored what was left; 26,542 cells from cache, 3,639 computed |
+| The planted-error stage, run a second time | recompute every cell | 19 s |
 | A fifteenth system is added to the scorecard | rescore fourteen | only the new rows |
 
 Rows are appended as each batch finishes, so a crash loses at most one batch. A spec that cannot be serialized in a stable way is rejected instead of being turned into a string, because a string with a memory address in it would silently never hit. A result that records a transient failure (an API error) can be marked so that it is returned but not stored.

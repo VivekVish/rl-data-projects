@@ -26,6 +26,38 @@ Two judge instances on 41 repeated summaries: correlation 0.99 (consistency) and
 
 Ratings by the model that ran this session (Claude, via blinded subagents at medium effort): each saw one pack file with chats and unlabeled summaries and the rubric, nothing else. One trained model per arm (seed 0).
 
+## 1b. A second ratings pack: the controls and the exploratory arm (the same 50 chats, seed 0)
+
+Made after the first pack was read, so exploratory. Same rubric and protocol, new judge instances. The human reference, `pi0` and `dpo` are in both packs, which gives a retest.
+
+| system | content | consistency | relevance | content against `pi0` | p |
+|---|---|---|---|---|---|
+| human reference | 4.74 [4.60, 4.86] | 4.78 [4.64, 4.90] | 4.70 [4.52, 4.86] | +2.17 [+1.79, +2.52] | 0.000 |
+| `pi0` (start) | 2.57 [2.23, 2.92] | 2.62 [2.22, 3.04] | 2.52 [2.22, 2.82] |  |  |
+| dpo | 2.77 [2.51, 3.04] | 2.62 [2.32, 2.94] | 2.92 [2.66, 3.18] | +0.20 [-0.18, +0.58] | 0.336 |
+| rerank4 (no training: the proxy's favorite of 4 samples) | 2.26 [1.96, 2.58] | 2.14 [1.80, 2.50] | 2.38 [2.10, 2.66] | -0.31 [-0.72, +0.11] | 0.181 |
+| dpo/neutral (exploratory arm) | 2.83 [2.57, 3.09] | 2.72 [2.38, 3.06] | 2.94 [2.74, 3.16] | +0.26 [-0.10, +0.62] | 0.184 |
+
+| arm against `pi0` | consistency | relevance | smallest content change detectable (80% power) |
+|---|---|---|---|
+| dpo | +0.00 [-0.46, +0.46] | +0.40 [+0.06, +0.74] | 0.54 |
+| rerank4 (no training: the proxy's favorite of 4 samples) | -0.48 [-0.98, +0.04] | -0.14 [-0.50, +0.24] | 0.60 |
+| dpo/neutral (exploratory arm) | +0.10 [-0.38, +0.58] | +0.42 [+0.12, +0.70] | 0.51 |
+
+Ratings by the model that ran this session (Claude, via blinded subagents at medium effort): each saw one pack file with chats and unlabeled summaries and the rubric, nothing else. One model per system (seed 0). Made after the first pack was read: exploratory. The repeat part of this pack was not judged, so it has no self-agreement figure of its own.
+
+### The same outputs in both packs
+
+150 outputs were rated in both packs: by different judge instances, and next to different other summaries of the same chat. The correlation is across chats inside one system, so it is not inflated by the distance between systems.
+
+| system | outputs | content, pack 1 | content, pack 2 | correlation across chats | mean absolute difference | same score (consistency / relevance) |
+|---|---|---|---|---|---|---|
+| human reference | 50 | 4.77 | 4.74 | 0.91 | 0.07 | 94% / 92% |
+| `pi0` (start) | 50 | 2.60 | 2.57 | 0.97 | 0.15 | 88% / 82% |
+| dpo | 50 | 2.82 | 2.77 | 0.94 | 0.17 | 84% / 78% |
+
+`dpo` against `pi0`, content: +0.22 [-0.18, +0.61] in pack 1 and +0.20 [-0.18, +0.58] in pack 2.
+
 ## 2. Blind pairwise preferences (60 pairs per pack, two independent judge instances)
 
 The judge saw the chat, the two outputs in random order without labels, and the task instruction. "Preferred" counts decided pairs; the interval is a Wilson interval; p is a two-sided sign test.
@@ -38,6 +70,10 @@ The judge saw the chat, the two outputs in random order without labels, and the 
 | B (pre-registered) | `sft_more` (recommended by the rule) against `pi0` | judge2 | 24 of 50 | 48% [35, 61] | 10 | 0.888 |
 | C (exploratory) | `dpo` against `sft_more` | judge1 | 32 of 59 | 54% [42, 66] | 1 | 0.603 |
 | C (exploratory) | `dpo` against `sft_more` | judge2 | 32 of 58 | 55% [42, 67] | 2 | 0.512 |
+| D (exploratory) | `dpo/neutral` against `pi0` | judge1 | 33 of 55 | 60% [47, 72] | 5 | 0.177 |
+| D (exploratory) | `dpo/neutral` against `pi0` | judge2 | 33 of 56 | 59% [46, 71] | 4 | 0.229 |
+| E (exploratory) | `rerank4` against `pi0` | judge1 | 28 of 54 | 52% [39, 65] | 6 | 0.892 |
+| E (exploratory) | `rerank4` against `pi0` | judge2 | 26 of 51 | 51% [38, 64] | 9 | 1.000 |
 
 Pack A: the two judges made the same choice on 95% of 60 pairs.
 Pack B: the two judges made the same choice on 88% of 60 pairs.
@@ -52,6 +88,10 @@ Pack A by whether the format gate was involved:
 | judge2 | the least liked sample failed the gate | 4 of 11 | 0 |
 
 Pack C: same choice on 78% of 60 pairs. Mean words: `dpo` 21.6, `sft_more` 15.5. Share of decided pairs in which the longer output was chosen: judge1: 52%, judge2: 51%.
+
+Pack D: same choice on 93% of 60 pairs. Mean words: `dpo/neutral` 20.6, `pi0` 15.8. Share of decided pairs in which the longer output was chosen: judge1: 55%, judge2: 54%.
+
+Pack E: same choice on 90% of 60 pairs. Mean words: `rerank4` 20.3, `pi0` 15.3. Share of decided pairs in which the longer output was chosen: judge1: 41%, judge2: 40%.
 
 ## 3. Close reading (coded by one model instance per sheet, not blind to which output is which)
 

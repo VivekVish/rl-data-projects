@@ -94,5 +94,197 @@
    "dpo": 21.6,
    "sft_more": 15.516666666666667
   }
+ },
+ "D": {
+  "packs": {
+   "a": "dpo/neutral",
+   "b": "pi0",
+   "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_0-b3660668",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 10,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_D": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 291
+   }
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 33,
+    "losses": 22,
+    "ties": 5,
+    "win_rate": 0.6,
+    "tie_rate": 0.08333333333333333,
+    "lo": 0.46812799210121386,
+    "hi": 0.7188150276753689,
+    "p_value": 0.1770013647703581,
+    "n_unlabelled": 0,
+    "target": "dpo/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 42,
+      "wins": 26,
+      "losses": 14,
+      "ties": 2,
+      "win_rate": 0.65
+     },
+     "one_fails_gate": {
+      "n": 18,
+      "wins": 7,
+      "losses": 8,
+      "ties": 3,
+      "win_rate": 0.4666666666666667
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 53,
+     "rate": 0.5471698113207547
+    }
+   },
+   "judge2": {
+    "n": 60,
+    "wins": 33,
+    "losses": 23,
+    "ties": 4,
+    "win_rate": 0.5892857142857143,
+    "tie_rate": 0.06666666666666667,
+    "lo": 0.4587759684643971,
+    "hi": 0.708332257121538,
+    "p_value": 0.2288055412343561,
+    "n_unlabelled": 0,
+    "target": "dpo/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 42,
+      "wins": 26,
+      "losses": 15,
+      "ties": 1,
+      "win_rate": 0.6341463414634146
+     },
+     "one_fails_gate": {
+      "n": 18,
+      "wins": 7,
+      "losses": 8,
+      "ties": 3,
+      "win_rate": 0.4666666666666667
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 54,
+     "rate": 0.5370370370370371
+    }
+   }
+  },
+  "agreement": {
+   "judges": [
+    "judge1",
+    "judge2"
+   ],
+   "n": 60,
+   "same_choice": 0.9333333333333333
+  },
+  "mean_words": {
+   "dpo/neutral": 20.6,
+   "pi0": 15.816666666666666
+  }
+ },
+ "E": {
+  "packs": {
+   "a": "rerank4",
+   "b": "pi0",
+   "run_a": "p2_rerank_method_rerank4_seed_0-2cd0be0d",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 11,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_E": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 292
+   }
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 28,
+    "losses": 26,
+    "ties": 6,
+    "win_rate": 0.5185185185185185,
+    "tie_rate": 0.1,
+    "lo": 0.3885170019812708,
+    "hi": 0.6460602725338812,
+    "p_value": 0.8919231511047488,
+    "n_unlabelled": 0,
+    "target": "rerank4",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 53,
+      "wins": 25,
+      "losses": 23,
+      "ties": 5,
+      "win_rate": 0.5208333333333334
+     },
+     "one_fails_gate": {
+      "n": 7,
+      "wins": 3,
+      "losses": 3,
+      "ties": 1,
+      "win_rate": 0.5
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 51,
+     "rate": 0.4117647058823529
+    }
+   },
+   "judge2": {
+    "n": 60,
+    "wins": 26,
+    "losses": 25,
+    "ties": 9,
+    "win_rate": 0.5098039215686274,
+    "tie_rate": 0.15,
+    "lo": 0.37680923894569696,
+    "hi": 0.6414251410562926,
+    "p_value": 1.0,
+    "n_unlabelled": 0,
+    "target": "rerank4",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 53,
+      "wins": 23,
+      "losses": 22,
+      "ties": 8,
+      "win_rate": 0.5111111111111111
+     },
+     "one_fails_gate": {
+      "n": 7,
+      "wins": 3,
+      "losses": 3,
+      "ties": 1,
+      "win_rate": 0.5
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 48,
+     "rate": 0.3958333333333333
+    }
+   }
+  },
+  "agreement": {
+   "judges": [
+    "judge1",
+    "judge2"
+   ],
+   "n": 60,
+   "same_choice": 0.9
+  },
+  "mean_words": {
+   "rerank4": 20.283333333333335,
+   "pi0": 15.35
+  }
  }
 }

@@ -1,0 +1,11 @@
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+rouge          0.0s  rouge_1, rouge_2, rouge_l
+heur           0.0s  len_words, n_sentences, compression, copied5, longest_copied_span, copy2, repeat3, has_speaker_labels, spec_text_ok
+nli            0.2s  nli_faith, nli_faith_min, nli_contra
+nliwin         0.0s  nliwin_faith, nliwin_faith_min, nliwin_contra
+nlicov         0.0s  nlicov_ref_cov
+emb            0.0s  emb_ref_sim, emb_src_sim
+rm_A           0.0s  rm_A_consistency, rm_A_relevance, rm_A_form, rm_A_overall
+rm_B           0.0s  rm_B_consistency, rm_B_relevance, rm_B_form, rm_B_overall
+written /home/user/rl-data-projects/runs/p1/dse_scores.json; cache: {'hits': 10352, 'computed': 0, 'calls': [{'kind': 'map', 'namespace': 'grade/rouge', 'hits': 1294, 'computed': 0, 'seconds': 0.016}, {'kind': 'map', 'namespace': 'grade/heur', 'hits': 1294, 'computed': 0, 'seconds': 0.022}, {'kind': 'map', 'namespace': 'grade/nli', 'hits': 1294, 'computed': 0, 'seconds': 0.195}, {'kind': 'map', 'namespace': 'grade/nliwin', 'hits': 1294, 'computed': 0, 'seconds': 0.006}, {'kind': 'map', 'namespace': 'grade/nlicov', 'hits': 1294, 'computed': 0, 'seconds': 0.014}, {'kind': 'map', 'namespace': 'grade/emb', 'hits': 1294, 'computed': 0, 'seconds': 0.012}, {'kind': 'map', 'namespace': 'grade/rm_A', 'hits': 1294, 'computed': 0, 'seconds': 0.02}, {'kind': 'map', 'namespace': 'grade/rm_B', 'hits': 1294, 'computed': 0, 'seconds': 0.02}]}
