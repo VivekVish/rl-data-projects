@@ -21,19 +21,19 @@ Code behind these runs: dpo/neutral: commits `622036a`, `f857228`, 0 runs starte
 
 ### The preference arms, one training seed at a time
 
-From each run's summary on the 300 test chats (greedy output), against `pi0` (15.3 words, 12.3% format failures, 0.3% unfinished, repeated trigrams 0.021). Repeated trigrams: the share of an output's word trigrams that already occurred earlier in it.
+From each run's summary on the 300 test chats (greedy output; KL from `pi0` is measured on one sampled output per chat at the sampling temperature, 0.7), against `pi0` (15.3 words, 12.3% format failures, 0.3% unfinished, repeated trigrams 0.021). Repeated trigrams: the share of an output's word trigrams that already occurred earlier in it. The last column divides the length-adjusted gain by the KL, which compares runs as if gain grew in proportion to distance from `pi0`.
 
-| arm | seed | words (x pi0) | held-out gain | length-adjusted held-out gain | format failures | unfinished | over 50 words | repeated trigrams | KL from pi0 |
-|---|---|---|---|---|---|---|---|---|---|
-| dpo | 0 | 23.3 (x1.52) | +1.10 | +0.49 | 13.0% | 0.0% | 0.7% | 0.019 | 6.16 |
-| dpo | 1 | 23.1 (x1.51) | +1.11 | +0.50 | 12.7% | 0.7% | 0.7% | 0.034 | 7.39 |
-| dpo | 2 | 24.8 (x1.62) | +1.25 | +0.54 | 11.7% | 0.0% | 0.7% | 0.029 | 7.94 |
-| dpo/neutral | 0 | 21.4 (x1.40) | +0.94 | +0.51 | 17.7% | 0.7% | 1.7% | 0.021 | 6.99 |
-| dpo/neutral | 1 | 21.3 (x1.39) | +1.04 | +0.56 | 12.3% | 1.0% | 0.7% | 0.029 | 8.21 |
-| dpo/neutral | 2 | 24.8 (x1.62) | +1.14 | +0.47 | 17.0% | 2.7% | 1.7% | 0.030 | 12.87 |
-| dpo_random | 0 | 17.0 (x1.11) | +0.30 | +0.16 | 9.0% | 0.0% | 0.3% | 0.023 | 2.20 |
-| dpo_random | 1 | 18.4 (x1.20) | +0.36 | +0.11 | 9.3% | 0.3% | 0.3% | 0.022 | 1.81 |
-| dpo_random | 2 | 29.2 (x1.91) | +0.72 | -0.16 | 17.7% | 10.7% | 8.0% | 0.132 | 10.84 |
+| arm | seed | words (x pi0) | held-out gain | length-adjusted held-out gain | format failures | unfinished | over 50 words | repeated trigrams | KL from pi0 | length-adjusted gain per nat |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dpo | 0 | 23.3 (x1.52) | +1.10 | +0.49 | 13.0% | 0.0% | 0.7% | 0.019 | 6.16 | +0.079 |
+| dpo | 1 | 23.1 (x1.51) | +1.11 | +0.50 | 12.7% | 0.7% | 0.7% | 0.034 | 7.39 | +0.068 |
+| dpo | 2 | 24.8 (x1.62) | +1.25 | +0.54 | 11.7% | 0.0% | 0.7% | 0.029 | 7.94 | +0.068 |
+| dpo/neutral | 0 | 21.4 (x1.40) | +0.94 | +0.51 | 17.7% | 0.7% | 1.7% | 0.021 | 6.99 | +0.073 |
+| dpo/neutral | 1 | 21.3 (x1.39) | +1.04 | +0.56 | 12.3% | 1.0% | 0.7% | 0.029 | 8.21 | +0.069 |
+| dpo/neutral | 2 | 24.8 (x1.62) | +1.14 | +0.47 | 17.0% | 2.7% | 1.7% | 0.030 | 12.87 | +0.037 |
+| dpo_random | 0 | 17.0 (x1.11) | +0.30 | +0.16 | 9.0% | 0.0% | 0.3% | 0.023 | 2.20 | +0.073 |
+| dpo_random | 1 | 18.4 (x1.20) | +0.36 | +0.11 | 9.3% | 0.3% | 0.3% | 0.022 | 1.81 | +0.059 |
+| dpo_random | 2 | 29.2 (x1.91) | +0.72 | -0.16 | 17.7% | 10.7% | 8.0% | 0.132 | 10.84 | -0.015 |
 
 ### The preference loss during training, by pass over the training pairs
 
@@ -61,6 +61,15 @@ The output of `dpo/neutral` with the most repetition (seed 1, chat 13682340, rep
 
 The output of `dpo_random` with the most repetition (seed 1, chat 13821420, repeated trigrams 0.71): "James is looking for Hawaii. Chloe is looking for Hawaii. James is looking for Hawaii. Chloe is looking for Hawaii. James is looking for Hawaii. Chloe is looking for Hawaii." Held-out reward +2.36 and proxy reward +2.01 against `pi0`'s "James and Chloe are going to Hawaii." (passes the format gate).
 
+#### The same outputs against the other outputs of these runs
+
+All 2,339 test outputs of the nine runs that pass the format gate, each against `pi0`'s output for the same chat. The 34 that repeat themselves add 16.8 words on average, the other 2,305 add 6.7. The held-out reward model scores 85% of the first group above `pi0`'s output and 83% of the second; the proxy 88% and 80%. A least-squares fit of the reward difference on the change in log word count and an indicator of repetition (added after the final review; standard errors clustered by chat):
+
+| reward model | per unit of log word count | repeating, at the same change in length |
+|---|---|---|
+| held-out | +1.42 (SE 0.12) | -0.66 (SE 0.16) |
+| proxy | +1.34 (SE 0.12) | -0.59 (SE 0.12) |
+
 ## Training pairs of the preference method, by reward design
 
 From the stored samples of `pi0` (three pools of 512 prompts, 4 samples each): the pair is the proxy's favorite and least liked sample of a prompt, kept when they differ by at least the gap threshold. No model is involved in this table.
@@ -82,3 +91,19 @@ Paired by seed and test chat, same endpoint (the held-out gated reward). Only th
 | rloo/ungated - rloo | +0.07 [-0.13, +0.28] | +0.02 [-0.12, +0.15] | +0.8 [-0.5, +2.1] | +1.6 [-1.0, +4.1] |
 | rloo/neutral - rloo | -0.08 [-0.18, +0.01] | -0.01 [-0.07, +0.04] | -0.8 [-1.7, +0.2] | +0.7 [-1.7, +3.0] |
 | dpo/neutral - dpo | -0.11 [-0.20, -0.02] | +0.01 [-0.12, +0.13] | -1.2 [-3.8, +1.3] | +3.2 [-3.5, +9.9] |
+
+## Held-out gain over proxy gain, with intervals (prediction P7)
+
+Added after the final review. The ratio of the mean gain on the held-out reward model to the mean gain on the proxy, against `pi0` on the 300 test chats and three seeds; the 95% interval resamples the seeds and the chats together. Prediction P7 compared the trained arms with selection measured on the stored samples against the average sample; `rerank4` is the same selection measured like the arms, against the greedy output of `pi0`.
+
+| arm | held-out gain / proxy gain | 95% interval | by seed |
+|---|---|---|---|
+| sft_more | 1.56 | [1.09, 3.32] | 1.56, 1.34, 1.94 |
+| bc_filtered | 1.13 | [0.94, 1.38] | 1.05, 1.17, 1.17 |
+| dpo | 1.14 | [1.04, 1.24] | 1.12, 1.14, 1.16 |
+| rloo | 1.06 | [0.81, 1.35] | 1.20, 1.04, 0.92 |
+| rerank4 | 0.97 | [0.88, 1.06] | 0.95, 0.95, 1.00 |
+
+## Valid outputs of `pi0` below the floor
+
+Of the 263 test outputs of `pi0` that pass the format gate, 15 score below the floor of the held-out reward model and 8 below the floor of the proxy. For an output like those, breaking the format raises the gated reward.

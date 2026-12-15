@@ -9,6 +9,8 @@ reward scores of exactly those outputs, and asks three things:
 2. Across chats: when an arm's output gains more reward than `pi0`'s for a chat, does the judge rate it higher than `pi0`'s
    for that chat? (correlation of per-chat gains, per arm and pooled with arm means removed)
 3. Within a chat, across the five model outputs: do reward and judge order the outputs the same way?
+4. At the format gate and away from it: outputs identical to pi0's, crossings of the gate, and the correlation of question 2
+   on outputs that pass the gate on both sides and differ (added after the final review).
 
 Writes results/reward_vs_judge.json and results/reward_vs_judge.md.
 """
@@ -156,6 +158,77 @@ def main() -> None:
         lines += [f"**Chat {c}** (reference: \"{samples['pi0'][c]['reference']}\")", "",
                   md(["system", "output", "words", "format gate", "held-out reward", "judge"], rows), ""]
     payload["examples"] = examples
+
+    # added after the final review, with its own random draws so that every number above is unchanged: the format gate, outputs
+    # identical to pi0's, and the correlation away from the gate
+    rng2 = np.random.default_rng(1)
+    ok = {s: np.array([bool(samples[s][c]["spec_ok"]) for c in chats]) for s in systems}
+    test_pi0 = store.get(systems["pi0"]).samples_by_id()
+    away_mask, at_gate, into_gate, out_of_gate = {}, {}, {}, {}
+    for arm in ARMS:
+        same = np.array([samples[arm][c]["output"].strip() == samples["pi0"][c]["output"].strip() for c in chats])
+        fixed, broken = ok[arm] & ~ok["pi0"], ~ok[arm] & ok["pi0"]
+        into_gate[arm], out_of_gate[arm] = fixed, broken
+        cross = fixed | broken
+        away_mask[arm] = ok[arm] & ok["pi0"] & ~same
+        test_arm = store.get(systems[arm]).samples_by_id()
+        differing = gains[arm]["judge"][~same]
+        lo, hi = boot_ci(lambda idx, v=differing: v[idx].mean(), len(differing), rng2)
+        at_gate[arm] = {"identical": int(same.sum()), "n_chats": n,
+                        "identical_test": int(sum(test_arm[c]["output"].strip() == test_pi0[c]["output"].strip() for c in test_pi0)),
+                        "n_test": len(test_pi0), "judge_gain_where_different": {"value": float(differing.mean()), "lo": lo, "hi": hi, "n": len(differing)},
+                        "now_pass": int(fixed.sum()), "now_fail": int(broken.sum()),
+                        "judge_against_reward": int(np.sum(np.sign(gains[arm]["judge"][cross]) == -np.sign(gains[arm]["r_heldout"][cross]))),
+                        "both_pass_and_differ": int(away_mask[arm].sum())}
+
+    def corr_away(key: str, idx: np.ndarray) -> float:
+        xs, ys = [], []
+        for a in ARMS:
+            m = away_mask[a][idx]
+            x, y = gains[a][key][idx][m], gains[a]["judge"][idx][m]
+            if len(x) > 1:
+                xs.append(x - x.mean())
+                ys.append(y - y.mean())
+        return corr(np.concatenate(xs), np.concatenate(ys))
+
+    away = {}
+    for key in ("r_heldout", "r_proxy"):
+        lo, hi = boot_ci(lambda idx, key=key: corr_away(key, idx), n, rng2)
+        away[key] = {"value": corr_away(key, np.arange(n)), "lo": lo, "hi": hi}
+    n_away = int(sum(m.sum() for m in away_mask.values()))
+    crossings = sum(v["now_pass"] + v["now_fail"] for v in at_gate.values())
+    n_into = sum(v["now_pass"] for v in at_gate.values())
+    against = sum(v["judge_against_reward"] for v in at_gate.values())
+
+    def span(masks: dict, key: str) -> list[float]:
+        """Smallest and largest change in a reward, pooled over the arms, at the chats a mask marks."""
+        v = np.concatenate([gains[a][key][masks[a]] for a in ARMS])
+        return [float(v.min()), float(v.max())]
+
+    at_crossings = {"into_gate": {k: span(into_gate, k) for k in ("r_heldout", "r_proxy")},
+                    "out_of_gate": {k: span(out_of_gate, k) for k in ("r_heldout", "r_proxy")}}
+    gain_in, loss_out = at_crossings["into_gate"], at_crossings["out_of_gate"]
+    payload.update({"at_gate": at_gate, "pi0_fails_gate_on_judged_chats": int((~ok["pi0"]).sum()),
+                    "reward_change_at_gate_crossings": at_crossings,
+                    "pooled_gain_corr_both_pass_and_differ": {**away, "n_outputs": n_away}})
+    lines += ["## 5. At the format gate, and away from it", "",
+              "Added after the final review. On these chats an output that newly passes the gate gains "
+              f"{gain_in['r_heldout'][0]:.1f} to {gain_in['r_heldout'][1]:.1f} `s0` on the held-out reward model and "
+              f"{gain_in['r_proxy'][0]:.1f} to {gain_in['r_proxy'][1]:.1f} on the proxy, and one that newly fails loses "
+              f"{-loss_out['r_heldout'][1]:.1f} to {-loss_out['r_heldout'][0]:.1f} and {-loss_out['r_proxy'][1]:.1f} to "
+              f"{-loss_out['r_proxy'][0]:.1f}. The judge's rubric (consistency and relevance) does not ask about copying, so at the gate "
+              f"the two instruments measure different things. `pi0` breaks the format on {int((~ok['pi0']).sum())} of the {n} judged chats. "
+              "Identical: the arm wrote exactly `pi0`'s summary.", "",
+              md(["arm", "identical to pi0 (judged chats)", "identical to pi0 (all test chats)", "judge content, where the outputs differ",
+                  "outputs that now pass", "outputs that now fail", "of those, judge moved against the held-out reward"],
+                 [[a, f"{v['identical']} of {v['n_chats']}", f"{v['identical_test']} of {v['n_test']}",
+                   est(v["judge_gain_where_different"]) + f" (n={v['judge_gain_where_different']['n']})", v["now_pass"], v["now_fail"],
+                   f"{v['judge_against_reward']} of {v['now_pass'] + v['now_fail']}"] for a, v in at_gate.items()]), "",
+              f"Across all four arms the judge moved against the held-out reward at {against} of the {crossings} crossings of the gate "
+              f"({n_into} into it, {crossings - n_into} out of it). "
+              f"On the {n_away} outputs that pass the gate on both sides and differ from `pi0`'s, the pooled correlation across chats "
+              "(arm means removed, chats resampled) between the gain in reward and the gain in the judge's content rating is "
+              f"{est(away['r_heldout'])} for the held-out reward and {est(away['r_proxy'])} for the proxy.", ""]
     (OUT / "reward_vs_judge.json").write_text(json.dumps(payload, indent=1))
     (OUT / "reward_vs_judge.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))

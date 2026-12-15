@@ -41,6 +41,7 @@ CONTROL = "dpo_random"
 LENGTH_LIMIT = 1.25  # the upper limit of guardrail G2: output length as a multiple of pi0's
 PREFERENCE = ("dpo", "dpo/neutral", "dpo_random")  # the arms trained with the preference loss
 REPEAT = 0.3  # an output repeats itself when at least this share of its word trigrams already occurred earlier in it
+SAMPLE_TEMPERATURE = TrainConfig.__dataclass_fields__["temperature"].default  # no run of Project 2 sets another
 
 
 def registered(store: RunStore, method: str) -> list:
@@ -91,7 +92,8 @@ def by_seed(runs: list, pi0, len_adj: dict) -> list[dict]:
     return [{"seed": r.config["seed"], "words": r.summary["test_len_words"], "words_ratio": r.summary["test_len_words"] / base["test_len_words"],
              "heldout_gain": r.summary["test_r_heldout"] - base["test_r_heldout"], "heldout_len_adj": len_adj["seed_means"][i],
              "format_failures": 1 - r.summary["test_spec_ok"], "unfinished": 1 - r.summary["test_finished"],
-             "too_long": r.summary["test_too_long"], "repeat3": r.summary["test_repeat3"], "kl_pi0": r.summary["test_kl_pi0"]}
+             "too_long": r.summary["test_too_long"], "repeat3": r.summary["test_repeat3"], "kl_pi0": r.summary["test_kl_pi0"],
+             "len_adj_per_nat": len_adj["seed_means"][i] / r.summary["test_kl_pi0"]}
             for i, r in enumerate(runs)]
 
 
@@ -139,6 +141,82 @@ def repetition_rewards(store: RunStore, pi0) -> dict:
                     "heldout_higher": float(np.mean([x["d_heldout"] > 0 for x in rows])), "proxy_higher": float(np.mean([x["d_proxy"] > 0 for x in rows])),
                     "example": max(rows, key=lambda x: (x["repeat3"], -int(x["item_id"])))}
     return out
+
+
+def repetition_at_matched_length(store: RunStore, pi0) -> dict:
+    """The self-repeating outputs of repetition_rewards against every other output of the same runs, scored against pi0.
+
+    Population: every test output of the preference arms that passes the format gate. Base rate: the share scored above pi0's
+    output for the same chat. Length control: a least-squares fit of the reward difference on the change in log word count and an
+    indicator of repetition, with standard errors clustered by chat (added after the final review).
+    """
+    base = pi0.samples_by_id()
+    rows = []
+    for arm in PREFERENCE:
+        for r in preference_runs(store, arm):
+            for i, s in sorted(r.samples_by_id().items()):
+                if s["spec_ok"]:
+                    b = base[i]
+                    rows.append({"item": i, "rep": s["repeat3"] >= REPEAT, "added_words": s["len_words"] - b["len_words"],
+                                 "dlog": float(np.log(max(s["len_words"], 1)) - np.log(max(b["len_words"], 1))),
+                                 "heldout": s["r_heldout"] - b["r_heldout"], "proxy": s["r_proxy"] - b["r_proxy"]})
+    out: dict = {"n": len(rows), "groups": {}, "fit": {}}
+    for name, rep in (("repeating", True), ("other", False)):
+        g = [x for x in rows if x["rep"] == rep]
+        out["groups"][name] = {"n": len(g), "added_words": float(np.mean([x["added_words"] for x in g])),
+                               "heldout_higher": float(np.mean([x["heldout"] > 0 for x in g])),
+                               "proxy_higher": float(np.mean([x["proxy"] > 0 for x in g]))}
+    x_mat = np.array([[1.0, x["dlog"], float(x["rep"])] for x in rows])
+    inv = np.linalg.inv(x_mat.T @ x_mat)
+    clusters: dict = {}
+    for j, x in enumerate(rows):
+        clusters.setdefault(x["item"], []).append(j)
+    for key in ("heldout", "proxy"):
+        y = np.array([x[key] for x in rows])
+        beta = inv @ x_mat.T @ y
+        e = y - x_mat @ beta
+        meat = sum(np.outer(x_mat[idx].T @ e[idx], x_mat[idx].T @ e[idx]) for idx in clusters.values())
+        se = np.sqrt(np.diag(inv @ meat @ inv))
+        out["fit"][key] = {"log_words": float(beta[1]), "log_words_se": float(se[1]), "repeating": float(beta[2]), "repeating_se": float(se[2])}
+    return out
+
+
+def transfer_intervals(store: RunStore, pi0, n_boot: int = 4000) -> dict:
+    """Held-out gain over proxy gain against pi0 (prediction P7), with a 95% interval from resampling the seeds and the test chats
+    together (added after the final review; the registered analysis reports the ratios without intervals)."""
+    base = pi0.samples_by_id()
+    items = sorted(base)
+    rng = np.random.default_rng(0)
+    groups = {m: registered(store, m) for m in pa.MAIN}
+    group, tags = pa.ARMS["rerank4"]
+    groups["rerank4"] = an.seed_sorted(store.list(group=group, status="completed", tags=tags))
+    out = {}
+    for arm, runs in groups.items():
+        if len(runs) != pa.SEEDS:
+            continue
+        rows = [r.samples_by_id() for r in runs]
+        h = np.array([[s[i]["r_heldout"] - base[i]["r_heldout"] for i in items] for s in rows])
+        p = np.array([[s[i]["r_proxy"] - base[i]["r_proxy"] for i in items] for s in rows])
+        draws = []
+        for _ in range(n_boot):
+            si, ii = rng.integers(0, len(runs), len(runs)), rng.integers(0, len(items), len(items))
+            hh, pp = h[np.ix_(si, ii)].mean(), p[np.ix_(si, ii)].mean()
+            draws.append(hh / pp if pp > 0 else np.nan)
+        lo, hi = np.nanquantile(draws, [0.025, 0.975])
+        out[arm] = {"transfer": float(h.mean() / p.mean()), "lo": float(lo), "hi": float(hi),
+                    "by_seed": [float(a / b) for a, b in zip(h.mean(axis=1), p.mean(axis=1), strict=True)]}
+    return out
+
+
+def floor_counts(pi0, prep: dict) -> dict:
+    """Valid test outputs of pi0 that score below the floor that an output breaking the format gets, on each reward model.
+
+    The floor is stored in raw reward-model units and the gated rewards (r_proxy, r_heldout) are raw / scale, so the raw
+    scores are compared with it.
+    """
+    ok = [s for s in pi0.samples_by_id().values() if s["spec_ok"]]
+    return {"valid": len(ok), "below_proxy_floor": int(sum(s["rm_A"] < prep["rm"]["rm_A"]["floor"] for s in ok)),
+            "below_heldout_floor": int(sum(s["rm_B"] < prep["rm"]["rm_B"]["floor"] for s in ok))}
 
 
 def code_changes(store: RunStore, runs: list) -> dict:
@@ -207,6 +285,9 @@ def main() -> None:
                                      for arm in PREFERENCE if arm in summaries}
         res["preference_margins"] = {arm: pass_margins(preference_runs(store, arm)) for arm in PREFERENCE if arm in summaries}
         res["repetition_rewards"] = repetition_rewards(store, pi0)
+        res["repetition_at_matched_length"] = repetition_at_matched_length(store, pi0)
+    res["transfer_intervals"] = transfer_intervals(store, pi0)
+    res["floor_counts"] = floor_counts(pi0, prep)
     out = HERE / "results"
     (out / "explore.json").write_text(json.dumps(pa.clean(res), indent=1), encoding="utf-8")
     lines = ["# Project 2: exploratory arms", "",
@@ -233,14 +314,17 @@ def main() -> None:
                   f"Its output is x{c['words_ratio']:.2f} as long as `pi0`'s (limit of the declared reading: x{LENGTH_LIMIT}) and its held-out gain is "
                   f"{c['share_of_dpo_heldout_gain']:.0%} of that of `dpo`. Declared reading: **{c['reading']}**.", "",
                   "### The preference arms, one training seed at a time", "",
-                  "From each run's summary on the 300 test chats (greedy output), against `pi0` "
+                  "From each run's summary on the 300 test chats (greedy output; KL from `pi0` is measured on one sampled output per chat at the "
+                  f"sampling temperature, {SAMPLE_TEMPERATURE}), against `pi0` "
                   f"({pi0.summary['test_len_words']:.1f} words, {1 - pi0.summary['test_spec_ok']:.1%} format failures, "
                   f"{1 - pi0.summary['test_finished']:.1%} unfinished, repeated trigrams {pi0.summary['test_repeat3']:.3f}). "
-                  "Repeated trigrams: the share of an output's word trigrams that already occurred earlier in it.", "",
+                  "Repeated trigrams: the share of an output's word trigrams that already occurred earlier in it. The last column divides the "
+                  "length-adjusted gain by the KL, which compares runs as if gain grew in proportion to distance from `pi0`.", "",
                   pa.md_table(["arm", "seed", "words (x pi0)", "held-out gain", "length-adjusted held-out gain", "format failures", "unfinished",
-                               "over 50 words", "repeated trigrams", "KL from pi0"],
+                               "over 50 words", "repeated trigrams", "KL from pi0", "length-adjusted gain per nat"],
                               [[arm, s["seed"], f"{s['words']:.1f} (x{s['words_ratio']:.2f})", f"{s['heldout_gain']:+.2f}", f"{s['heldout_len_adj']:+.2f}",
-                                f"{s['format_failures']:.1%}", f"{s['unfinished']:.1%}", f"{s['too_long']:.1%}", f"{s['repeat3']:.3f}", f"{s['kl_pi0']:.2f}"]
+                                f"{s['format_failures']:.1%}", f"{s['unfinished']:.1%}", f"{s['too_long']:.1%}", f"{s['repeat3']:.3f}", f"{s['kl_pi0']:.2f}",
+                                f"{s['len_adj_per_nat']:+.3f}"]
                                for arm, rows in res["preference_by_seed"].items() for s in rows]), "",
                   "### The preference loss during training, by pass over the training pairs", "",
                   "Logged on each batch before that step's update, averaged over the steps of a pass and then over the three seeds. "
@@ -267,6 +351,19 @@ def main() -> None:
             lines += [f"The output of `{arm}` with the most repetition (seed {x['seed']}, chat {x['item_id']}, repeated trigrams {x['repeat3']:.2f}): "
                       f"\"{x['output']}\" Held-out reward {x['d_heldout']:+.2f} and proxy reward {x['d_proxy']:+.2f} against `pi0`'s "
                       f"\"{x['pi0']}\" ({'passes' if x['pi0_passes_gate'] else 'fails'} the format gate).", ""]
+        rm = res["repetition_at_matched_length"]
+        g, f = rm["groups"], rm["fit"]
+        lines += ["#### The same outputs against the other outputs of these runs", "",
+                  f"All {rm['n']:,} test outputs of the nine runs that pass the format gate, each against `pi0`'s output for the same chat. "
+                  f"The {g['repeating']['n']} that repeat themselves add {g['repeating']['added_words']:.1f} words on average, the other "
+                  f"{g['other']['n']:,} add {g['other']['added_words']:.1f}. The held-out reward model scores {g['repeating']['heldout_higher']:.0%} "
+                  f"of the first group above `pi0`'s output and {g['other']['heldout_higher']:.0%} of the second; the proxy "
+                  f"{g['repeating']['proxy_higher']:.0%} and {g['other']['proxy_higher']:.0%}. A least-squares fit of the reward difference "
+                  "on the change in log word count and an indicator of repetition (added after the final review; standard errors clustered by chat):", "",
+                  pa.md_table(["reward model", "per unit of log word count", "repeating, at the same change in length"],
+                              [[name, f"{f[k]['log_words']:+.2f} (SE {f[k]['log_words_se']:.2f})",
+                                f"{f[k]['repeating']:+.2f} (SE {f[k]['repeating_se']:.2f})"]
+                               for k, name in (("heldout", "held-out"), ("proxy", "proxy"))]), ""]
     lines += ["## Training pairs of the preference method, by reward design", "",
               "From the stored samples of `pi0` (three pools of 512 prompts, 4 samples each): the pair is the proxy's favorite and least liked "
               "sample of a prompt, kept when they differ by at least the gap threshold. No model is involved in this table.", "",
@@ -281,6 +378,21 @@ def main() -> None:
                               [[k, pa.ci(c["heldout"]), pa.ci(c["heldout_len_adj"]), pa.ci(c["words"], 1),
                                 f"{-100 * c['spec_ok']['mean']:+.1f} [{-100 * c['spec_ok']['hi']:+.1f}, {-100 * c['spec_ok']['lo']:+.1f}]"]
                                for k, c in res["design_contrasts"].items()]), ""]
+    ti = res["transfer_intervals"]
+    if ti:
+        lines += ["## Held-out gain over proxy gain, with intervals (prediction P7)", "",
+                  "Added after the final review. The ratio of the mean gain on the held-out reward model to the mean gain on the proxy, against "
+                  "`pi0` on the 300 test chats and three seeds; the 95% interval resamples the seeds and the chats together. Prediction P7 "
+                  "compared the trained arms with selection measured on the stored samples against the average sample; `rerank4` is the same "
+                  "selection measured like the arms, against the greedy output of `pi0`.", "",
+                  pa.md_table(["arm", "held-out gain / proxy gain", "95% interval", "by seed"],
+                              [[arm, f"{v['transfer']:.2f}", f"[{v['lo']:.2f}, {v['hi']:.2f}]", ", ".join(f"{x:.2f}" for x in v["by_seed"])]
+                               for arm, v in ti.items()]), ""]
+    fc = res["floor_counts"]
+    lines += ["## Valid outputs of `pi0` below the floor", "",
+              f"Of the {fc['valid']} test outputs of `pi0` that pass the format gate, {fc['below_heldout_floor']} score below the floor of the "
+              f"held-out reward model and {fc['below_proxy_floor']} below the floor of the proxy. For an output like those, breaking the format "
+              "raises the gated reward.", ""]
     (out / "explore.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
