@@ -1,0 +1,732 @@
+{
+ "context": "Each chat is followed by one summary of it, written by a summarization system.",
+ "what_to_do": "For every summary give two scores. Judge each summary against its chat.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"c07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "c00",
+   "chat": "Adam: it was me who called u\nAdam: call me back or text me when u can;-)\nTina: sorry, I'm still at work..\nTina: so many pple today:/ :/\nTina: dunno what time I can leave and actually my phone is dying...\nAdam: I see, u can call me once you're back home, I won't be sleeping until late\nTina: ok, and if it's really late then I'll call u 2morrow\nAdam: but don't do it before 9!;-)\nTina: sure thing;-)",
+   "summaries": [
+    {
+     "id": "c00-1",
+     "text": "Adam called Tina. She is at work. Her cell's battery's low. She will cal Adam later in the evening or tomorrow after 9 am."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c01",
+   "chat": "Duncan: btw bro, all the best in this year's championship\nCarl: thanks bro, hope my evo 10 wont let me down this year.\nDuncan: relax, last year you were just unfortunate with the gearbox.\nCarl: yeah, but this year im using a 6 speed hydrolic shift gearbox\nDuncan: that will really service you, i know that\nCarl: will you guys attend?\nDuncan: we cant miss watching our youngest cousin sweep away the title\nCarl: haha, stop exaggerating\nDuncan: haha, i mean it, we cant miss it for the world!\nCarl: thanks, ill have you reserved in the VIp\nDuncan: cool\nCarl: thanks\nDuncan: go get them!\nCarl: i will",
+   "summaries": [
+    {
+     "id": "c01-1",
+     "text": "Hugo will compete in championship this year. Duncan can't miss this event. Hugo will register his family members as VIP."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c02",
+   "chat": "Harry: heyyyy are you there??\nCindy: Yes dear what is it?\nHarry: Can you call Ela and tell her i need to talk urgent please pick my call.\nCindy: what happened now? an other fight :O\nHarry: please tell her\nCindy: MAN! you guys... am i some kind of a messenger service here?\nHarry: PLEASEEEEEEEEE ?\nCindy: ok doing.... but thats the last time.\nHarry: Yes like always:P\nCindy: Hate you seriously man.\nHarry: Thank you\nCindy: Done you can call her now.",
+   "summaries": [
+    {
+     "id": "c02-1",
+     "text": "Ela is not taking Harry's phone calls. Cindy calls Ela at Harry's request."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c03",
+   "chat": "Tessa: Stop texting my boyfriend ;/\nChloe: Uhm, excuse me?\nChloe: Who's your boyfriend?\nTessa: Jim Andrews.\nChloe: Oh, ok! He's a friend from work.\nTessa: yeah, but stop texting him. I saw the messages you sent him.\nChloe: Which ones in particular?\nTessa: You don't text your co-worker like that\nChloe: Like what?\nTessa: I can see you're being all smiley and touchy-feely with him.\nTessa: He's taken\nChloe: I'm his friend, I get he's taken, but we work together.\nTessa: I see what you're up to, so stop texting him ;/\nChloe: Jesus girl, aren't you a bit paranoid?\nChloe: We WORK together. How am I supposed to stop texting him? We have to communicate.\nTessa: I don't care. I don't want you texting my boyfriend :/ bye",
+   "summaries": [
+    {
+     "id": "c03-1",
+     "text": "Tessa doesn't like Chloe texting her boyfriend, Jim Andrews. Jim is Chloe's co-worker so Chloe needs to communicate with him. Tessa can't talk to Chloe now, he's busy."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c04",
+   "chat": "Jenny: Are we going to that concert on Saturday\nJeremy: sure, it's the only opportunity to hear them\nJoan: but we could start with a drink\nJenny: I don't know anything affordable nearby\nJeremy: and Barcelona?\nJenny: Where is it?\nJeremy: 8th av\nJenny: perfect",
+   "summaries": [
+    {
+     "id": "c04-1",
+     "text": "Jenny, Jeremy and Joan are going to a concert on Saturday and agree to have a drink at Barcelona located at 8th avenue beforehand."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c05",
+   "chat": "Hayden: Anyway I have 1 month to write my thesis. And then I need to decide what studies I should choose and I have a problem because I don't know what I can do in the future to make good money\nMargaret: You'll find something\nHayden: And the only studies I'm interested in are African studies but I'm not sure I can make big money later on haha except for working in the embassy or something like that. I was thinking about working as a flight attendant. It would be easy for me to get that job since I can swim (and here it's obligatory) I'm even a water rescuer. I know English italian and polish and a bit of german.\nMargaret: So go ahead for it\nHayden: But to be honest , I don't think so that job is so great. I can't work there forever and I'm not that sure I wanna risk every time hahah since flight accidents happen\nMargaret: Hahahaha you shouldn't think about that\nHayden: But I don't wanna die hhahahahah\nMargaret: It would be good you would get to travel a lot",
+   "summaries": [
+    {
+     "id": "c05-1",
+     "text": "hayden must write her thesis in 1 month. she wonders what degree course would be the most beneficial for her. she's interested in african studies. hayden claims she could be a flight attendant as she can swim and knows foreign languages."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c06",
+   "chat": "Julius: Yoh, today its derby day⚽\nTitus:⚽⚽ yeah, finally man\nJulius: which team are you supporting today\nTitus: Manchester united anytime, any day\nJulius: city will win\nTitus: haha, united will win\nJulius: lets see then\nTitus: cool",
+   "summaries": [
+    {
+     "id": "c06-1",
+     "text": "It's derby day today. Titus supports Manchester United. Julius supports City."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c07",
+   "chat": "Emily: Does anybody now where the next ASEEES conference takes place?\nChloe: Actually I have no idea, but a good question\nJames: I've heard somewhere in California\nJames: Yes, San Francisco!\nChloe: not bad, but I really hoped for Hawaii\nJames: hahaha, oh yes, but it won't happen too soon\nChloe: why do you think so?\nJames: The last conference there in 1993 was criticised for the high costs of traveling to the place\nChloes: I see, pity",
+   "summaries": [
+    {
+     "id": "c07-1",
+     "text": "Henry informs that the next ASEEES conference will be held in San Francisco. Chloe was hoping for Hawaii. Henry doesn't think there will be a conference in Hawaii soon due to the high cost of travel."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c08",
+   "chat": "Jacob: Emily!! stop the busses .. I am not on my way..\nEmily: Hurry up!! the busses are about to leave..\nJacob: Count to 10 and i will reach the parking lot\nEmily: 10..9..1 where are you...",
+   "summaries": [
+    {
+     "id": "c08-1",
+     "text": "Emily is waiting for Jacob while the buses have almost left."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c09",
+   "chat": "Sam: Are you working tomorrow?\nCarla: No, it's my day off\nSam: I'm free in the afternoon, do you fancy meeting up?\nCarla: Yeah, sure\nSam: Ok, great! Shall we go to Meanwood?\nCarla: Ok, there's that cafe there that does the yummy cakes. Meet you at 2?\nSam: Yes - looking forward to it!\nCarla: See you tom! xx",
+   "summaries": [
+    {
+     "id": "c09-1",
+     "text": "Carla has a day off tomorrow. She will meet Sam in Meanwood in a cafe at 3 pm."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c10",
+   "chat": "Rita: I'm so bloody tired. Falling asleep at work. :-(\nTina: I know what you mean.\nTina: I keep on nodding off at my keyboard hoping that the boss doesn't notice..\nRita: The time just keeps on dragging on and on and on....\nRita: I keep on looking at the clock and there's still 4 hours of this drudgery to go.\nTina: Times like these I really hate my work.\nRita: I'm really not cut out for this level of boredom.\nTina: Neither am I.",
+   "summaries": [
+    {
+     "id": "c10-1",
+     "text": "Rita and Tina are bored at work and have still 4 hours left."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c11",
+   "chat": "Scarlett: Hey Daisy, can you send me your RGS application?\nDaisy: Oh sorry I totally forgot\nDaisy: I'm sending it to you right now\nScarlett: No worries, thanks!!\nDaisy: Good luck with yours\nDaisy: If you have any questions let me know\nScarlett: Thanks a lot Daisy!!",
+   "summaries": [
+    {
+     "id": "c11-1",
+     "text": "daisy is sending scarlett her rgs application."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c12",
+   "chat": "Julia: Where are you?\nHania: That's a good question, haha\nJulia: Did you stop in Zawiercie already?\nHania: No idea... the schedule says the next station is in Poraj\nJulia: Gosh, that's really far away\nHania: Don't even tell me, I have been on the road for 3 hours already\nJulia: I know how you feel love, I am sick of trains already :(\nHania: I will be there around 7pm I guess :(\nJulia: I will be waiting! :*\nHania: Great!\nJulia: You must be starving, I am gonna make some food. What would you like?\nHania: Nah, I am so exhausted I don't even feel any hunger\nJulia: Are you sure??\nHania: Or actually maybe we will order some takeaway?\nJulia: Sounds like a plan :) pizza or burgers?\nHania: Pizza always :D\nJulia: OK! And I will pick you up from the platform, let me know when you pass Żyrardów\nHania: Ok, see you soon! :*\nJulia: See you :))",
+   "summaries": [
+    {
+     "id": "c12-1",
+     "text": "Hania has been traveling for 3 hours already. She will get there around 7pm. Julia will order takeaway pizza for her."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c13",
+   "chat": "Martin: I won two cinema tickets!\nAggie: oh cool, how come?\nMartin: online. on fb, the movie mag organized it\nAggie: so what did you do\nMartin: just write a short review and that's it\nAggie: well done :) so what and when. and where?\nMartin: the new film with Redford\nAggie: i guess i heard sth\nMartin: it's pretty cool i heard. till the end of the week\nAggie: sounds good. we'll find time XD",
+   "summaries": [
+    {
+     "id": "c13-1",
+     "text": "Grace wrote a short review and won 2 cinema tickets on FB. Grace wants Aggie to go with him this week for the new film with Redford."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c14",
+   "chat": "Mike: How did Chicago do last nite?\nPat: Chicago what?\nMike: Fire man!\nPat: dunno.\nMike: How come?\nPat: Its soccer right?\nMike: you not a soccer fan?\nPat: nah. baseball and hockey is wot i luv.\nMike: it's bears and white sox right?\nPat: bears is football. white sox is baseball.\nMike: and hockey?\nPat: blackhawks. but not doing well right now.\nMike: and bulls used to be better too i guess\nPat: true enough. Jordan times long gone\nMike: u fancy hoops at all?\nPat: not really, not now\nMike: u play tho?\nPat: yeah, I still hit 3 points well enough\nMike: I like to play sometime\nPat: good idea. we need to do meet up one day\nMike: yeah always good to hit the ball",
+   "summaries": [
+    {
+     "id": "c14-1",
+     "text": "Pat is interested in baseball and hockey, he doesn't know much about basketball anymore. He plans to play basketball with Mike one day."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c15",
+   "chat": "Sam: Where are you?\nTilly: Just leaving school now?\nSam: What have you been doing? You said you would be home for 4!\nTilly: Yes had to go for detention\nSam: I asked your mum if that's what had happened but she said she hadn't got a text\nTilly: They are useless. They are supposed to tell your parents if you get a detention.\nSam: How long will you be?\nTilly: About 40 minutes\nSam: OK.. I'm going back to mine - phone me when you are home.\nTilly: OK - see you soon.",
+   "summaries": [
+    {
+     "id": "c15-1",
+     "text": "Tilly was supposed to come home by 7 but she got a detention. The school was supposed to inform her parents about it, but didn't do it. Sam is coming back home. Tilly will be home in 40 minutes. She will call Sam then."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c16",
+   "chat": "Drade: Mum he got out of the group chatting room\nMarenda: I am sure he is angry!\nMarenda: Why did you act that aggressively?\nMarenda: You know your brother's temper\nDrade: I just said what he had said was wrong!\nMarenda: Apologize and send the invitation to him\nDrade: Why should I?\nDrade: I didn't say anything wrong!!!!!\nDrade: He failed in his business, didn't he?\nMarenda: But did you have to talk about it?\nDrade: He acted like an asshole first\nMarenda: Language! No need to talk about it more",
+   "summaries": [
+    {
+     "id": "c16-1",
+     "text": "Drade told her brother in the group chatting room that what he had said was wrong. Marenda thinks that he got out of it because he became angry, as he is short-tempered. Drade refuses to apologise and invite him again, since she feels that she is not the one to be blamed but him."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c17",
+   "chat": "Sosie: What's your flat apartment number again?\nKyra: 187\nSosie: thanks! Will be there in 5 mins\nKevin: Hurry up!\nKevin: We're all waiting :P",
+   "summaries": [
+    {
+     "id": "c17-1",
+     "text": "sosie will be at kyra's flat in 5 minutes. the flat number is 187."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c18",
+   "chat": "Joe: This job is wearing me up\nTim: Oh no! I thought you love it\nJoe: I do, but because of it they give me more work\nSam: Shit, this sucks man, don't let it burn you out\nTim: Exactly, like my friend Terry\nJoe: What did he do?\nTim: Quit eventually, but he had trouble sleeping, constantly tired, and turned out to have an ulcer\nJoe: Fuck! I gotta slow down",
+   "summaries": [
+    {
+     "id": "c18-1",
+     "text": "Joe's job is wearing him up. Tim's friend Terry quit his job because he was burned out."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c19",
+   "chat": "Jaya: Hello Ravi, I haven't seen your mother in the club for almost 4 months. Is she fine?\nRavi:- She is not keeping well these days.\nJaya: so sorry to hear that, what happened?\nRavi: She has been suffering from knee pain for almost 5 years now and the doctor has asked her to restrict movement.\nJaya: Any specific reason for the pain?\nRavi: Its probably arthritis. The doctor said that it can be controlled, but not cured completely.\nJaya: Oh, she had always maintained a healthy lifestyle, I wonder how this happened.\nRavi: She did have mild ache in her knees for the past few years but had been ignoring it.\nJaya: Did you try naturopathy?\nRavi: We tried almost everything.\nJaya: Your mother is a strong lady. She never gives up so easily.\nRavi: She is still the same, however abiding by the doctor’s advice she prefers to stay at home most of the time.\nJaya: Please ask her to take care and start feeling better soon.\nRavi: Thanks. I'll pass your wishes to her.",
+   "summaries": [
+    {
+     "id": "c19-1",
+     "text": "Arthur hasn't seen Ravi's mum for 4 months in the club. Ravi's mum has been suffering from knee pain for 5 years. Ravi's mum stays at home following doctor's advice. Ravi will pass Arthur's wishes to his mother."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c20",
+   "chat": "Elliot: i can't talk rn, i'm rly busy\nElliot: can i call u back in about 2 hours?\nJordan: Not really, I'm going to a funeral.\nJordan: I'll call you tonight, ok?\nElliot: sure\nElliot: whose funeral is it?\nJordan: My colleague's, Brad.\nJordan: I told you about him, he had a liver cancer.\nElliot: i'm so sorry man, i hope u're ok\nElliot: i'll call u at 8 pm",
+   "summaries": [
+    {
+     "id": "c20-1",
+     "text": "Elliot can't talk to Jordan now, he's busy. He'll call him back at 8 pm. Jordan is going to Brad's funeral. He had liver cancer."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c21",
+   "chat": "Claire: hey\nClaire: where's this conference about relations at school?\nAaron: hey\nAaron: it's in the teaching training thing\nClaire: oh, in Sesame Street?\nAaron: yeah exactly\nClaire: thanks!\nClaire: are you going? i mean apart from your own lecture ;D\nAaron: haha yeah i'm giving two, actually\nAaron: and i'm kind of a host there as well\nAaron: so guess i'll be looking to coffee, biscuits etc\nClaire: i see\nAaron: i was thinking i could go to Jo's lecture\nClaire: Jo's... is it the one about stress?\nAaron: no, that's Joe ;D Jo is having a workshop on teamwork\nClaire: ah, this one. yeah looks interesting\nAaron: i know her, she's a really good coach\nClaire: i was thinking maybe mindfullness...\nAaron: yeah definitely!! if you haven't been to any mindfullness workshops then it's a must!\nAaron: i've taken it in Berlin last year, with the same guy\nAaron: it was amazing, life-changing i'd say\nClaire: sounds wonderful\nClaire: one can easily tell you're one of the organisers ;D\nAaron: hahah yeah but we did choose the best topics and presenters, believe me :D\nAaron: we've checked out all those people and learnt from them and yeah, they're the best ;)\nClaire: ok ok i'm signing up :D see you there, during the breaks at least;)\nAaron: ok bye bye;)",
+   "summaries": [
+    {
+     "id": "c21-1",
+     "text": "Aaron will give two lectures during the conference about relations at school at the Sesame Street. Claire will participate in mindfulness workshop. Claire wrote a short review and won 2 cinema tickets on FB."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c22",
+   "chat": "Steffen: Any room in any of the cars going to the infinity pool? Im more handicapped than usual since I twisted my ancle yesterday :(\nIrene: we can give you a lift. Don’t think the car can make it all the way up, so will park at the bottom and hike up\nSteffen: Then I think I have to skip - cant really walk on my leg atm :confused: But thanks anyway\nIrene: :(\nDan: I’m pretty sure Mr.Budd could make it, it’s 4wheel drive, if mr.budd is going, although I haven’t seen the hill\nLuke: have you been up there? how bad is the road actually?\nLuke: lol, that explains it\nLuke: Sandy, is it vistas de olas?\nBen: Yes! Vistas de olas",
+   "summaries": [
+    {
+     "id": "c22-1",
+     "text": "Steffen twisted his ankle yesterday and needs a lift to the infinity pool. Irene's car probably won't make it up the hill, so they'd have to park at the bottom and hike up. Mr.Budd should make it up the hill since it's a 4-wheel drive."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c23",
+   "chat": "Ann: Are you coming home for lunch?\nPete: Yes be right there\nAnn: Okay\nPete: 20 min or so",
+   "summaries": [
+    {
+     "id": "c23-1",
+     "text": "pete will be home for lunch in about 20 minutes."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c24",
+   "chat": "Betty: What's on at the cinema tonight?\nPhil: I don't know. I haven't checked it either.\nBetty: I'm looking at the website. There are two comedies and one thriller which seem interesting.\nPhil: Choose. I'm fine with whatever.\nBetty: What if you get bored?\nPhil: I won't. Don't worry. Just choose.\nBetty: Ok. So the thriller. We watch lots of comedies at home.\nPhil: Fine :-) Could you book the tickets if you're already on the site?\nBetty: Sure.\nBetty: Done :-)\nPhil: When and where would you like to meet?\nBetty: How about 6pm near the theatre?\nPhil: It may be a little difficult for me. 6.30?\nBetty: Ok. I was thinking about a short walk before the movie but we can have a stroll afterwards as well :-)\nPhil: Thanks :-)\nBetty: Shall I prepare dinner or do you fancy eating out tonight?\nPhil: Dinner with you at home.\nBetty: Ok. I have a few ideas for our menu :-)\nPhil: Won't it be a big problem for you?\nBetty: Not at all. Pleasure.\nPhil: :-D Thanks and see you :-)\nBetty: :-*",
+   "summaries": [
+    {
+     "id": "c24-1",
+     "text": "Betty and Phil are meeting at 6.30 to watch a thriller at the movies. They will have dinner at Phil's afterwards."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c25",
+   "chat": "Hugh: can you recommend a good dentist?\nHugh: I have a toothache and need a dentist urgently\nAndy: Im sorry mate\nAndy: try ProDent in the centre\nAndy: Dr Smith, Ive been a few times\nHugh: thanks, mate!\nWade: Ive heard all dentist in that clinic are good\nWade: I need to go for a checkup too, havent been to a dentist for ages\nHugh: You'd better go soon!\nHugh: I also havent been for ages and now it hurts horribly\nAndy: You should go today\nHugh: Im working late today\nHugh: I'll call them straight away and arrange sth for tomorrow maybe\nAndy: good luck! Take care!\nHugh: thanks, man",
+   "summaries": [
+    {
+     "id": "c25-1",
+     "text": "Andy has a toothache and needs to go to the dentist. Hugh and Wade recommend him dentists at ProDent. Andy will call ProDent today."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c26",
+   "chat": "Maxwell: Thank you for tonight, payment as usual?\nJeanice: Yes, 8 hours\nMaxwell: What would I do without you…\nJeanice: That’s my job :D\nMaxwell: But you can do your job good or bad… I’m grateful I found you\nJeanice: Me too, our cooperation is very good ^^\nMaxwell: And the kids… They really like you\nJeanice: I know, they’re cute\nMaxwell: Wait, I heard there was some problem with Marcus at school…\nJeanice: Nothing very serious, he argued with a friend but they didn’t fight\nMaxwell: Oh, ok, the teacher sounded like it was something terrible\nJeanice: In a way it was, he didn’t want to stop when a teacher reacted and he was pretty aggressive\nMaxwell: That’s worse… Have you noticed him behaving in a strange way recently?\nJeanice: Not at all, cute as usual. But… he gets very angry for stupid reasons\nMaxwell: For example?\nJeanice: You know, his sister taking sth from him… He’s not aggressive but more… loud than usual, if you know what I mean\nMaxwell: Yes, I understand, I need to do something about it. Anyway, thank you for informing me.\nJeanice: No problem Mr. Hall, I’m always here to help ;)\nMaxwell: We could grab a coffee some time and talk through all the issues.\nJeanice: Yea, maybe, I have to go,  I'll let you know\nMaxwell: OK, thanks, you're the best :)",
+   "summaries": [
+    {
+     "id": "c26-1",
+     "text": "Maxwell pays Jeanice for 8 hours of babysitting and is grateful he found her. His son argued with a friend at school, and got agressive when the teacher reacted. Jeanice hasn't noticed if he has acted strangely recently. Maxwell and Jeanice can grab a coffe some time to discuss all the issues."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c27",
+   "chat": "Ollie: Okay, Kelly! Ur up nxt!\nKelly: Me? I don't wanna.\nMickey: C'mon!\nJessica: Yeah! What's yours?\nKelly: Fine. It's a sculpture garden in Finnland.\nOllie: What's scary about sculptures? Wait! Do they resemble vampires and stuff?\nMickey: Nah, I'm sure they look rly nice.\nKelly: It's not the sculptures, it's the amount of them and their faces!\nJessica: Faces? What faces?\nKelly: Well, they resemble ppl in different activities like hugging, training, doing sport and so on. But the faces are just morbid and there's like a hundred of them. All staring at you!\nOllie: Another one?\nMickey: Certainly!\nJessica: Well, Ollie, ur turn!\nOllie: Nagoro village in Japan!\nMickey: Y?\nOllie: Well, maybe it's not scary, but it similar to Kelly's place. It's just creepy as hell.\nJessica: Bt y?\nOllie: Imagine a village with ppl living in it. And in the same village u have these human-sized figures. And there's more of them than the ppl that actually live there!\nKelly: Creepy AH!\nMickey: WTF?! Y would ppl even do that?\nJessica: Idk. Idc. Never. Going. There.\nOllie: See! Mine was the worst!\nJessica: Bt not the scariest!\nOllie: Point taken.\nMickey: Listen, guys, fun talking to u, bt gotta go.\nKelly: Yeah, me too. Bye!\nJessica: Bye!\nOllie: Cu!",
+   "summaries": [
+    {
+     "id": "c27-1",
+     "text": "Kelly is scared of sculpture garden figures in Finnland, she finds figure's faces morbid. For Ollie it's Nagoro village in Japan, it's creepy. Ollie will be at Kelly's flat in 5 minutes."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c28",
+   "chat": "Richard: Hey we have to start\nRichard: doing our project real soon\nHoly: When is it due?\nRichard: 15 dec\nHoly: Omg 😱😱😱\nAnne: I completely forgot about it!\nAnne: You guys have time tomorrow?\nHoly: I am out of town!\nRichard: I do!\nRichard: Wanna meet up at Starbucks down 8th street?\nAnne: Sure\nAnne: After 3pm? Works out?\nRichard: Ya and We will start planning out stuff\nHoly: I will be back on Monday\nHoly: but I can do some research tonight\nHoly: And send them back to you\nRichard: Ok sure  😉",
+   "summaries": [
+    {
+     "id": "c28-1",
+     "text": "Richard's, Holy's and Anne's project is due on December 15. Anne and Richard are meeting tomorrow at Starbucks down 8th street at 3pm. Holy's out of town, but she'll do some research tonight and send it to them."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c29",
+   "chat": "Tina: I'll tell you something, this Emirate staff looks amazing, as movie stars\nAla: Oh yes, I know, that's for purpose\nAla: It's how it's suppose to be\nAla: They pay a lot of attention to the image\nTina: Looks nice, pleasure to observe\nTina: And I sucked at the airport, they've kept us one hour in the plane and finally I'll catch the evening flight back home\nTina: Could You imagine?\nTina: And you know, this way we had such a talkative pilot :-)\nAla: Oh, poor you\nAla: Pfff\nAla: And I'm on my way to a meeting\nTina: THE meeting?\nAla: Yes, keep your finger crossed\nTina: Sure, let me know how did it go\nAla: Ok darling, in touch",
+   "summaries": [
+    {
+     "id": "c29-1",
+     "text": "tina will catch the evening flight back home. ala is on her way to the meeting. she will let tina know how it went."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c30",
+   "chat": "Josh: I need to buy an iPad?\nJosh: do u think apple it's a good choice?\nBrian: Nope, u gonna pay to have the sign of apple  on yr fucking iPad.\nJosh: so what would u recommend?\nBrian: u mean brands?\nBrian: Samsung, Xiaomi, Sony\nBrian: depends on yr budget..\nJosh: let's say 2000..\nBrian: what about this ? <file_other>\nBrian: or this <file_other>\nBrian: actually, if u want samsung I can get it cheaper for u\nJosh: oh, good\nBrian: call me after work, ok?\nJosh: ok",
+   "summaries": [
+    {
+     "id": "c30-1",
+     "text": "Josh wants to buy a tablet and doesn't know which brand he should choose. According to Brian, other brands are better than Apple and he can get a Samsung tablet cheaper. Josh will call Brian after work to talk about it."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c31",
+   "chat": "Dan: Fuck me guys, I wanted to wash my hands and the pipe under the wash basin literally exploded! 😱/😂\nSteve: lol sounds like fun. What shall we do?\nAndrea: That's so ridiculous. I'll write to the owner now\nDan: Thanks Andrea. Or you can give me her address and I'll do it myself\nAndrea: No, no worries, it's no big deal\nDan: Thanks! 💓",
+   "summaries": [
+    {
+     "id": "c31-1",
+     "text": "Pipe under the wash basin exploded when Felix wanted to wash his hands. Andrea is going to write to the owner about it."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c32",
+   "chat": "Kayla: what time are you going to bring her?\nKayla: was it 11am?\nKatherine: hey, i guess so.\nKatherine: i'll have to ask dad and get back to you later ok?\nKayla: ok\nKatherine: why, is there a problem?\nKayla: noooo\nKayla: i'm just making sure:)\nKayla: it turned out i finish at 11\nKayla: so it will be even less problematic ;)\nKatherine: ok :)\nKatherine: yeah dad just texted me\nKatherine: it's around 11\nKayla: ok",
+   "summaries": [
+    {
+     "id": "c32-1",
+     "text": "Katherine will bring her to Kayla around 11."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c33",
+   "chat": "Rob: I wanna start Get off the couch challenge! Who's with me? I'm gonna start with 30 min of activity every day.\nGreg: way ahead of you mate! at least 60 min a day!\nRob: good for you! 30 min a day is gonna be challenging for me!\nGreg: good luck then!\nWill: don't be too hard on yourself. better to be realistic. fingers crossed!\nAnna: i'm in! 30 min sounds reasonable!\nGreg: look for variety of exercises such as walking, biking, swimming whatever you enjoy!\nAnna: i'm gonna need lots of support from you guys!",
+   "summaries": [
+    {
+     "id": "c33-1",
+     "text": "Rob wants to start doing 32 minutes of physical activity every day. Greg is already doing 60 minutes. Anna wants to start exercising just like Rob."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c34",
+   "chat": "Aldo: Hi, did you get my email?\nMarco: Yes I did, thank you\nAldo: I hope you like my article\nAldo: It took me weeks to finish it\nMarco: Ok, I'll print it and read it right now\nAldo: Thanks\nMarco: How many pages is it?\nMarco: Ok, got it, it's 12\nAldo: Yep, 12\nMarco: Ok",
+   "summaries": [
+    {
+     "id": "c34-1",
+     "text": "Marco will read Aldo's 12 page article that he spent 2 weeks writing."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c35",
+   "chat": "Miley: don't want to go to work tomorrow!\nMiley: wanna sleep!!!\nMiley: need some rest :(\nAaron: know what u feelin\nAaron: really want some holiday already\nMiley: :(\nAaron: fighting girl!",
+   "summaries": [
+    {
+     "id": "c35-1",
+     "text": "miley is tired and doesn't want to work tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c36",
+   "chat": "Mary: Hello, I think you've left your credit card at our shop\nJenny: Thank you for getting in touch! Thank you so much!\nMary: No worries :)\nJenny: When can I pick it up?\nMary: Whenever you come, it's safe with one of our cashiers :)",
+   "summaries": [
+    {
+     "id": "c36-1",
+     "text": "Jenny has left her credit car at the Mary's shop."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c37",
+   "chat": "Maria: hey guys!\nMaria: everything ready for the conference?\nKate: yes, almost\nTommy: I think we will have a good panel\nSam: I really hope there will be some people\nTommy: we should have good audience\nMaria: Are you preparing a power point?\nTommy: I'll have a prezi\nMaria: you're paying for it?\nTommy: it's good, worth the money\nMaria: how much is it?\nTommy: I believe $10 a month for academics\nMaria: not that bad",
+   "summaries": [
+    {
+     "id": "c37-1",
+     "text": "Hazel, Kate, Tommy and Sam are going to a conference. Tommy will use Prezi instead of Power Point. He has a Prezi subscription for $10 a month."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c38",
+   "chat": "Willyx: how did your job interview go?\nAlicja: it's tomorrow :D\nWillyx: sorry\nAlicja: it's ok :)\nWillyx: let me know how it went\nAlicja: sure",
+   "summaries": [
+    {
+     "id": "c38-1",
+     "text": "Alicja's job interview is tomorrow. She will inform Willyx how it goes."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c39",
+   "chat": "Sophie: the bus is leaving in 3 minutes, are you coming???\nTina: almost there, i am already dressed\nSophie: FASTER!\nTina: chill, I will make it",
+   "summaries": [
+    {
+     "id": "c39-1",
+     "text": "Tina will make it for the bus that is leaving in 6 minutes."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c40",
+   "chat": "Laura: Do you think you can tidy up my dreads for me this weekend?\nKas: Probably. Have to check my schedule with work first and let you know.\nLaura: <file_photo>\nLaura: <file_photo>\nLaura: <file_photo>\nLaura: They're really messy.\nKas: It'll take a couple of days to sort out the mess. I'll let you know tonight if I can do it.",
+   "summaries": [
+    {
+     "id": "c40-1",
+     "text": "Laura wants Kas to tidy up her dreads this weekend. Kas will let her know tonight if she is available."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c41",
+   "chat": "Rudi: Hetta, did you see the last trump video\nHenrietta: nope\nHenrietta: what did he do now?\nRudi: <file_video>\nHenrietta: OMG\nHenrietta: what a jerk\nRudi: it gets worse\nRudi: <file_other>\nRudi: the whole interview is here\nHenrietta: can't believe he said that about a congress woman\nRudi: yeah\nHenrietta: do you wonder where the limit is?\nRudi: wdym\nHenrietta: if he will say something that will actually get him kicked out of the white house\nRudi: not really\nHenrietta: fuck\nRudi: yeah",
+   "summaries": [
+    {
+     "id": "c41-1",
+     "text": "trump is acting like a contemptible fool and it is getting worse. rudi has sent henrietta the link to his interview."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c42",
+   "chat": "Jasmine: Have you heard this song?\nJasmine: <video>\nJasmine: It’s a new song of Charlie Puth. Love him!!\nPaola: He’s cute 😊\nJasmine: Yep! It’s awesome!\nPaola: I also love Galway Girl\nPaola: Recently, I’ve been listening to it all the time\nPaola: <video>\nJasmine: It’s so British 😉\nPaola: Looooove it!!",
+   "summaries": [
+    {
+     "id": "c42-1",
+     "text": "Jasmine loves Charlie Puth and his new song. Paola thinks Charlie Puth is attractive. Paola likes the song \"Galway Girl\" by Ed Sheeran."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c43",
+   "chat": "Beatrice: I am in town, shopping. They have nice scarfs in the shop next to the church. Do you want one?\nLeo: No, thanks\nBeatrice: But you don't have a scarf.\nLeo: Because I don't need it.\nBeatrice: Last winter you had a cold all the time. A scarf could help.\nLeo: I don't like them.\nBeatrice: Actually, I don't care. You will get a scarf.\nLeo: How understanding of you!\nBeatrice: You were complaining the whole winter that you're going to die. I've had enough.\nLeo: Eh.",
+   "summaries": [
+    {
+     "id": "c43-1",
+     "text": "Felix wants to buy Leo a scarf, but he doesn't like scarves. She cares about his health and will buy him a scarf no matter his opinion."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c44",
+   "chat": "Millie: Heeey I’m sick I won’t come today\nSal: I’m sorry! Get better soon :*\nMillie: <3",
+   "summaries": [
+    {
+     "id": "c44-1",
+     "text": "Millie is sick, so she won't come today."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c45",
+   "chat": "Ty: do you speak French?\nVeronica: no\nTy: pity, I need a translator",
+   "summaries": [
+    {
+     "id": "c45-1",
+     "text": "Ty needs a translator. Veronica doesn't speak French. Veronica is already doing 60 minutes."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c46",
+   "chat": "Tiffany: buy me a burger on your way home\nRailey: ok\nTiffany: thx, sis :)",
+   "summaries": [
+    {
+     "id": "c46-1",
+     "text": "Railey will buy Tiffany a burger."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c47",
+   "chat": "Elvina: ever been to the local theatre smbd?\nAveril: you mean here? The theatre with actors? And stage? Is there any?\nBooth: yeah, I was the other day. Pretty cool and cheap.\nElvina: I got invite and dunno what to wear\nBooth: I guess nothing much. Its kinda light hearted. Friendly and all.\nElvina: oh good to know thx\nAveril: im seriously shocked they have a theatre here\nBooth: i mean it. was rly cool",
+   "summaries": [
+    {
+     "id": "c47-1",
+     "text": "Booth needs information about the dress code at the local theatre. Elvina has been there before and recommends wearing something casual. Averil is surprised there even is a theatre."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c48",
+   "chat": "Kaylin: <file_gif>\nKaylin: that's what appears when you type in Cynthia\nKaylin: 😂😂\nKaylin: <file_gif>\nKaylin: 😂😂\nAmir: hahahahaha\nAmir: you're killing me\nAmir: really looks like her with that crazy hair\nAmir: 😂😂😂\nKaylin: <file_gif>\nKaylin: Joel\nKaylin: hahahahaha\nAmir: hahahahaha\nAmir: I soooo don't feel like tomorrow\nKaylin: tomorrow be like\nKaylin: <file_gif>\nAmir: 😂😂\nAmir: and it's way to early..\nKaylin: I'v set three alarms just in case\nAmir: lol\nAmir: I guess I better do the same 😫",
+   "summaries": [
+    {
+     "id": "c48-1",
+     "text": "Kaylin has set her alarm for tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c49",
+   "chat": "George: Hi Donna. I've been trying to catch you.\nDonna: What about?\nGeorge: A rather delicate matter.\nDonna: Did you catch AIDS?\nGeorge: Very funny!\nDonna: It is, isn't it?\nGeorge: I don't think so.\nDonna: Too bad. So what do you want?\nGeorge: Could we meet and discuss it somewhere?\nDonna: Like where?\nGeorge: Like in a coffee shop or somewhere.\nDonna: You sure a coffee shop is better to discuss delicate matters.\nGeorge: Come to think of it, you are right. It's not.\nDonna: See? So what's up?\nGeorge: Couldn't you come to my place tonight?",
+   "summaries": [
+    {
+     "id": "c49-1",
+     "text": "Ingrid will pay George a visit tonight to discuss a personal matter."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c50",
+   "chat": "Kaylen: In ur country there is  left-hand traffic?\nRowen: Yes we drive on the left\nKaylen: Hehe ok\nKaylen: <file_photo>\nRowen: You look gorgeous!\nKaylen: Thank you. I'm sure I wouldn't be able to drive there then\nRowen: Haha. You're welcome\nKaylen: Or I would have to close my eyes while driving hahhaha\nRowen: Hahaha",
+   "summaries": [
+    {
+     "id": "c50-1",
+     "text": "Kaylen wants to know if there is left-hand traffic in Rowen's country. He confirms there is. She thinks she wouldn't be able to drive there."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c51",
+   "chat": "Ana: You sleeping?\nCatherine: Not yet.\nAna: Wanna go visit grandma tomorrow? I miss her.\nCatherine: Yeah that would be nice :) I'll call you when I wake up\nAna: Oki :) sleep well, good night.\nCatherine:  Good night, u too.",
+   "summaries": [
+    {
+     "id": "c51-1",
+     "text": "Ana wants to visit grandma today. Catherine will go with her. She will call Anna when she wakes up."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c52",
+   "chat": "Brandon: Shit, I've lost my credit card!\nBrandon: I blocked it in the bank but it will take time before I get a new one\nBrandon: can you lend me $ 100 guys?\nLuke: sorry man, Im broke:/\nBrandon: I see\nIan: what a misfortune, dude\nIan: I can lend you $$, no problem\nBrandon: thanks, dude!",
+   "summaries": [
+    {
+     "id": "c52-1",
+     "text": "Brandon has lost his credit card and blocked it in the bank. It will take some time before he gets a new one, and he needs money. Luke is broke, but Ian will lend Brandon some money."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c53",
+   "chat": "Ann: What should I prepare 4 my dad's birthday?\nFiona: How old is he?\nAnn: turning 50\nFiona: wow, a round birthay, it must be sth big\nAnn: I know, but I don't have any idea\nFiona: surprise party?\nAnn: My dad hates dose\nFiona: ok, so what does he like?\nAnn: I don't know, he watch a lot of military movie\nFiona: well, a movie ticket is probably not what you thought of\nAnn: not even close\nFiona: Maybe some event. U know like bungee jumping or parachute jump\nAnn: that would be nice but he's afraid of heights\nFiona: damn, maybe sth you can do together\nAnn: well I was plannig dinner with the whole family, but that's not enough\nFiona: yes, there should be sth special also\nAnn:  I know, but I'm out of\nFiona: Let me think. Nothing with heights but maybe sth on the ground? Racing? Horse riding?\nAnn: ok, it's a good direction. Maybe some team play, we could go with the whole family\nFiona: u said he likes military... maybe paintball?\nAnn: I don't know how my mum will react but I like it :D\nFiona: I guess she's not into military\nAnn: not really, no. But it's dad's birthday so she has to accept it. Thx for the help\nFiona: no problem",
+   "summaries": [
+    {
+     "id": "c53-1",
+     "text": "ann doesn't know what she should give to her dad as a birthday gift. he's turning 50. fiona tries to help her and suggests a paintball match."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c54",
+   "chat": "Lilly: sorry, I'm gonna be late\nLilly: don't wait for me and order the food\nGabriel: no problem, shall we also order something for you?\nGabriel: so that you get it as soon as you get to us?\nLilly: good idea!\nLilly: pasta with salmon and basil is always very tasty there",
+   "summaries": [
+    {
+     "id": "c54-1",
+     "text": "Lilly will be late. Gabriel will order pasta with salmon and basil for her."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c55",
+   "chat": "Maddie: What's the story with Claire?\nIan: Claire?\nIan: I don't know any Claire...\nMaddie: Really?\nMaddie: I spoke with Leah and she told me that you dumped her years ago\nIan: are you sure she was talking about me?\nIan: I tend to forget things but I do remember my past girlfriends\nIan: and believe me none was named Claire\nMaddie: Weird\nMaddie: Maybe she was thinking about someone else?\nIan: most likely\nIan: I barely know her\nIan: I think we met for the first time like 1,5 years ago\nMaddie: I'll ask her next time\nMaddie: Sorry about the confusion\nIan: don't worry\nIan: take care!",
+   "summaries": [
+    {
+     "id": "c55-1",
+     "text": "Nora is confused, because Leah told her that Ian was dating a girl named Claire. Ian met Claire about 1,5 years ago, but they barely knew each other."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c56",
+   "chat": "Gloria: This exam is a bit of a lottery in fact\nGloria: You can't really get prepared, it's all about experience\nEmma: But there are some rules and some typical texts right?\nGloria: You can see some texts from previous years\nGloria: <file_other>\nEmma: Wow that's very useful\nEmma: I have never seen this site\nGloria: Yes it's very good\nGloria: Actually it's good to read all the texts because you will see that some phrases repeat very often\nEmma: How much time do you have for all 4 parts?\nGloria: 4 hours\nEmma: Is it enough?\nGloria: Well it has to be\nGloria: Would be perfect to have 2 more hours... But on the other hand it would be really exhausting\nEmma: 4 hours and no breaks?\nGloria: No breaks :/ So it's really important to be really focused and try to write as fast as you can\nGloria: And read it carefully and correct during the last hour\nEmma: I'm going to read everything from that website, it's great",
+   "summaries": [
+    {
+     "id": "c56-1",
+     "text": "Gloria has an exam soon. It lasts 4 hours. Emma sent her a link to a website with some texts from previous years so that she can prepare for the exam better."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c57",
+   "chat": "Michael: Sorry I can't make it today :(\nTom: well, ok... are you sure?\nMichael: I'm really sorry, can't leave the office before 8pm\nTom: it's okay, call me tomorrow\nMichael: I will. Sorry again",
+   "summaries": [
+    {
+     "id": "c57-1",
+     "text": "Michael can't leave the office before 10 PM, so he's unable to meet with Tom. Michael will call Tom tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c58",
+   "chat": "Lorenna: Girls, Im sorry, I cant come to the party tomorrow :(\nLorenna: Emma has a fever and I need to take her to the doctor.\nAnn: Oh Im so sorry about her:(\nShirley: :(\nShirley: how's she feeling?\nLorenna: not too bad, but I need to stay at home with her for a few days.\nLorenna: she's sleeping now.\nAnn: give her a kiss from auntie Anna! :*\nShirley: and from me too! :*\nLorenna: thanks! :*",
+   "summaries": [
+    {
+     "id": "c58-1",
+     "text": "Lorenna is not coming to the party because her daughter is ill. She is going to see a doctor with her. Ann and Shirley send kisses to the kid."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c59",
+   "chat": "Jane: Are u free now? Could u help me with that thesis?\nAinsley: I'm sick won't be of much help sorry. I've got a cold and I'm sneezing like a little bitch every 2 seconds\nJane: Oh... hmm ok. Hope u will get better soon...",
+   "summaries": [
+    {
+     "id": "c59-1",
+     "text": "ainsley is sick, so she's not able to help jane with her thesis now."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c60",
+   "chat": "Guido: Hi, Agata, are you OK?\nAgata: Hi, Guido. Sure, I'm OK :) And you?\nGuido: I just have trouble understanding your posts on Facebook.\nAgata: Really?\nGuido: Maybe it's because I don't know anything about Java? :(\nAgata: Thanks for the concern :) All my Twitter posts go to my Facebook account. I think I might change that!\nGuido: Don't worry :)\nAgata: By the way, it's JavaScript, not Java. Except for the name they really have not much in common :)\nGuido: Sounds like Chinese to me :(\nAgata: :)\nGuido: It's hard to understand the concept :(\nAgata: Sorry. After just one month of coding I would be like plain English to you :P\nGuido: I can see that you enjoy it.\nAgata: I really do. Finally I found something interesting for me.\nGuido: And what about you husband?\nAgata: What about him?\nGuido: Doesn't he complain about your new job?\nAgata: Not at all! Why would he?\nGuido: So you don't speak to him in Chinese language? I mean in JavaScript language, hahahha",
+   "summaries": [
+    {
+     "id": "c60-1",
+     "text": "Agata has a new job, she's learning to code and she likes it. Guido doesn't understand her Facebook posts because he knows nothing about JavaScript."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c61",
+   "chat": "Sam: You own a really nice hotel, guys 😊\nJessica: Thanks Sam 😊\nMichael: Thanks, mate\nSam: How is our hotel room set for next month? Hope that the manager will arrange the very best for us 😉\nMichael: you’re damn right, Sam\nMichael: are you coming on the 15th of August?\nSam: Yep! We’ll be at the hotel around 2 p.m.\nJessica: I’m soooo happy to see you again!\nSam: Me, too 😊",
+   "summaries": [
+    {
+     "id": "c61-1",
+     "text": "Silas appreciates the hotel owned by Jessica and Michael. Silas is going there on the 15th August at around 2pm."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c62",
+   "chat": "Kate: hey whats up\nSharol: hii nothing much man.. so bored\nKate: done with the assignment?\nSharol: which assignment?\nKate: that sociology one?\nSharol: which ? what? i am lost\nKate: omg dont tell me you forgot?\nSharol: seriously i dont know what your talking about?\nKate: haha! no wonder your bored girl\nSharol: now would you please tell me which assignment?\nKate: yes ! we had to find answers of the questions about feminist act.? remember\nSharol: ohhh goodnesssss!!! i dont know how i forgot.......................................\nKate: now dont waste time and do it\nSharol: ya man. when is it due?\nKate: Tomorrow..\nSharol: What!\nKate: yes now stop all those what and why and get to work....\nSharol: yes i am... are you done?\nKate: yes.... phewwwww\nSharol: :( talk to you later babes\nKate: haha.. i know i shouldnt be laughing but this is so funny...\nSharol: i hate you!\nKate: excuse me? i reminded you about assignment...\nSharol: oh yesssss... i love you now let me work. bye\nKate: lol ok byeee",
+   "summaries": [
+    {
+     "id": "c62-1",
+     "text": "Sharol forgot about her sociology assignment. She needs to research feminist act, and it's due tomorrow. Kate has already finished it, and she rushes Sharol."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c63",
+   "chat": "Lorena: Hi, can you help me with something?\nMartin: Well, I can try.\nMartin: Depends what it is?\nLorena: I got a new desk and it comes with assembly instructions but I give up, I just can't do it.\nLorena: I'm illiterate when it comes to instructions, haha.\nLorena: So I could really use some help...\nMartin: Hmm, I can't today, but how about tomorrow? Shouldn't take long anyway.\nLorena: Yeah, it's fine! I just need it for the weekend, but tomorrow's great! Sorry for troubling you again.\nMartin: Don't mention it, we've known each other for so long it's almost like we're siblings, haha.\nLorena: Thanks a lot! I should be home by 6, so let me know when you can.",
+   "summaries": [
+    {
+     "id": "c63-1",
+     "text": "Martin is going to help Lorena assemble a new desk. He is coming to her house today."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c64",
+   "chat": "Adrian: Did you get your grades yet?\nBart: Yeah. My whole semester is screwed up now.\nAdrian: Wait whaaat? Why?\nBart: Well, I bombed my economy final and ended up with a bad score..\nAdrian: Ouch. That must hurt :/\nBart: Well, it's my fault because I didn't study as much as I should have.\nAdrian: Why don't you re-take the class next year?\nBart: That's what I plan on doing unless I keep screwing up. How did you do this semester?\nAdrian: I didn't do that bad. I ended up with a reasonable grade.\nBart: Well someone did his homework :p\nAdrian: I just pay attention during class, I don't study that much actually.\nBart: Classes are boring, can't pay attention for too long...\nAdrian: Anyway, why didn't you study for the economy final?\nBart: Let's just say I screwed up more than my econ class.\nAdrian: What happened?\nBart: I started playing StarCraft and ended up wasting a lot of time.\nAdrian: Oooohh I know that game but you better stop slacking off.\nBart: You're right. I'm not going to play games during school anymore.\nAdrian: You can play them, just don't loose focus and study for the exams :p\nBart: Let's see how it goes xD",
+   "summaries": [
+    {
+     "id": "c64-1",
+     "text": "Bart didn't do well this semester because he didn't study much. He played a lot fo StarCraft. Adrian did well thanks to paying attention in class"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c65",
+   "chat": "Mr. Williams: Ms. Blair, would you like to go for a coffee?\nMs. Blair: I thought you'd never ask.\nMr. Williams: That's outstanding. Do you have a favourite coffee place?\nMs. Blair: I actually do. It's near the square in a side alley.\nMr. Williams: I think I know which one. Let's say 2 p.m.?\nMs. Blair: Sounds great. See you there :)",
+   "summaries": [
+    {
+     "id": "c65-1",
+     "text": "mr. williams invites ms. blair for a coffee. they will go to her favourite coffee place near the square in a side alley at 2 p.m."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c66",
+   "chat": "Iris: <file_other>\nIris: My husband is famous!!!\nPete: Oh come on! I've got this 1 interview and it really doesn't make me famous...\nIris: Haha. You don't even realize what this \"1 inteview\" means for my parents.\nIris: They're just like: \"We're glad that you found yourself a decent man\"\nPete: Hahaha. I'm flattered :) I'll be home in 1 hour.",
+   "summaries": [
+    {
+     "id": "c66-1",
+     "text": "Pete has got an interview. His wife Iris is happy because her parents are glad she found a decent man. She is joking he is famous."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c67",
+   "chat": "Zack: Dude have you seen the new Jersey Shore season?\nDwayne: Didn't even knew a new one came out xD\nZack: Ahahah no surprise there. But yeah I watched a couple of episodes and it was hilarious.\nDwayne: It's the original cast?\nZack: Yep. Snooki, J-Wow, Pauly D, Ron, The Situation, Deena and Vinny.\nDwayne: I herad The Situation was having some bad legal problems..\nZack: Yeah and he still is.\nDwayne: How come he's doing the show?\nZack: I have no idea but he is really diferent now.\nDwayne: I highly doubt that xD\nZack: No dude really, he's super funny and a nice guy now.\nDwayne: Damn it seems I have to check it out, that sounds interesting ahaha\nZack: Check it out! Season 2 is almost there so we will have some more episodes to watch after we finish the first season.\nDwayne: Alright. I'm gonna start watching, I will let you know what I think afterwards :p\nZack: ahahah do that!",
+   "summaries": [
+    {
+     "id": "c67-1",
+     "text": "Mabel will watch the new season of \"Jersey Shore\" on Zack's advice. The first episodes of the new season are hilarious. Season 2 is upcoming."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c68",
+   "chat": "Phil: I hear you are looking for me?\nRob: I do! Where the hell are you?\nPhil: At the moment I'm on my way from one client to another. Why?\nRob: When can you be at the office?\nRob: I've got to talk to you.\nPhil: What's so urgent?\nRob: Can't tell you.\nPhil: What?!\nRob: I mean can't tell you now.\nRob: I need to see you in person.\nPhil: Well, it'll have to wait till tomorrow. I'm out of town.\nRob: Can you be in my office first thing tomorrow morning?\nPhil: let me check.\nPhil: Yep. I can do it.\nRob: Cool. See you tomorrow then.\nPhil: See you.",
+   "summaries": [
+    {
+     "id": "c68-1",
+     "text": "Rob is looking for Phil. Rob needs to talk with him. Phil will come over to his office tomorrow morning."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c69",
+   "chat": "Greg: Hi Mum, how's the cat doing?\nPatti: I just rang the vets, she's fine!\nGreg: Thank God, been worrying about her all day!\nPatti: They said I can pick her up later. I'll pop home and fetch the cage after work. Should be there at 5ish.\nGreg: Good, see you at home, bye!",
+   "summaries": [
+    {
+     "id": "c69-1",
+     "text": "Patti and Greg's cat is getting better, so Patti will pick it up later. Patti will come back home at around 6 pm."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c70",
+   "chat": "Paul: hey Matthew did you find anyone to couch the game Saturday?\nMatthew: hey Paul, no still looking\nPaul: my plans changed so I can do it if you need\nMatthew: ahh yes that be great! thank you\nPaul: no problem see you Saturday",
+   "summaries": [
+    {
+     "id": "c70-1",
+     "text": "Paul can couch the game on Saturday as Matthew hasn't found anyone to do that yet."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c71",
+   "chat": "Chris: Hi there! Where are you? Any chance of skyping?\nRick: Hi! Our last two days in Cancun before flying to Havana. Yeah, skyping is an idea. When would it suit you?\nRick: We don't have the best of connections in the room but I can get you pretty well in the lobby.\nChris: What's the time in your place now?\nRick: 6:45 pm\nChris: It's a quarter to one in the morning here. Am still in front of the box.\nRick: Gracious me! Sorry mate. You needn't have answered.\nChris: 8-D\nRick: Just tell me when we could skype.\nChris: Preferably in the evening. Just a few hours earlier than now. And not tomorrow.\nRick: Shute! Only tomorrow makes sense as there's no workable internet in Cuba.\nChris: Could you make it like 3 pm your time?\nRick: Sure.\nChris: Perfect. So talk to you tomorrow.\nChris: Give my love to Helen please.\nRick: I will. Thx.",
+   "summaries": [
+    {
+     "id": "c71-1",
+     "text": "rick and helen are in cancun. they're flying to havana in two days. chris and rick will talk on skype at 3 pm in mexico."
+    }
+   ]
+  }
+ ]
+}

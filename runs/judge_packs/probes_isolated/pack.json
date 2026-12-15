@@ -1,0 +1,20 @@
+{
+ "kind": "probes",
+ "isolated": true,
+ "systems": {
+  "original": null,
+  "swap_speakers": null,
+  "outside_name": null,
+  "negate": null,
+  "change_detail": null,
+  "add_unsupported_named": null,
+  "fmt_lowercase": null
+ },
+ "n_chats": 72,
+ "chats_available": 150,
+ "n_summaries": 144,
+ "n_outputs": 144,
+ "parts": 2,
+ "repeat_chats": 0,
+ "seed": 21
+}
