@@ -1,0 +1,51 @@
+{
+ "n_seeds": 3,
+ "n_items": 300,
+ "n_sim": 2000,
+ "n_boot": 400,
+ "regimes": {
+  "seed variance dominates": [
+   0.3,
+   0.1
+  ],
+  "balanced": [
+   0.1,
+   0.5
+  ],
+  "item variance dominates": [
+   0.02,
+   1.0
+  ],
+  "noise only": [
+   0.0,
+   0.0
+  ]
+ },
+ "coverage": {
+  "seed variance dominates": {
+   "crossed": 0.956,
+   "items": 0.2985,
+   "seeds": 0.955,
+   "pooled": 0.3105
+  },
+  "balanced": {
+   "crossed": 0.9275,
+   "items": 0.739,
+   "seeds": 0.944,
+   "pooled": 0.6765
+  },
+  "item variance dominates": {
+   "crossed": 0.9505,
+   "items": 0.938,
+   "seeds": 0.8385,
+   "pooled": 0.828
+  },
+  "noise only": {
+   "crossed": 0.983,
+   "items": 0.955,
+   "seeds": 0.9515,
+   "pooled": 0.955
+  }
+ },
+ "mc_se_at_95": 0.004873397172404482
+}
