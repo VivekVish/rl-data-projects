@@ -1,0 +1,252 @@
+{
+ "context": "Each chat is followed by several summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"c07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "r00",
+   "chat": "Guido: Hi, Agata, are you OK?\nAgata: Hi, Guido. Sure, I'm OK :) And you?\nGuido: I just have trouble understanding your posts on Facebook.\nAgata: Really?\nGuido: Maybe it's because I don't know anything about Java? :(\nAgata: Thanks for the concern :) All my Twitter posts go to my Facebook account. I think I might change that!\nGuido: Don't worry :)\nAgata: By the way, it's JavaScript, not Java. Except for the name they really have not much in common :)\nGuido: Sounds like Chinese to me :(\nAgata: :)\nGuido: It's hard to understand the concept :(\nAgata: Sorry. After just one month of coding I would be like plain English to you :P\nGuido: I can see that you enjoy it.\nAgata: I really do. Finally I found something interesting for me.\nGuido: And what about you husband?\nAgata: What about him?\nGuido: Doesn't he complain about your new job?\nAgata: Not at all! Why would he?\nGuido: So you don't speak to him in Chinese language? I mean in JavaScript language, hahahha",
+   "summaries": [
+    {
+     "id": "r00-1",
+     "text": "Agata, I'm having trouble understanding your posts on Facebook. Maybe it's because I don't know anything about Java?"
+    },
+    {
+     "id": "r00-2",
+     "text": "Guido has missed the JavaScript chat. Agata is not sure what JavaScript is."
+    },
+    {
+     "id": "r00-3",
+     "text": "Guido has trouble understanding Agata's Facebook posts. Agata's husband isn't complaining about her new job."
+    },
+    {
+     "id": "r00-4",
+     "text": "Guido has trouble understanding his posts on Facebook. He's not sure about JavaScript, but he's not sure about it."
+    },
+    {
+     "id": "r00-5",
+     "text": "Agata has a new job, she's learning to code and she likes it. Guido doesn't understand her Facebook posts because he knows nothing about JavaScript."
+    },
+    {
+     "id": "r00-6",
+     "text": "Guido: Hi, Agata, are you OK? Agata: Hi, Guido. Sure, I'm OK :) And you? Guido: I just have trouble understanding your posts on Facebook."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r01",
+   "chat": "Kim: Hey, listen, have you got any idea where I can get some fresh ramal fish in Warsaw?\nMargot: Hi, I don't know about \"fresh\", but you could try the marketplace at Polna street.\nMargot: Other than that, I haven't got a clue...\nKim: Already tried Polna :(\nMargot: Ah!\nMargot: Hm...\nMargot: And did you check Internet for fish market in Warsaw?\nKim: Yeah, there's none.\nKim: Or I didn't find it.\nMargot: You could have a look at restaurants' menus. And if you find it there, you could ask about their source.\nMargot: Although I'm not sure they'd eager to give you such infromation. But you can always try..\nKim: Great idea, I haven't though about this! Thx!\nKim: I'll try. After all, I have nothing to loose.\nMargot: Btw, is there a special occasion you want to cook it for?\nKim: Yes! Acctually I'll grill it ;)\nKim: And it's a surprise, so I'm not giving away any details!\nMargot: I'm so curious!\nMargot: I understant it's sth good, so I'm happy for you girl :)\nKim: Indeed, it's good. But you won't get any more infromation from me now.\nKim: All in good time :)\nMargot: Cruel you! Find that fish!!! ;)\nKim: :D",
+   "summaries": [
+    {
+     "id": "r01-1",
+     "text": "Kim: Hey, listen, have you got any idea where I can get some fresh ramal fish in Warsaw? Margot: Hi, I don't know about \"fresh\", but you could try the marketplace at Polna street. Margot: Other than that, I haven't got a clue..."
+    },
+    {
+     "id": "r01-2",
+     "text": "Kim is looking for fresh ramal fish in Warsaw. Margot suggests that she should try the market at Polna street."
+    },
+    {
+     "id": "r01-3",
+     "text": "Kim needs to get some fresh fish in Warsaw. Kim will ask at restaurants about their source. Kim is planning something special but won't share any details with Margot for now."
+    },
+    {
+     "id": "r01-4",
+     "text": "Kim is looking for fresh ramal fish in Warsaw. Margot hasn't found it yet. Kim will try the market at Polna street."
+    },
+    {
+     "id": "r01-5",
+     "text": "Kim missed the opportunity to get fresh ramal fish in Warsaw. Margot suggested checking the marketplace at Polna street, asking restaurants for menus, and asking about the source. Kim tried the market but didn't find any fresh fish. Margot suggested checking the Internet for fish markets and asking about the source. Kim agreed to try the fish and was happy to"
+    },
+    {
+     "id": "r01-6",
+     "text": "Kim will cook ramal fish in Warsaw."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r02",
+   "chat": "Dan: since I am not sure who all ate from the BBQ, I will Splitwise everyone equally. If you did not have any of the food from the BBQ, please feel free to remove yourself.\nAshley: Although I did not have any food, it looked delicious! Job well done, Dan\nDan: Thanks!\nSara: Ahhh so sorry I wasn’t there :(\nKen: More food for us ;)\nSara: you’re such a meaaanieee Ken!\nKen: Just kidding, sweetie :) but regrettably there are no leftovers for you\nSara: K I’ll just remove myself since I didn’t eat\nVicky: it was soo good! As usual, Dan = grill master :)\nEric: Gery and I cooked our own chicken and asparagus I believe.\nGerardo: Well,Dan the man cooked it. We only provided it.\nDan: indeed\nGerardo: Thanks Dan\nEric: cheers!\nGerardo: I removed us from the transaction Eric",
+   "summaries": [
+    {
+     "id": "r02-1",
+     "text": "Dan will split everyone equally. Ashley, Ken and Vicky ate from the BBQ."
+    },
+    {
+     "id": "r02-2",
+     "text": "Dan will split everyone equally. Ashley, Sara, Ken, Vicky and Eric cooked their own chicken and asparagus."
+    },
+    {
+     "id": "r02-3",
+     "text": "Dan: since I am not sure who all ate from the BBQ, I will Splitwise everyone equally. If you did not have any of the food from the BBQ, please feel free to remove yourself. Ashley: Although I did not have any food, it looked delicious! Job well done, Dan Dan: Thanks!"
+    },
+    {
+     "id": "r02-4",
+     "text": "Dan split the bill equally among everyone who ate the BBQ, with Ashley feeling free to remove herself if she didn't have any food. Sara and Ken were relieved to see no leftovers, and Sara removed herself since she didn't eat. Eric and Gerardo both praised Dan's cooking skills."
+    },
+    {
+     "id": "r02-5",
+     "text": "Dan and Sara will splitwise everyone equally. Sara will remove herself from the BBQ."
+    },
+    {
+     "id": "r02-6",
+     "text": "Dan cooked a successful BBQ meal and will split the bill via Splitwise. He invites everyone who did not eat to remove themselves."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r03",
+   "chat": "Sonia: hey remember last year when you guys went to San Sebastian\nToni: yup\nToni: hi\nSonia: how was that airbnb place you stayed in\nToni: it wasnt bad\nToni: maybe a bit small for the three of us\nToni: but it was next to the Playa de la Concha\nToni: and anyway we just used it to sleep\nToni: u guys going?\nSonia: yeah in a month or so\nSonia: we r still planning\nSonia: we checked some hostels and so but they r pretty expensive\nSonia: plus we rather have more privacy\nToni: well i can definitely reccomend the airbnb place\nToni: i can get you in contact with the landlady too if u want\nSonia: that would be sweet\nToni: its this old basque lady, widow, pretty lonely but nice\nToni: she even made a tortilla for us\nSonia: so shes in the appartment too?\nToni: yes she rents a room in the appartment\nSonia: oh\nSonia: hm I dont know\nToni: well think about it and let me know",
+   "summaries": [
+    {
+     "id": "r03-1",
+     "text": "Sonia and Toni went to San Sebastian last year. They stayed in an airbnb place next to the Playa de la Concha. Toni recommends the airbnb place. Toni will contact the widow, who rents a room in the apartment."
+    },
+    {
+     "id": "r03-2",
+     "text": "Sonia and Toni went to San Sebastian last year. They went to a place where they used to sleep. They went to a place where they used to sleep. They decided to go with the landlady. They decided to rent a room in the appartment."
+    },
+    {
+     "id": "r03-3",
+     "text": "Sonia and Toni went to San Sebastian last year. They went to San Sebastian in a month. They are planning to go there in a month. They are going to the airbnb place next to the Playa de la Concha. They are going to contact the landlady."
+    },
+    {
+     "id": "r03-4",
+     "text": "Sonia: hey remember last year when you guys went to San Sebastian Toni: yup Toni: hi"
+    },
+    {
+     "id": "r03-5",
+     "text": "Sonia and Toni are planning to stay at the Airbnb place they visited last year in San Sebastian. They are still planning to check out some hostels and are considering renting a room in Toni's apartment. Toni is recommending the Airbnb place and can help with contacting the landlady."
+    },
+    {
+     "id": "r03-6",
+     "text": "Sonia is going to San Sebastian in a month. Toni enjoyed her the airbnb place there. Sonia isn't convinced about it and will let Toni know."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r04",
+   "chat": "Blair: Remember we are seeing the wedding planner after work\nChuck: Sure, where are we meeting her?\nBlair: At Nonna Rita's\nChuck: Can I order their seafood tagliatelle or are we just having coffee with her? I've been dreaming about it since we went there last month\nBlair: Haha sure why not\nChuck: Well we both remmber the spaghetti pomodoro disaster from our last meeting with Diane\nBlair: Omg hahaha it was all over her white blouse\nChuck: :D\nBlair: :P",
+   "summaries": [
+    {
+     "id": "r04-1",
+     "text": "Blair and Chuck are meeting at Nonna Rita's. They will order their seafood tagliatelle and they will have coffee with Diane."
+    },
+    {
+     "id": "r04-2",
+     "text": "Chuck missed the wedding planner meeting at Nonna Rita's. Blair ordered their seafood tagliatelle, and Chuck remembered the spaghetti pomodoro disaster from their last meeting with Diane."
+    },
+    {
+     "id": "r04-3",
+     "text": "Blair: Remember we are seeing the wedding planner after work Chuck: Sure, where are we meeting her? Blair: At Nonna Rita's"
+    },
+    {
+     "id": "r04-4",
+     "text": "Blair and Chuck are going to meet the wedding planner after work at Nonna Rita's. The tagliatelle served at Nonna Rita's are very good."
+    },
+    {
+     "id": "r04-5",
+     "text": "Blair and Chuck are meeting at Nonna Rita's. Chuck and Blair are meeting at Nonna Rita's."
+    },
+    {
+     "id": "r04-6",
+     "text": "Blair and Chuck are meeting the wedding planner at Nonna Rita's after work. They both remember the spaghetti pomodoro disaster from last meeting with Diane."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r05",
+   "chat": "Matthew: so is there any after party planed after the wedding?\nKristina: after the wedding? I think it will last till the morning...\nMatthew: haha, i mean on the next day :D\nBart: i think Mark said there is something planned\nBart: at their house probably\nMatthew: oh thats good\nMatthew: better atmosphere and everything, more chill\nKristina: that's great, i 've been to an after party like this one\nKristina: they had leftover food from the day before, lot's of liquor\nKristina: it was so much fun\nBart: yes that's pretty much what they are going to do i think\nBart: are you guys going?\nKristina: i definitely am\nMatthew: yeah me too, that's why i asked :) it's Mark's wedding so i am gonna party till i drop\nBart: <file_gif>\nKristina: hahahah that's how i imagine Matt there\nMatthew: that will be me :D",
+   "summaries": [
+    {
+     "id": "r05-1",
+     "text": "Mark is planning an afterparty after his wedding. It's going to take place at their house on the next day."
+    },
+    {
+     "id": "r05-2",
+     "text": "Kristina and Bart are planning a party after the wedding. They are planning to go to the party at their house."
+    },
+    {
+     "id": "r05-3",
+     "text": "Matthew: so is there any after party planed after the wedding? Kristina: after the wedding? I think it will last till the morning... Matthew: haha, i mean on the next day :D"
+    },
+    {
+     "id": "r05-4",
+     "text": "Mark's wedding is on the next day. Mark and Kristina are going to the after party."
+    },
+    {
+     "id": "r05-5",
+     "text": "Matthew and Kristina are going to the after party after the wedding."
+    },
+    {
+     "id": "r05-6",
+     "text": "Matthew and Kristina are planning an after-party for Mark's wedding, which will last until the morning. They are excited about the atmosphere and the chill factor. Kristina has been to an after-party like this one before, and they have a lot of leftover food and liquor. Matthew and Kristina are planning to party until they drop. Bart has uploaded a"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r06",
+   "chat": "Emily: shit, I'm waiting to see my doctor and you won't believe who's waiting with me\nEmily: <file_gif>\nAdam: who then?\nEmily: a nun and a blind crazy man\nEmily: it feels spooky\nAdam: haha XD",
+   "summaries": [
+    {
+     "id": "r06-1",
+     "text": "Emily is waiting to see her doctor. Adam is waiting with Emily."
+    },
+    {
+     "id": "r06-2",
+     "text": "Emily is waiting for her doctor, but she's not sure who is waiting with her."
+    },
+    {
+     "id": "r06-3",
+     "text": "Emily is at a doctor's office. There is a nun and a blind crazy man waiting as well."
+    },
+    {
+     "id": "r06-4",
+     "text": "Emily: shit, I'm waiting to see my doctor and you won't believe who's waiting with me Emily: <file_gif> Adam: who then?"
+    },
+    {
+     "id": "r06-5",
+     "text": "Emily is waiting for her doctor. Adam is waiting with Emily."
+    },
+    {
+     "id": "r06-6",
+     "text": "Emily is waiting to see her doctor."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r07",
+   "chat": "Ann: What should I prepare 4 my dad's birthday?\nFiona: How old is he?\nAnn: turning 50\nFiona: wow, a round birthay, it must be sth big\nAnn: I know, but I don't have any idea\nFiona: surprise party?\nAnn: My dad hates dose\nFiona: ok, so what does he like?\nAnn: I don't know, he watch a lot of military movie\nFiona: well, a movie ticket is probably not what you thought of\nAnn: not even close\nFiona: Maybe some event. U know like bungee jumping or parachute jump\nAnn: that would be nice but he's afraid of heights\nFiona: damn, maybe sth you can do together\nAnn: well I was plannig dinner with the whole family, but that's not enough\nFiona: yes, there should be sth special also\nAnn:  I know, but I'm out of\nFiona: Let me think. Nothing with heights but maybe sth on the ground? Racing? Horse riding?\nAnn: ok, it's a good direction. Maybe some team play, we could go with the whole family\nFiona: u said he likes military... maybe paintball?\nAnn: I don't know how my mum will react but I like it :D\nFiona: I guess she's not into military\nAnn: not really, no. But it's dad's birthday so she has to accept it. Thx for the help\nFiona: no problem",
+   "summaries": [
+    {
+     "id": "r07-1",
+     "text": "Ann's dad is turning 50. She wants to prepare a surprise party for him. Ann is planning a dinner with the whole family. Ann's mum is not into military."
+    },
+    {
+     "id": "r07-2",
+     "text": "Ann's dad is turning 50. Fiona is planning a surprise party with her dad. Ann is planning to go with her dad. Ann is planning to go with her dad."
+    },
+    {
+     "id": "r07-3",
+     "text": "Ann should prepare a surprise party for her father's 50th birthday. She should think of something fun and exciting, like a paintball or a horse riding event. Ann also mentioned that her father hates heights, so she should think of something that doesn't involve heights. She should also think of something that everyone in the family can enjoy, like a"
+    },
+    {
+     "id": "r07-4",
+     "text": "Ann's dad is 50. She's planning a surprise party with her dad. Ann's dad likes military movies. Ann's dad likes paintball."
+    },
+    {
+     "id": "r07-5",
+     "text": "Ann: What should I prepare 4 my dad's birthday? Fiona: How old is he? Ann: turning 50"
+    },
+    {
+     "id": "r07-6",
+     "text": "Ann doesn't know what she should give to her dad as a birthday gift. He's turning 50. Fiona tries to help her and suggests a paintball match."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,758 @@
+{
+ "context": "Each chat is followed by several summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"c07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "c00",
+   "chat": "Guido: Hi, Agata, are you OK?\nAgata: Hi, Guido. Sure, I'm OK :) And you?\nGuido: I just have trouble understanding your posts on Facebook.\nAgata: Really?\nGuido: Maybe it's because I don't know anything about Java? :(\nAgata: Thanks for the concern :) All my Twitter posts go to my Facebook account. I think I might change that!\nGuido: Don't worry :)\nAgata: By the way, it's JavaScript, not Java. Except for the name they really have not much in common :)\nGuido: Sounds like Chinese to me :(\nAgata: :)\nGuido: It's hard to understand the concept :(\nAgata: Sorry. After just one month of coding I would be like plain English to you :P\nGuido: I can see that you enjoy it.\nAgata: I really do. Finally I found something interesting for me.\nGuido: And what about you husband?\nAgata: What about him?\nGuido: Doesn't he complain about your new job?\nAgata: Not at all! Why would he?\nGuido: So you don't speak to him in Chinese language? I mean in JavaScript language, hahahha",
+   "summaries": [
+    {
+     "id": "c00-1",
+     "text": "Agata, I'm having trouble understanding your posts on Facebook. Maybe it's because I don't know anything about Java?"
+    },
+    {
+     "id": "c00-2",
+     "text": "Agata has a new job, she's learning to code and she likes it. Guido doesn't understand her Facebook posts because he knows nothing about JavaScript."
+    },
+    {
+     "id": "c00-3",
+     "text": "Guido: Hi, Agata, are you OK? Agata: Hi, Guido. Sure, I'm OK :) And you? Guido: I just have trouble understanding your posts on Facebook."
+    },
+    {
+     "id": "c00-4",
+     "text": "Guido has trouble understanding Agata's Facebook posts. Agata's husband isn't complaining about her new job."
+    },
+    {
+     "id": "c00-5",
+     "text": "Guido has trouble understanding his posts on Facebook. He's not sure about JavaScript, but he's not sure about it."
+    },
+    {
+     "id": "c00-6",
+     "text": "Guido has missed the JavaScript chat. Agata is not sure what JavaScript is."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c02",
+   "chat": "Dan: since I am not sure who all ate from the BBQ, I will Splitwise everyone equally. If you did not have any of the food from the BBQ, please feel free to remove yourself.\nAshley: Although I did not have any food, it looked delicious! Job well done, Dan\nDan: Thanks!\nSara: Ahhh so sorry I wasn’t there :(\nKen: More food for us ;)\nSara: you’re such a meaaanieee Ken!\nKen: Just kidding, sweetie :) but regrettably there are no leftovers for you\nSara: K I’ll just remove myself since I didn’t eat\nVicky: it was soo good! As usual, Dan = grill master :)\nEric: Gery and I cooked our own chicken and asparagus I believe.\nGerardo: Well,Dan the man cooked it. We only provided it.\nDan: indeed\nGerardo: Thanks Dan\nEric: cheers!\nGerardo: I removed us from the transaction Eric",
+   "summaries": [
+    {
+     "id": "c02-1",
+     "text": "Dan: since I am not sure who all ate from the BBQ, I will Splitwise everyone equally. If you did not have any of the food from the BBQ, please feel free to remove yourself. Ashley: Although I did not have any food, it looked delicious! Job well done, Dan Dan: Thanks!"
+    },
+    {
+     "id": "c02-2",
+     "text": "Dan and Sara will splitwise everyone equally. Sara will remove herself from the BBQ."
+    },
+    {
+     "id": "c02-3",
+     "text": "Dan will split everyone equally. Ashley, Sara, Ken, Vicky and Eric cooked their own chicken and asparagus."
+    },
+    {
+     "id": "c02-4",
+     "text": "Dan split the bill equally among everyone who ate the BBQ, with Ashley feeling free to remove herself if she didn't have any food. Sara and Ken were relieved to see no leftovers, and Sara removed herself since she didn't eat. Eric and Gerardo both praised Dan's cooking skills."
+    },
+    {
+     "id": "c02-5",
+     "text": "Dan cooked a successful BBQ meal and will split the bill via Splitwise. He invites everyone who did not eat to remove themselves."
+    },
+    {
+     "id": "c02-6",
+     "text": "Dan will split everyone equally. Ashley, Ken and Vicky ate from the BBQ."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c04",
+   "chat": "Blair: Remember we are seeing the wedding planner after work\nChuck: Sure, where are we meeting her?\nBlair: At Nonna Rita's\nChuck: Can I order their seafood tagliatelle or are we just having coffee with her? I've been dreaming about it since we went there last month\nBlair: Haha sure why not\nChuck: Well we both remmber the spaghetti pomodoro disaster from our last meeting with Diane\nBlair: Omg hahaha it was all over her white blouse\nChuck: :D\nBlair: :P",
+   "summaries": [
+    {
+     "id": "c04-1",
+     "text": "Blair: Remember we are seeing the wedding planner after work Chuck: Sure, where are we meeting her? Blair: At Nonna Rita's"
+    },
+    {
+     "id": "c04-2",
+     "text": "Chuck missed the wedding planner meeting at Nonna Rita's. Blair ordered their seafood tagliatelle, and Chuck remembered the spaghetti pomodoro disaster from their last meeting with Diane."
+    },
+    {
+     "id": "c04-3",
+     "text": "Blair and Chuck are meeting at Nonna Rita's. They will order their seafood tagliatelle and they will have coffee with Diane."
+    },
+    {
+     "id": "c04-4",
+     "text": "Blair and Chuck are meeting at Nonna Rita's. Chuck and Blair are meeting at Nonna Rita's."
+    },
+    {
+     "id": "c04-5",
+     "text": "Blair and Chuck are meeting the wedding planner at Nonna Rita's after work. They both remember the spaghetti pomodoro disaster from last meeting with Diane."
+    },
+    {
+     "id": "c04-6",
+     "text": "Blair and Chuck are going to meet the wedding planner after work at Nonna Rita's. The tagliatelle served at Nonna Rita's are very good."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c06",
+   "chat": "Emily: shit, I'm waiting to see my doctor and you won't believe who's waiting with me\nEmily: <file_gif>\nAdam: who then?\nEmily: a nun and a blind crazy man\nEmily: it feels spooky\nAdam: haha XD",
+   "summaries": [
+    {
+     "id": "c06-1",
+     "text": "Emily is waiting to see her doctor. Adam is waiting with Emily."
+    },
+    {
+     "id": "c06-2",
+     "text": "Emily is at a doctor's office. There is a nun and a blind crazy man waiting as well."
+    },
+    {
+     "id": "c06-3",
+     "text": "Emily is waiting for her doctor, but she's not sure who is waiting with her."
+    },
+    {
+     "id": "c06-4",
+     "text": "Emily is waiting for her doctor. Adam is waiting with Emily."
+    },
+    {
+     "id": "c06-5",
+     "text": "Emily is waiting to see her doctor."
+    },
+    {
+     "id": "c06-6",
+     "text": "Emily: shit, I'm waiting to see my doctor and you won't believe who's waiting with me Emily: <file_gif> Adam: who then?"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c08",
+   "chat": "Tim: Seen mum 2day?\nLouise: Nope. she's with autn Grace\nTim: oh yeah i forgot\nLouise: why u need her\nTim: nothing important. ok for now\nLouise: ciao",
+   "summaries": [
+    {
+     "id": "c08-1",
+     "text": "Tim does not need mum for anything important at the moment."
+    },
+    {
+     "id": "c08-2",
+     "text": "Tim forgot to see his mum today."
+    },
+    {
+     "id": "c08-3",
+     "text": "Tim forgot to bring his mum to her."
+    },
+    {
+     "id": "c08-4",
+     "text": "Tim: Seen mum 2day? Louise: Nope. she's with autn Grace Tim: oh yeah i forgot"
+    },
+    {
+     "id": "c08-5",
+     "text": "Tim and Louise have a brief conversation about missing their mother, with Louise mentioning that she's with another friend Grace. They both apologize for the missed call and agree to continue their conversation later."
+    },
+    {
+     "id": "c08-6",
+     "text": "Tim forgot to send his mum a picture of Grace."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c10",
+   "chat": "Kate: hey whats up\nSharol: hii nothing much man.. so bored\nKate: done with the assignment?\nSharol: which assignment?\nKate: that sociology one?\nSharol: which ? what? i am lost\nKate: omg dont tell me you forgot?\nSharol: seriously i dont know what your talking about?\nKate: haha! no wonder your bored girl\nSharol: now would you please tell me which assignment?\nKate: yes ! we had to find answers of the questions about feminist act.? remember\nSharol: ohhh goodnesssss!!! i dont know how i forgot.......................................\nKate: now dont waste time and do it\nSharol: ya man. when is it due?\nKate: Tomorrow..\nSharol: What!\nKate: yes now stop all those what and why and get to work....\nSharol: yes i am... are you done?\nKate: yes.... phewwwww\nSharol: :( talk to you later babes\nKate: haha.. i know i shouldnt be laughing but this is so funny...\nSharol: i hate you!\nKate: excuse me? i reminded you about assignment...\nSharol: oh yesssss... i love you now let me work. bye\nKate: lol ok byeee",
+   "summaries": [
+    {
+     "id": "c10-1",
+     "text": "Kate reminds Sharol about the sociology assignment tomorrow."
+    },
+    {
+     "id": "c10-2",
+     "text": "Kate and Sharol are discussing a sociology assignment they had to complete. Kate is frustrated because she forgot the assignment, and Sharol is upset that she forgot to complete it. Kate suggests they finish the assignment as soon as possible, and Sharol agrees to do it. Kate is relieved that she can finish the assignment now."
+    },
+    {
+     "id": "c10-3",
+     "text": "Kate forgot about the sociology assignment. She will talk to Sharol later."
+    },
+    {
+     "id": "c10-4",
+     "text": "Sharol forgot about her sociology assignment. She needs to research feminist act, and it's due tomorrow. Kate has already finished it, and she rushes Sharol."
+    },
+    {
+     "id": "c10-5",
+     "text": "Sharol forgot about the assignment. She forgot about it. She will be working tomorrow."
+    },
+    {
+     "id": "c10-6",
+     "text": "Kate: hey whats up Sharol: hii nothing much man.. so bored Kate: done with the assignment?"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c12",
+   "chat": "luke: Hey, was just thinking, we should avail ourselves for team selection tomorrow regardless of our injuries\nmartial: thats what i was thinking also\nluke: we should let Jose know that tomorrow\nmartial: the first thing in the morning infact\nluke: the fixtures are really piling up and we need to help the team\nmartial: yeah, thats for sure, we are a family\nluke: we will the coach know that we are ready to play\nmartial: despite the little pain, me i'm ready\nluke: me too\nmartial: so we meet up at carrington and go to his office very early\nluke: yeah, both of us\nmartial: ok, we'll go together\nluke: cool\nmartial: ok",
+   "summaries": [
+    {
+     "id": "c12-1",
+     "text": "The team is planning to select players for tomorrow's team selection meeting, and both Luke and Martial are ready to help. They will meet up at Carrington and go to the coach's office early."
+    },
+    {
+     "id": "c12-2",
+     "text": "luke, martial and martial will meet at Carrington's office early to discuss team selection tomorrow."
+    },
+    {
+     "id": "c12-3",
+     "text": "luke and martial will meet up at carrington and go to his office early."
+    },
+    {
+     "id": "c12-4",
+     "text": "luke and martial want to help the team and play despite their injuries. They will meet at carrington and go to the coach's office."
+    },
+    {
+     "id": "c12-5",
+     "text": "luke and martial will meet at carrington to help the team."
+    },
+    {
+     "id": "c12-6",
+     "text": "luke: Hey, was just thinking, we should avail ourselves for team selection tomorrow regardless of our injuries martial: thats what i was thinking also luke: we should let Jose know that tomorrow"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c14",
+   "chat": "Mr. Benson: Hello everyone. First of all, thank you for staying after hours. As you know, I'm currently in Peru discussing a contract with a new client.\nMr. Benson: We need to discuss a couple of matters: your work while I'm gone and things I need from you asap.\nClaudia: Hello, Mr. Benson. Of course. What do you require from us?\nAndy: Hello, Mr. Benson. I'm here.\nMark: Hello, so am I. Sorry for being a little late. Had a call with a client. Did I miss anything?\nMr. Benson: No, Mark, we're just starting.",
+   "summaries": [
+    {
+     "id": "c14-1",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client. He needs to discuss work while he's gone and things he needs from Claudia and Mark as they are here."
+    },
+    {
+     "id": "c14-2",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client. He has a call with a client."
+    },
+    {
+     "id": "c14-3",
+     "text": "Mr. Benson: Hello everyone. First of all, thank you for staying after hours. As you know, I'm currently in Peru discussing a contract with a new client. Mr. Benson: We need to discuss a couple of matters: your work while I'm gone and things I need from you asap. Claudia: Hello, Mr. Benson. Of course. What do you require from us?"
+    },
+    {
+     "id": "c14-4",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client. He has to discuss a couple of matters."
+    },
+    {
+     "id": "c14-5",
+     "text": "Claudia, Andy and Mark stayed after hours at Mr. Benson's request. Mr. Benson is currently discussing a contract with a new client in Per and he wants to organize their work remotely."
+    },
+    {
+     "id": "c14-6",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c16",
+   "chat": "Mike: How did Chicago do last nite?\nPat: Chicago what?\nMike: Fire man!\nPat: dunno.\nMike: How come?\nPat: Its soccer right?\nMike: you not a soccer fan?\nPat: nah. baseball and hockey is wot i luv.\nMike: it's bears and white sox right?\nPat: bears is football. white sox is baseball.\nMike: and hockey?\nPat: blackhawks. but not doing well right now.\nMike: and bulls used to be better too i guess\nPat: true enough. Jordan times long gone\nMike: u fancy hoops at all?\nPat: not really, not now\nMike: u play tho?\nPat: yeah, I still hit 3 points well enough\nMike: I like to play sometime\nPat: good idea. we need to do meet up one day\nMike: yeah always good to hit the ball",
+   "summaries": [
+    {
+     "id": "c16-1",
+     "text": "Mike missed the soccer game last night. Pat mentioned that Chicago is a soccer city, but Mike didn't know. They discussed basketball, hockey, and baseball. Pat mentioned that the Bulls used to be better, but Jordan is no longer with the team. Mike suggested they meet up soon."
+    },
+    {
+     "id": "c16-2",
+     "text": "Mike and Pat are discussing Chicago."
+    },
+    {
+     "id": "c16-3",
+     "text": "Mike and Pat are meeting in Chicago on Friday."
+    },
+    {
+     "id": "c16-4",
+     "text": "Pat is interested in baseball and hockey, he doesn't know much about basketball anymore. He plans to play basketball with Mike one day."
+    },
+    {
+     "id": "c16-5",
+     "text": "Mike: How did Chicago do last nite? Pat: Chicago what? Mike: Fire man!"
+    },
+    {
+     "id": "c16-6",
+     "text": "Pat missed the game last night. Pat is not a soccer fan. Pat is not a soccer fan. Pat is not a basketball fan. Pat is not a basketball fan. Pat is not a basketball fan. Pat is not a basketball fan. Pat is not a basketball fan. Pat is not a basketball fan. Pat"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c18",
+   "chat": "Rita: I'm so bloody tired. Falling asleep at work. :-(\nTina: I know what you mean.\nTina: I keep on nodding off at my keyboard hoping that the boss doesn't notice..\nRita: The time just keeps on dragging on and on and on....\nRita: I keep on looking at the clock and there's still 4 hours of this drudgery to go.\nTina: Times like these I really hate my work.\nRita: I'm really not cut out for this level of boredom.\nTina: Neither am I.",
+   "summaries": [
+    {
+     "id": "c18-1",
+     "text": "Rita is feeling tired and frustrated at work, feeling like she's not cut out for the level of boredom she's experiencing. Tina sympathizes with Rita's situation and acknowledges that she's not cut out for the level of boredom she's experiencing."
+    },
+    {
+     "id": "c18-2",
+     "text": "Rita is tired and tired. Tina is not happy with her work."
+    },
+    {
+     "id": "c18-3",
+     "text": "Rita is tired. Tina keeps looking at the clock and there's still 4 hours of boredom."
+    },
+    {
+     "id": "c18-4",
+     "text": "Rita and Tina are bored at work and have still 4 hours left."
+    },
+    {
+     "id": "c18-5",
+     "text": "Rita: I'm so bloody tired. Falling asleep at work. :-( Tina: I know what you mean. Tina: I keep on nodding off at my keyboard hoping that the boss doesn't notice.."
+    },
+    {
+     "id": "c18-6",
+     "text": "Rita is tired at work. Tina is bored at work."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c20",
+   "chat": "Ulysses: Did you see your grades?\nPeter: Yes.\nUlysses: I got an A\nPeter: Me too\nJulia: B\nMartha: Where can I check them?\nJulia: Online\nJulia: On the course page",
+   "summaries": [
+    {
+     "id": "c20-1",
+     "text": "Ulysses got an A and Martha got an online course."
+    },
+    {
+     "id": "c20-2",
+     "text": "Ulysses, Peter and Julia got A and B grades."
+    },
+    {
+     "id": "c20-3",
+     "text": "Ulysses and Peter both got an A on their exams. Julia can check their grades online."
+    },
+    {
+     "id": "c20-4",
+     "text": "Ulysses got an A and Martha will check them online."
+    },
+    {
+     "id": "c20-5",
+     "text": "Ulysses: Did you see your grades? Peter: Yes. Ulysses: I got an A"
+    },
+    {
+     "id": "c20-6",
+     "text": "Ulysses and Peter got an A, Julia got a B. The grades are to be checked on the course page."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c22",
+   "chat": "Tiffany: buy me a burger on your way home\nRailey: ok\nTiffany: thx, sis :)",
+   "summaries": [
+    {
+     "id": "c22-1",
+     "text": "Tiffany will buy a burger on her way home."
+    },
+    {
+     "id": "c22-2",
+     "text": "Tiffany: buy me a burger on your way home Railey: ok Tiffany: thx, sis :)"
+    },
+    {
+     "id": "c22-3",
+     "text": "Tiffany will buy Railey a burger on her way home."
+    },
+    {
+     "id": "c22-4",
+     "text": "Railey will buy Tiffany a burger."
+    },
+    {
+     "id": "c22-5",
+     "text": "Tiffany bought a burger for Riley on her way home."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c24",
+   "chat": "Anna: is anyone going to pick Mark from the airport?\nMarcus: i could but when and where from?\nAnna: Sydney, Thursday at 3\nMarcus: am or pm? :D\nLeslie: haha fortunately pm:D\nMarcus: hmm i have a meeting at 1. I don't think i can make it\nLeslie: well i guess it will take him some time after landing, reclaiming luggage etc\nAnna: yeah I reckon it's fine if you're there at 4\nMarcus: oh well ok then\nLeslie: great\nAnna: ok I'll call him and give him your number\nMarcus: ok\nAnna: ok done\nMarcus: ok",
+   "summaries": [
+    {
+     "id": "c24-1",
+     "text": "Anna: is anyone going to pick Mark from the airport? Marcus: i could but when and where from? Anna: Sydney, Thursday at 3"
+    },
+    {
+     "id": "c24-2",
+     "text": "Marcus will pick Mark from Sydney, Thursday at 3 pm. Marcus will call him and give him his number."
+    },
+    {
+     "id": "c24-3",
+     "text": "Anna and Marcus plan to pick up Mark from the airport on Thursday at 3 PM. They have a meeting at 1 PM, and Marcus will be there at 4 PM. They will call Mark's number and give him their contact information."
+    },
+    {
+     "id": "c24-4",
+     "text": "Marcus will pick Mark from Sydney, Thursday at 3 pm. He will call him and give him his number."
+    },
+    {
+     "id": "c24-5",
+     "text": "Marcus will pick Mark from the airport at 4pm. Anna will call Mark and give him Marcus' number."
+    },
+    {
+     "id": "c24-6",
+     "text": "Marcus will pick Mark from the airport on Thursday at 3 pm. Marcus has a meeting at 1 and he can't make it. Anna will call Mark and give him his number."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c26",
+   "chat": "Nova: Do know that people are photoshoping Timothée Chalamet into artworks? :D\nNova: It's hilarious, check it out: <file_other>\nDominic: lol XD\nDominic: it kinda looks good\nNova: Right? :D\nDominic: he looks like a typical young man from a 19th-century portrait\nNova: omg you're so right! :D he looks as if he read Rimbaud's poems and drank absinthe on a daily basis\nDominic: hahaha XD it's so accurate",
+   "summaries": [
+    {
+     "id": "c26-1",
+     "text": "Timothée Chalamet is a photoshoper. He looks like a typical young man from a 19th-century portrait."
+    },
+    {
+     "id": "c26-2",
+     "text": "Nova and Dominic are sharing photos of Timothée Chalamet."
+    },
+    {
+     "id": "c26-3",
+     "text": "Nova and Dominic discuss a humorous photo of Timothée Chalamet being photoshoped into artworks. Dominic finds it hilarious and agrees it looks good."
+    },
+    {
+     "id": "c26-4",
+     "text": "Dominic is a photographer. He is a 19th-century portraitist. He looks like a typical young man from a 19th-century portrait."
+    },
+    {
+     "id": "c26-5",
+     "text": "People are photoshopping Timothée Chalamet into artworks. Dominic and Nova agree that he looks like a 19th century man."
+    },
+    {
+     "id": "c26-6",
+     "text": "Nova: Do know that people are photoshoping Timothée Chalamet into artworks? :D Nova: It's hilarious, check it out: <file_other> Dominic: lol XD"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c28",
+   "chat": "Ella: so?\nMolly: ?\nElla: come on! pics or it didn't happen\nMolly: what are you going on about?\nElla: I heard you met up with Chuck\nMolly: no... when was this suppossed to happen?\nElla: friday\nMolly: Holly fuck that little shit made a story up\nElla: ?\nMolly: I told him no and the little fucker made up a story\nMolly: Im gonna kill him",
+   "summaries": [
+    {
+     "id": "c28-1",
+     "text": "Chuck told Ella that he'd met up with Molly. He made up the story, as actually Molly refused to go out with him."
+    },
+    {
+     "id": "c28-2",
+     "text": "Ella missed the meeting with Chuck and is upset. Molly is upset too, but not as much as Ella. Molly is angry that Holly made up a story about the meeting. Molly is going to kill Holly."
+    },
+    {
+     "id": "c28-3",
+     "text": "Ella: so? Molly:? Ella: come on! pics or it didn't happen"
+    },
+    {
+     "id": "c28-4",
+     "text": "Ella met Chuck on Friday. Holly is gonna kill him."
+    },
+    {
+     "id": "c28-5",
+     "text": "Ella and Molly are talking about their meeting with Chuck on Friday."
+    },
+    {
+     "id": "c28-6",
+     "text": "Molly and Chuck met up on Friday. They met on Friday."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c30",
+   "chat": "Isabella: Hi Betty!\nIsabella: It was very nice to listen about your work yesterday. Thank you for sharing that!\nIsabella: If you wanted to do sth together, let me know.\nBetty: Thank you!",
+   "summaries": [
+    {
+     "id": "c30-1",
+     "text": "Isabella and Betty exchanged greetings and Betty expressed interest in Isabella's work."
+    },
+    {
+     "id": "c30-2",
+     "text": "Isabella is grateful to Betty for sharing the information about her work yesterday. Isabella offers Betty her company, should Betty want to do something together."
+    },
+    {
+     "id": "c30-3",
+     "text": "Isabella: Hi Betty! Isabella: It was very nice to listen about your work yesterday. Thank you for sharing that! Isabella: If you wanted to do sth together, let me know."
+    },
+    {
+     "id": "c30-4",
+     "text": "Isabella and Betty shared a picture of their work yesterday."
+    },
+    {
+     "id": "c30-5",
+     "text": "Isabella and Betty are talking about their work yesterday."
+    },
+    {
+     "id": "c30-6",
+     "text": "Isabella and Betty shared a work yesterday."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c32",
+   "chat": "Betty: What's on at the cinema tonight?\nPhil: I don't know. I haven't checked it either.\nBetty: I'm looking at the website. There are two comedies and one thriller which seem interesting.\nPhil: Choose. I'm fine with whatever.\nBetty: What if you get bored?\nPhil: I won't. Don't worry. Just choose.\nBetty: Ok. So the thriller. We watch lots of comedies at home.\nPhil: Fine :-) Could you book the tickets if you're already on the site?\nBetty: Sure.\nBetty: Done :-)\nPhil: When and where would you like to meet?\nBetty: How about 6pm near the theatre?\nPhil: It may be a little difficult for me. 6.30?\nBetty: Ok. I was thinking about a short walk before the movie but we can have a stroll afterwards as well :-)\nPhil: Thanks :-)\nBetty: Shall I prepare dinner or do you fancy eating out tonight?\nPhil: Dinner with you at home.\nBetty: Ok. I have a few ideas for our menu :-)\nPhil: Won't it be a big problem for you?\nBetty: Not at all. Pleasure.\nPhil: :-D Thanks and see you :-)\nBetty: :-*",
+   "summaries": [
+    {
+     "id": "c32-1",
+     "text": "Betty is looking for tickets for the cinema tonight at 6 pm near the theatre. She will prepare dinner and prepare dinner with Phil at home."
+    },
+    {
+     "id": "c32-2",
+     "text": "Betty missed the movie at the cinema tonight. Phil offered to help her choose a movie and book tickets. They discussed dinner plans and agreed to see each other at home."
+    },
+    {
+     "id": "c32-3",
+     "text": "Betty: What's on at the cinema tonight? Phil: I don't know. I haven't checked it either. Betty: I'm looking at the website. There are two comedies and one thriller which seem interesting."
+    },
+    {
+     "id": "c32-4",
+     "text": "Betty and Phil are meeting at 6.30 to watch a thriller at the movies. They will have dinner at Phil's afterwards."
+    },
+    {
+     "id": "c32-5",
+     "text": "Betty and Phil are going to watch a thriller at the cinema tonight. They will meet at 6 pm near the theatre."
+    },
+    {
+     "id": "c32-6",
+     "text": "Phil and Betty are going to the cinema tonight. Betty is looking for tickets for the movie at 6pm. Phil will prepare dinner and eat out with Betty at home."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c34",
+   "chat": "Willyx: how did your job interview go?\nAlicja: it's tomorrow :D\nWillyx: sorry\nAlicja: it's ok :)\nWillyx: let me know how it went\nAlicja: sure",
+   "summaries": [
+    {
+     "id": "c34-1",
+     "text": "Alicja's job interview went well, and she's looking forward to tomorrow."
+    },
+    {
+     "id": "c34-2",
+     "text": "Alicja's job interview is tomorrow."
+    },
+    {
+     "id": "c34-3",
+     "text": "Alicja's job interview is tomorrow. She will inform Willyx how it goes."
+    },
+    {
+     "id": "c34-4",
+     "text": "Alicja's job interview went tomorrow."
+    },
+    {
+     "id": "c34-5",
+     "text": "Willyx: how did your job interview go? Alicja: it's tomorrow :D Willyx: sorry"
+    },
+    {
+     "id": "c34-6",
+     "text": "Willyx missed the job interview, but Alicja is ok."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c36",
+   "chat": "Greg: Hi there, I'm coming for a business trip soon and would stay for two nights longer in BG\nGreg: Could I stay at your place?\nNina: Sure\nNina: How could you possibly ask that at all\nNina: Happy to see you soon\nGreg: :-D\nGreg: Super cool, see you soon! Kiss\nGreg: I'm happy too\nNina: How do you come? Shall we pick you up from somewhere?\nGreg: No Dear. I'll be going directly to work, they are picking me up; two days at work and then back to a city\nGreg: Don't prepare anything, please!\nNina: Ok, we are in touch\nGreg: <3",
+   "summaries": [
+    {
+     "id": "c36-1",
+     "text": "Greg is coming for a business trip soon and would stay for two nights longer in BG. Nina will pick him up from somewhere. Greg will be going directly to work and then back to a city."
+    },
+    {
+     "id": "c36-2",
+     "text": "Greg is coming for a business trip soon. He will stay for two nights longer in BG. He will be going directly to work and then back to a city."
+    },
+    {
+     "id": "c36-3",
+     "text": "Greg: Hi there, I'm coming for a business trip soon and would stay for two nights longer in BG Greg: Could I stay at your place? Nina: Sure"
+    },
+    {
+     "id": "c36-4",
+     "text": "Greg is coming for a business trip and would stay for two nights longer in BG. He will be going directly to work and then back to a city."
+    },
+    {
+     "id": "c36-5",
+     "text": "Greg is coming for a business trip and will stay for two nights longer at Nina's place. Nina is happy to see him soon. They will pick him up from work and then he will be going directly to work."
+    },
+    {
+     "id": "c36-6",
+     "text": "Greg asks Nina to accomodate him for two days while he's on a business trip."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c38",
+   "chat": "Blake: where r u men?\nGeorge: comin'!\nBlake: good",
+   "summaries": [
+    {
+     "id": "c38-1",
+     "text": "George and Blake are meeting in the city."
+    },
+    {
+     "id": "c38-2",
+     "text": "Blake: where r u men? George: comin'! Blake: good"
+    },
+    {
+     "id": "c38-3",
+     "text": "George is coming to the game."
+    },
+    {
+     "id": "c38-4",
+     "text": "George is coming to a meeting with Blake."
+    },
+    {
+     "id": "c38-5",
+     "text": "George is a teammate who missed it."
+    },
+    {
+     "id": "c38-6",
+     "text": "Blake and George are both on their way to work."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c40",
+   "chat": "Mary: Hello, I think you've left your credit card at our shop\nJenny: Thank you for getting in touch! Thank you so much!\nMary: No worries :)\nJenny: When can I pick it up?\nMary: Whenever you come, it's safe with one of our cashiers :)",
+   "summaries": [
+    {
+     "id": "c40-1",
+     "text": "Jenny has left her credit car at the Mary's shop."
+    },
+    {
+     "id": "c40-2",
+     "text": "Mary finds Jenny's credit card at the shop. She will pick it up when she's done."
+    },
+    {
+     "id": "c40-3",
+     "text": "Mary left her credit card at her shop. Jenny will pick it up at the shop when she arrives."
+    },
+    {
+     "id": "c40-4",
+     "text": "Jenny received a message from Mary, who was concerned about her credit card at the store. Jenny expressed gratitude and asked when she could pick it up. Mary assured Jenny that it would be safe with one of the store's cashiers."
+    },
+    {
+     "id": "c40-5",
+     "text": "Jenny will pick up Mary's credit card at the shop."
+    },
+    {
+     "id": "c40-6",
+     "text": "Mary: Hello, I think you've left your credit card at our shop Jenny: Thank you for getting in touch! Thank you so much! Mary: No worries :)"
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c42",
+   "chat": "Steffen: Any room in any of the cars going to the infinity pool? Im more handicapped than usual since I twisted my ancle yesterday :(\nIrene: we can give you a lift. Don’t think the car can make it all the way up, so will park at the bottom and hike up\nSteffen: Then I think I have to skip - cant really walk on my leg atm :confused: But thanks anyway\nIrene: :(\nDan: I’m pretty sure Mr.Budd could make it, it’s 4wheel drive, if mr.budd is going, although I haven’t seen the hill\nLuke: have you been up there? how bad is the road actually?\nLuke: lol, that explains it\nLuke: Sandy, is it vistas de olas?\nBen: Yes! Vistas de olas",
+   "summaries": [
+    {
+     "id": "c42-1",
+     "text": "Steffen missed the pool party, but Irene offered to take him up the stairs. Dan confirmed Mr. Budd could make it, and Luke mentioned the road was scenic."
+    },
+    {
+     "id": "c42-2",
+     "text": "Steffen twisted his ankle yesterday and needs a lift to the infinity pool. Irene's car probably won't make it up the hill, so they'd have to park at the bottom and hike up. Mr.Budd should make it up the hill since it's a 4-wheel drive."
+    },
+    {
+     "id": "c42-3",
+     "text": "Steffen is handicapped. He will park at the bottom and hike up. Dan is sure Mr.Budd will make it. Sandy is vistas de olas."
+    },
+    {
+     "id": "c42-4",
+     "text": "Steffen is wheelchair-bound. Irene and Dan will give him a lift to the infinity pool."
+    },
+    {
+     "id": "c42-5",
+     "text": "Steffen: Any room in any of the cars going to the infinity pool? Im more handicapped than usual since I twisted my ancle yesterday :( Irene: we can give you a lift. Don’t think the car can make it all the way up, so will park at the bottom and hike up Steffen: Then I think I have to skip - cant really walk on my leg atm :confused: But thanks anyway"
+    },
+    {
+     "id": "c42-6",
+     "text": "Steffen is handicapped and needs to walk on his leg. He will park at the bottom and hike up. Dan is sure Mr.Budd could make it."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c44",
+   "chat": "Phil: can you go out today?\nPhoebe: no\nPhoebe: my mum is still angry\nPhil: why?\nPhoebe: i used her perfume\nPhil: so what?\nPhoebe: i used it and broke it\nPhil: really?\nPhil: xd lol\nPhoebe: not funny\nPhoebe: it was very expensive\nPhoebe: besides, our whole house stinks\nPhil: so it was not so beautiful perfume?\nPhoebe: it was, but not 100 ml for 80 square meters",
+   "summaries": [
+    {
+     "id": "c44-1",
+     "text": "Phoebe's mum is angry with her perfume. She used it and broke it."
+    },
+    {
+     "id": "c44-2",
+     "text": "Phil: I understand. I'll go out later."
+    },
+    {
+     "id": "c44-3",
+     "text": "Phoebe cannot go out today because she broke a bottle of her mother's expensive perfume. Phoebe's mother is angry. The smell of the perfume in the apartment is too intense now."
+    },
+    {
+     "id": "c44-4",
+     "text": "Phil: can you go out today? Phoebe: no Phoebe: my mum is still angry"
+    },
+    {
+     "id": "c44-5",
+     "text": "Phoebe's mum is angry and Phil is upset. Phoebe used her perfume and broke it."
+    },
+    {
+     "id": "c44-6",
+     "text": "Phoebe's mum is angry because she used her perfume. Phoebe's mum is angry because she used it and broke it."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c46",
+   "chat": "Charlee: I'm in class. Theatre in Portuguese lol\nCurtis: Realllly?\nCharlee: Yes. One of my subjects at the university that I attend is portuguese theatre. We are preparing a performance\nCurtis: What performance is this? Are you devising it?\nCharlee: A polish one translated into portuguese\nCurtis: Thats quite cool. Who is the writer?\nCharlee: Mrożek",
+   "summaries": [
+    {
+     "id": "c46-1",
+     "text": "Charlee: I'm in class. Theatre in Portuguese lol Curtis: Realllly? Charlee: Yes. One of my subjects at the university that I attend is portuguese theatre. We are preparing a performance"
+    },
+    {
+     "id": "c46-2",
+     "text": "Charlee is preparing a performance in Portuguese for a class at the university, specifically in the context of a Polish play translated into Portuguese. The writer is Mrożek."
+    },
+    {
+     "id": "c46-3",
+     "text": "Charlee is in class. She's preparing a performance in Portuguese."
+    },
+    {
+     "id": "c46-4",
+     "text": "Charlee is in class. She is in portugal theatre. She is preparing a performance."
+    },
+    {
+     "id": "c46-5",
+     "text": "Charlee is in class at the university. She is preparing a Polish performance."
+    },
+    {
+     "id": "c46-6",
+     "text": "Charlee is attending Portuguese theater as a subject at university. He and other students are preparing a play by Mrożek translated into Portuguese."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c48",
+   "chat": "Wendy: I think the upstairs toilet might be blocked.\nDavid: Oh NO! NOT AGAIN!\nWendy: I'm not sure if it is but it is not draining very well.\nDavid: Then it probably is blocked.\nDavid: You haven't like flushed any tampons or pads down there?\nWendy: Of course not!\nWendy: I know not to do that.\nWendy: Do you think I'm that stupid?\nDavid: Didn't say that. I was just checking.\nDavid: That toilet is a major issue ever since we got the house.\nWendy: Yeah, where are the good old days of renting where you ring the landlord and it is his problem! :-P\nDavid: Hahaha! True!\nDavid: Did you call the plumber already?\nWendy: No. I don't think we can afford to pay the plumber this month.\nDavid: Fuck! Don't you have anything left in the kitty?\nWendy: Well I did but then it was my sisters birthday and I had to get a present...\nDavid: So, what are we supposed to do now then?!\nWendy: Wait until next paycheck? Fix it ourselves?\nDavid: Great :-/  just fucking great. grrr!",
+   "summaries": [
+    {
+     "id": "c48-1",
+     "text": "Wendy is worried about the upstairs toilet. David is not sure if it is blocked. Wendy is not sure if it is because of the toilet problem. Wendy has to get a present."
+    },
+    {
+     "id": "c48-2",
+     "text": "David was checking the upstairs toilet, which was blocked. Wendy was upset because she didn't flush tampons or pads there. David suggested she call the plumber, but Wendy said she didn't have enough money. They decided to wait until next month to fix it themselves."
+    },
+    {
+     "id": "c48-3",
+     "text": "Wendy's toilet is not draining well. Wendy's sister's birthday is coming up. Wendy's toilet is a major issue since they got the house. Wendy's sister's birthday is coming up. Wendy's sister's birthday is coming up."
+    },
+    {
+     "id": "c48-4",
+     "text": "Wendy: I think the upstairs toilet might be blocked. David: Oh NO! NOT AGAIN! Wendy: I'm not sure if it is but it is not draining very well."
+    },
+    {
+     "id": "c48-5",
+     "text": "Wendy and David are going to fix the toilet in the house."
+    },
+    {
+     "id": "c48-6",
+     "text": "The toilet upstairs is blocked again. Wendy and David can't afford the plumber as Wendy spent the money on her sister's birthday present."
+    }
+   ]
+  }
+ ]
+}

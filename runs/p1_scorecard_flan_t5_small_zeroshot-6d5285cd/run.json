@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "p1_scorecard_flan_t5_small_zeroshot-6d5285cd",
+  "name": "p1_scorecard/flan_t5_small_zeroshot",
+  "group": "p1_scorecard",
+  "tags": {
+    "system": "flan_t5_small_zeroshot"
+  },
+  "status": "completed",
+  "config": {
+    "system": "flan_t5_small_zeroshot",
+    "n": 300,
+    "version": 1
+  },
+  "config_hash": "6d5285cd68562483",
+  "created_at": "2026-12-15T05:02:58+00:00",
+  "finished_at": "2026-12-15T05:02:58+00:00",
+  "duration_s": 0.044,
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "hostname": "vm",
+    "cpu_count": 4,
+    "argv": [
+      "scripts/p1_run.py",
+      "scorecard",
+      "--checkpoint",
+      "pi0=runs/models/pi0@pi0"
+    ],
+    "git_sha": "c9456fc6d9ea0eea0411219f80ffdb353d31e8d7",
+    "git_dirty": true,
+    "git_dirty_files": [
+      "projects/2_training_comparison/sweeps/"
+    ],
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    }
+  },
+  "summary": {
+    "spec_ok": 0.9033333333333333,
+    "spec_ok_lo": 0.87,
+    "spec_ok_hi": 0.9366666666666666,
+    "len_words": 17.813333333333333,
+    "len_words_lo": 16.75991666666667,
+    "len_words_hi": 18.89,
+    "copied5": 0.13894882126547106,
+    "copied5_lo": 0.11527732036881601,
+    "copied5_hi": 0.16402814793764334,
+    "r_A_gated": -0.7876545925140381,
+    "r_A_gated_lo": -0.939421734237671,
+    "r_A_gated_hi": -0.6317563545227051,
+    "r_B_gated": -0.6476733627319335,
+    "r_B_gated_lo": -0.8052000807444255,
+    "r_B_gated_hi": -0.49433139692942296,
+    "rm_A_overall": -0.5241227436065674,
+    "rm_A_overall_lo": -0.6715447940826416,
+    "rm_A_overall_hi": -0.3839530573685964,
+    "rm_B_overall": -0.4261299133300781,
+    "rm_B_overall_lo": -0.5715173066457112,
+    "rm_B_overall_hi": -0.28400491205851247,
+    "nli_faith": 0.359582602518648,
+    "nli_faith_lo": 0.32479767755681305,
+    "nli_faith_hi": 0.39583685917635764,
+    "rouge_l": 0.3222823047303611,
+    "rouge_l_lo": 0.30508067842387915,
+    "rouge_l_hi": 0.3389952866148967,
+    "nlicov_ref_cov": 0.13228713575059534,
+    "nlicov_ref_cov_lo": 0.10746403837302908,
+    "nlicov_ref_cov_hi": 0.15832745284139663,
+    "emb_ref_sim": 0.7098275383313926,
+    "emb_ref_sim_lo": 0.6920533214735843,
+    "emb_ref_sim_hi": 0.7268901125252796,
+    "repeat3": 0.05782396862671163,
+    "repeat3_lo": 0.04327422025121712,
+    "repeat3_hi": 0.07257976771751054
+  },
+  "error": null
+}
