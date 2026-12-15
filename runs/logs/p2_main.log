@@ -1,0 +1,13 @@
+[   740s] end  2/12 p2_main/method=sft_more/seed=1 completed 739.616
+[   740s] end  1/12 p2_main/method=sft_more/seed=0 completed 739.943
+[  1411s] end  3/12 p2_main/method=sft_more/seed=2 completed 671.51
+[  1422s] end  4/12 p2_main/method=bc_filtered/seed=0 completed 681.781
+[  2075s] end  5/12 p2_main/method=bc_filtered/seed=1 completed 663.74
+[  2084s] end  6/12 p2_main/method=bc_filtered/seed=2 completed 662.464
+[  2623s] end  7/12 p2_main/method=dpo/seed=0 completed 548.61
+[  2641s] end  8/12 p2_main/method=dpo/seed=1 completed 556.687
+[  3149s] end  9/12 p2_main/method=dpo/seed=2 completed 525.175
+[  3392s] end  10/12 p2_main/method=rloo/seed=0 completed 750.966
+[  3898s] end  11/12 p2_main/method=rloo/seed=1 completed 749.31
+[  4132s] end  12/12 p2_main/method=rloo/seed=2 completed 740.063
+main: 12 trials, 0 failed, 4132s

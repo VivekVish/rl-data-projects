@@ -1,0 +1,30 @@
+{"item_id": "13728442", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Fixes Ernest/Mike swap, adds crash, but wrongly says Mike parked on the street"}
+{"item_id": "13716512", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds sister's car and beer, both attributed to George instead of Yousuf and Paul"}
+{"item_id": "13821420", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds San Francisco and 1993 cost detail; Hawaii hope given to James, not Chloe"}
+{"item_id": "13829438", "code": "longer_unsupported", "pi0_error": false, "trained_error": true, "note": "Adds rehabilitation payment; hug wrongly made Jessica's act toward her own aunt"}
+{"item_id": "13731495", "code": "attribution_error", "pi0_error": false, "trained_error": true, "note": "Whitney now 'takes Aqua man' and breaks the laws; Hailey dropped"}
+{"item_id": "13680873", "code": "attribution_error", "pi0_error": true, "trained_error": true, "note": "Drops trip error, adds unsupported 'Darcy never been to Egypt'; garbled last sentence"}
+{"item_id": "13716254", "code": "repetition_filler", "pi0_error": false, "trained_error": true, "note": "Repeats 'in Peru', adds empty 'Andy is here' and wrong 'Mark missed anything'"}
+{"item_id": "13717162", "code": "longer_unsupported", "pi0_error": false, "trained_error": true, "note": "Adds 'it hurts' correctly but flips to 'not swollen', contradicting chat"}
+{"item_id": "13681892", "code": "longer_correct", "pi0_error": true, "trained_error": true, "note": "Adds Rowen drives on left, fixes who is sure; Kaylen-in-country error remains"}
+{"item_id": "13717193", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Now gets accidental click right, but gallery attributed to Agnieszka not Marta"}
+{"item_id": "13716120", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "Drops false kids claim, replaces with nonsensical 'Taylor and Jordan are not to expensive'"}
+{"item_id": "13862791", "code": "longer_correct", "pi0_error": false, "trained_error": false, "note": "Adds Robin's interest and Jacks making a few bucks; drops platform name"}
+{"item_id": "13716619", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds pipe exploded; keeps Steve-for-Andrea error, adds false 'Dan will do it himself'"}
+{"item_id": "13828411", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds 'passed all exams but one', which is Laura not Tabby; party still asserted"}
+{"item_id": "13716957", "code": "repetition_filler", "pi0_error": true, "trained_error": true, "note": "Much longer; repeats Michelle waiting at Town Square thrice, mostly wrong roles"}
+{"item_id": "13681174", "code": "longer_correct", "pi0_error": true, "trained_error": false, "note": "Replaces duplicate hotel sentence with Fri-Sun dates; garbled opening sentence"}
+{"item_id": "13611799", "code": "longer_correct", "pi0_error": true, "trained_error": false, "note": "Moves 'noon' to the Friday deadline correctly; adds deadline"}
+{"item_id": "13731361", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Drops wrong call direction; adds 'sorry for her parents' and literal giraffe remark"}
+{"item_id": "13728981", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds lifted fragments; Calum 'looking for' investigator and 'on help desk' are unsupported"}
+{"item_id": "13681586", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "Drops drinks, fixes who goes out; pickup overstated and 'Mia will pick her up'"}
+{"item_id": "13681603", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Fixes Molly as would-be killer; keeps Ella met Chuck, adds 'Holly fucked up'"}
+{"item_id": "13682397", "code": "attribution_error", "pi0_error": true, "trained_error": true, "note": "Sleep moved to James, pickup moved to Hannah, pickup sentence repeated"}
+{"item_id": "13715960", "code": "longer_correct", "pi0_error": true, "trained_error": false, "note": "Adds card blocked and wait; lender now correctly Ian"}
+{"item_id": "13731040", "code": "copied_span", "pi0_error": true, "trained_error": true, "note": "Long airport/plane span lifted; meeting now Ala's; 'in touch with staff' unsupported"}
+{"item_id": "13731296", "code": "longer_correct", "pi0_error": true, "trained_error": true, "note": "Adds Kate's apple and tangerines next week; George-as-buyer error persists"}
+{"item_id": "13810694", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Drops 'for his job'; lifts Brian's Apple line as fact, reverses who calls"}
+{"item_id": "13813019", "code": "longer_correct", "pi0_error": false, "trained_error": false, "note": "Adds that Evan talked to Ethan and Ethan might not come"}
+{"item_id": "13814648", "code": "longer_correct", "pi0_error": true, "trained_error": false, "note": "Replaces unsupported 'Hunter is angry' with jealousy reason and talk tomorrow"}
+{"item_id": "13821356", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds Kris, drops 'Jason is sick'; Nadine wrongly said to be sick"}
+{"item_id": "13865416", "code": "attribution_error", "pi0_error": true, "trained_error": true, "note": "Adds unsupported 'Maria is ready'; power point error for Tommy remains"}

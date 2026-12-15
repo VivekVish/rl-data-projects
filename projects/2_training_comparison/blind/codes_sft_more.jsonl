@@ -1,0 +1,30 @@
+{"item_id": "13728442", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds correct Mike fact plus crash, but says Honda resembles Ernest's, not Mike's."}
+{"item_id": "13717162", "code": "longer_correct", "pi0_error": false, "trained_error": false, "note": "Adds that the anaesthetic is no longer working."}
+{"item_id": "13817081", "code": "attribution_error", "pi0_error": false, "trained_error": true, "note": "Now Nina goes to work and Greg picks himself up; roles confused."}
+{"item_id": "13821656", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "Replaces wrong Kyra arrival with correct flat number; Kevin arrival error remains."}
+{"item_id": "13728067", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds sanitizer but says Mike goes to restroom; empty dispenser and refill missed."}
+{"item_id": "13829728", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Keeps wrong addressee, adds invented sentence about Martina's son being unsure."}
+{"item_id": "13682397", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds Hannah's early work correctly but says James, not Hannah, is going to sleep."}
+{"item_id": "13730863", "code": "no_real_change", "pi0_error": false, "trained_error": false, "note": "Two sentences merged into one; same content."}
+{"item_id": "13727934", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Fixes who calls, but adds garbled claim that George cannot talk."}
+{"item_id": "13716512", "code": "longer_unsupported", "pi0_error": true, "trained_error": true, "note": "Adds Yousuf and sister's car, but attributes helping sister to Robert."}
+{"item_id": "13681439", "code": "repetition_filler", "pi0_error": false, "trained_error": false, "note": "Same two sentences then repeated fragments, cut off mid-sentence."}
+{"item_id": "13730896", "code": "repetition_filler", "pi0_error": true, "trained_error": true, "note": "Sentences duplicated verbatim, truncated; still confuses Russ with Gurdun."}
+{"item_id": "13864917", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "Cut to one sentence; keeps wrong trip members, drops name-change detail."}
+{"item_id": "13717052", "code": "shorter", "pi0_error": false, "trained_error": true, "note": "Shorter; invents spending 5$ on package tour, drops website-splitting plan."}
+{"item_id": "13716120", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "Shorter; now claims Madison and Adam are in Thailand; offer details lost."}
+{"item_id": "13821297", "code": "attribution_error", "pi0_error": true, "trained_error": true, "note": "Reverses flow: Ella sends Barbara dietary info instead of requesting it."}
+{"item_id": "13716619", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "Shorter; drops pipe, says Steve and Andrea write to Dan, not owner."}
+{"item_id": "13820547", "code": "shorter", "pi0_error": false, "trained_error": false, "note": "Drops the ticket-buying sentence and the repetition; says Soho club."}
+{"item_id": "13864470", "code": "attribution_error", "pi0_error": false, "trained_error": true, "note": "Shopping by Olivia and Beth now attributed to William, for Beth."}
+{"item_id": "13682409", "code": "shorter", "pi0_error": false, "trained_error": true, "note": "Much shorter; drops cast and legal trouble, wrongly says Dwayne watched too."}
+{"item_id": "13611729", "code": "longer_correct", "pi0_error": true, "trained_error": true, "note": "Adds 'because he felt lost'; shared Tiffany-thinks-turtle misreading remains."}
+{"item_id": "13730094", "code": "longer_unsupported", "pi0_error": false, "trained_error": true, "note": "Adds store search, but also phone left 'on the screen' and Dot promising reward."}
+{"item_id": "13730772", "code": "no_real_change", "pi0_error": false, "trained_error": false, "note": "Identical summaries."}
+{"item_id": "13813575", "code": "longer_unsupported", "pi0_error": false, "trained_error": true, "note": "Adds reversed roles: Fiona helps Tina, Tina bought the crust."}
+{"item_id": "13821847", "code": "longer_correct", "pi0_error": true, "trained_error": false, "note": "Fixes gift owners, adds Jenny's wish about Michael; drops cooking pot."}
+{"item_id": "13827932", "code": "repetition_filler", "pi0_error": false, "trained_error": true, "note": "Near-duplicate sentences; drops Alan sending email, adds unsupported 'request'."}
+{"item_id": "13828511", "code": "shorter", "pi0_error": false, "trained_error": true, "note": "Same length; 'went tomorrow' replaced by invented 'went wrong'."}
+{"item_id": "13829232", "code": "attribution_error", "pi0_error": true, "trained_error": true, "note": "Now Rob goes to Phil's office (reversed); Phil 'looking for a new client' invented."}
+{"item_id": "13863202", "code": "shorter", "pi0_error": true, "trained_error": true, "note": "One wrong claim swapped for another: watching Superman and Batman."}
+{"item_id": "13865430", "code": "longer_correct", "pi0_error": false, "trained_error": false, "note": "Adds Peter's A and the course page; Julia's B still omitted."}
