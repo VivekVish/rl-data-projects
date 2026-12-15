@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import figstyle as fs  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+from runlab.label import wilson  # noqa: E402
 
 P1 = HERE.parent.parent / "runs" / "p1"
 PACKS = HERE.parent.parent / "runs" / "judge_packs"
@@ -60,17 +61,6 @@ def load(name: str) -> dict | None:
 def load_pack(name: str) -> dict | None:
     path = PACKS / name / "results.json"
     return json.loads(path.read_text()) if path.exists() else None
-
-
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
-    """Wilson score interval for k successes in n trials (does not collapse to a point at 0 or n)."""
-    if n == 0:
-        return (math.nan, math.nan)
-    ph = k / n
-    d = 1 + z * z / n
-    c = (ph + z * z / (2 * n)) / d
-    h = z * math.sqrt(ph * (1 - ph) / n + z * z / (4 * n * n)) / d
-    return (max(0.0, c - h), min(1.0, c + h))
 
 
 def _finite(x) -> bool:
