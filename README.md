@@ -1,0 +1,106 @@
+# RL data: three representative projects on one open-ended task
+
+The role description for a research engineer on RL data names three representative projects:
+
+1. design an evaluation for an open-ended task,
+2. compare several approaches to training a model, and recommend which to take forward,
+3. build a tool that helps researchers run and understand experiments faster.
+
+This repository builds all three, end to end, as one small research program instead of three demos, because that is how they depend on each other in practice. The evaluation decides what "better" means and which automatic graders can be trusted. The training comparison optimizes a reward learned from human ratings and needs that evaluation to find out what actually improved. The tool ran both, and is the reason the results could be redone after crashes and read row by row.
+
+**The task.** "Summarize this chat for a teammate who missed it, in at most 50 words, in your own words." The chats are from SAMSum; the human feedback is the DialSummEval study, in which 3 annotators rated 1,400 summaries of 100 of those chats. It is a task with no single right answer, human ratings with real flaws, and outputs short enough that every claim can be checked by reading. Every model is a transformer: FLAN-T5 policies, cross-encoder reward models, an NLI grader, a Claude judge.
+
+**The scale.** 4 CPU cores, no GPU, 13.7 GiB of memory. The policy has 77M parameters and a training run is 64 gradient steps. The questions, the statistics and the failure modes are the ones that matter at full scale. The absolute quality of these models is not, and nothing here claims it.
+
+| | Project | The question | What came out | Read |
+|---|---|---|---|---|
+| 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric passes validation against people (worth about 1.3 human raters). ROUGE-L, NLI and a reward model fitted to the ratings are each worth less than a quarter of one rater once length is removed, about what counting surface features is worth. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
+| 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | <!-- P2-HEADLINE --> | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
+| 3 | A tool to run and understand experiments | What made this slow, and what removes it? | `runlab`: a row-level cache (a 30 minute scoring pass reruns in 3.7 s), resumable sweeps (two workers killed for memory were detected and rerun alone), paired statistics with the right unit, automatic checks, row-level diffs, blind labeling packs, a one-file report. | [guide](projects/3_experiment_tool/README.md) |
+
+## Three results
+
+### 1. Graders that look fine fail a fair test, and the labels have a bias
+
+Agreement with a panel of human raters is usually reported across everything rated. In that view a lookup table that only knows which system wrote a summary scores 0.70. The test used here compares summaries of the same chat written by similar systems, and removes what word count explains. Under it, one human rater scores 0.58, the model judge 0.68, and the cheap graders 0.23 to 0.30, next to 0.17 for a baseline that only counts surface features.
+
+![Scorecard](projects/1_open_ended_eval/figures/scorecard.png)
+
+Six systems under four graders. The dashed line is a human-written summary. Only the judge, the one grader that passed validation, puts the human summary clearly above the small models; by ROUGE-L the best model is level with a second person, and the reward model fitted to human ratings scores a 33-word model output level with the human summary. The same reward model, taken as is, prefers the whole chat pasted to the human summary in 99 percent of chats: the raters rewarded length and copying, and it learned that.
+
+### 2. <!-- P2-TITLE -->
+
+<!-- P2-FIGURE -->
+
+### 3. The tool is why the first two could be trusted
+
+<!-- P3-FIGURE -->
+
+## How the three fit together
+
+```text
+human ratings (DialSummEval) ----+-----------------------------+
+                                 |                             |
+                     Project 1: validate graders      fit reward models rm_A (proxy)
+                     against people, with length      and rm_B (held out) on halves
+                     removed and trivial baselines    of the rated chats
+                                 |                             |
+            format gate, guardrails, judge  ----->  Project 2: sample from the starting policy,
+            (the scorecard)                         score with rm_A, train four ways on the same
+                                 |                  budget, judge by rm_B, guardrails, blind packs
+                                 +-----------------------------+
+                                                |
+                         Project 3 (runlab): cache, run store, sweeps, statistics,
+                         checks, diffs, report, blind labeling: used by both
+```
+
+More detail on packages, scripts and data flow: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Decisions, including what was cut
+
+- **One task for all three projects.** A grader validated in Project 1 is the guardrail in Project 2; a bias found in the labels in Project 1 is a pre-registered prediction about training in Project 2. Three unrelated demos would have shown none of that.
+- **A reward learned from human ratings, not ROUGE.** The interesting failures of post-training come from the reward. A small reward model fitted to real ratings has real flaws to find.
+- **The comparison was pre-registered.** Budget, endpoints, guardrails, the decision rule and eight predictions that could fail were committed before the first training run, and deviations are logged.
+- **Seeds and controls before model size.** A run takes about 12 minutes on this machine. That bought three seeds per arm, a no-feedback control, a random-feedback control and three reward designs. A larger policy with one seed per arm would have been a worse experiment.
+- **Text, not video.** The evaluation questions are the same for a video summary; the compute for video models was not available.
+- **The judge is the session's model, blinded.** No API key exists in this environment, so the judge is Claude through subagents that each read one unlabeled pack file, with the key kept outside the repository. An API backend with the same rubric is implemented and unit-tested, not run. Local open-weight judges are implemented and were not run.
+- **No new human labels.** The blind packs are ordinary files that a person can label with `runlab label`; until someone does, the pairwise evidence is a model's.
+- **Cut for time:** validation of the graders on a second domain (news summaries), and the larger FLAN-T5 base as a policy.
+
+## Reproduce
+
+```bash
+pip install -e ".[ml,dev]"
+pytest -m "not slow"                                   # 352 tests in total; the slow ones load real models
+
+# Project 1
+python scripts/p1_train_reward_models.py               # rm_A, rm_B on halves of the rated chats
+python scripts/p1_run.py score && python scripts/p1_run.py validate && python scripts/p1_run.py raters
+python scripts/p1_run.py probes && python scripts/p1_run.py scorecard --checkpoint pi0=runs/models/pi0@pi0
+python projects/1_open_ended_eval/tables.py && python projects/1_open_ended_eval/figures.py
+
+# Project 2
+python scripts/p2_train_pi0.py && python scripts/p2_prepare.py && python scripts/p2_prepare.py --pools 0 1 2
+python scripts/p2_run.py pilot && python scripts/p2_run.py select
+for stage in main reward controls rerank reward2; do python scripts/p2_run.py $stage --workers 2 --threads 2; done
+python scripts/p2_analyze.py && python projects/2_training_comparison/figures.py
+
+# Project 3
+runlab ls --group p2_main
+runlab report --group p2_main --by method --baseline sft_more --metrics r_heldout,r_proxy,len_words --out report.html
+```
+
+Datasets and models are downloaded from the Hugging Face Hub on first use. The stored results under `runs/` are committed, so tables and figures can be regenerated without training anything.
+
+## Repository map
+
+```text
+src/openeval/     the task, data loaders, graders (lexical, NLI, embedding, reward model, judges), validation, planted errors
+src/posttrain/    the policy, sampling, reward designs, four training methods, evaluation, analysis
+src/runlab/       cache, run store, sweeps, statistics, comparisons, checks, report, labeling
+scripts/          the pipeline stages of Projects 1 and 2
+projects/         one folder per project: write-up, result tables, figures
+runs/             stored runs and results (small JSON files; model checkpoints stay local)
+tests/            352 tests
+docs/             architecture
+```
