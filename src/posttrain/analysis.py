@@ -239,5 +239,19 @@ def provenance(runs: Sequence[RunView], prereg_commit: str, repo: Path) -> dict:
         code = [f for f in files if f.strip('"').startswith(CODE_PATHS)]
         rows.append({"run_id": r.id, "git_sha": sha, "descends": descends, "dirty_code_files": code,
                      "dirty_other_files": len(files) - len(code)})
+    commits = _by_commit_time({x["git_sha"] for x in rows if x["git_sha"]}, repo)
+    changed: list[str] = []
+    if len(commits) > 1:  # which code files differ between the first and the last commit that produced a run
+        res = subprocess.run(["git", "diff", "--name-only", commits[0], commits[-1], "--", *CODE_PATHS], cwd=repo, capture_output=True, text=True)
+        changed = sorted(f for f in res.stdout.splitlines() if f)
     return {"prereg_commit": prereg_commit, "all_descend": bool(ok), "n_runs": len(rows),
-            "n_dirty": sum(1 for x in rows if x["dirty_code_files"]), "commits": sorted({x["git_sha"] or "?" for x in rows}), "runs": rows}
+            "n_dirty": sum(1 for x in rows if x["dirty_code_files"]), "commits": commits,
+            "code_files_changed_across_commits": changed, "runs": rows}
+
+
+def _by_commit_time(shas: set[str], repo: Path) -> list[str]:
+    def when(sha: str) -> int:
+        res = subprocess.run(["git", "show", "-s", "--format=%ct", sha], cwd=repo, capture_output=True, text=True)
+        return int(res.stdout.strip() or 0)
+
+    return sorted(shas, key=lambda s: (when(s), s))
