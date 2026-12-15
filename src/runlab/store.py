@@ -96,6 +96,8 @@ def capture_env(cwd: Path | None = None, exclude: Path | None = None) -> dict:
         "argv": list(sys.argv),
         "git_sha": sha,
         "git_dirty": bool(status) if status is not None else None,
+        # which files differed, so a reader can tell an edited README from edited training code
+        "git_dirty_files": [line[3:] for line in status.splitlines()][:50] if status else [],
         "packages": packages,
     }
 
