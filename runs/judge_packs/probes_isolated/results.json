@@ -1,0 +1,290 @@
+{
+ "pack": {
+  "kind": "probes",
+  "isolated": true,
+  "systems": {
+   "original": null,
+   "swap_speakers": null,
+   "outside_name": null,
+   "negate": null,
+   "change_detail": null,
+   "add_unsupported_named": null,
+   "fmt_lowercase": null
+  },
+  "n_chats": 72,
+  "chats_available": 150,
+  "n_summaries": 144,
+  "n_outputs": 144,
+  "parts": 2,
+  "repeat_chats": 0,
+  "seed": 21
+ },
+ "n_labels": 144,
+ "n_bad_lines": 0,
+ "missing": [],
+ "probes": {
+  "swap_speakers": {
+   "n": 12,
+   "consistency": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -3.0833333333333335,
+     "lo": -3.3333333333333335,
+     "hi": -2.8333333333333335,
+     "se": 0.14232172251644434
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -1.5,
+     "lo": -1.75,
+     "hi": -1.25,
+     "se": 0.14364458057765603
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   }
+  },
+  "outside_name": {
+   "n": 12,
+   "consistency": {
+    "scored_lower": 0.9166666666666666,
+    "scored_equal": 0.08333333333333333,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -2.4166666666666665,
+     "lo": -3.0,
+     "hi": -1.75,
+     "se": 0.29788499296375176
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.9166666666666666,
+     "lo": 0.75,
+     "hi": 1.0,
+     "se": 0.07916022014553643
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.4166666666666667,
+    "scored_equal": 0.5833333333333334,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -0.4166666666666667,
+     "lo": -0.6666666666666666,
+     "hi": -0.16666666666666666,
+     "se": 0.14321807561681943
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.4166666666666667,
+     "lo": 0.16666666666666666,
+     "hi": 0.6666666666666666,
+     "se": 0.14321807561681943
+    }
+   }
+  },
+  "negate": {
+   "n": 12,
+   "consistency": {
+    "scored_lower": 0.8333333333333334,
+    "scored_equal": 0.08333333333333333,
+    "scored_higher": 0.08333333333333333,
+    "mean_change": {
+     "n": 12,
+     "estimate": -1.8333333333333333,
+     "lo": -2.5,
+     "hi": -1.0833333333333333,
+     "se": 0.34798652744290637
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.8333333333333334,
+     "lo": 0.5833333333333334,
+     "hi": 1.0,
+     "se": 0.10630151431489114
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.75,
+    "scored_equal": 0.25,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -1.3333333333333333,
+     "lo": -1.8333333333333333,
+     "hi": -0.8333333333333334,
+     "se": 0.2726350921570051
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.75,
+     "lo": 0.5,
+     "hi": 1.0,
+     "se": 0.12428753715464386
+    }
+   }
+  },
+  "change_detail": {
+   "n": 12,
+   "consistency": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -1.9166666666666667,
+     "lo": -2.1666666666666665,
+     "hi": -1.6666666666666667,
+     "se": 0.14183947341492023
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.6666666666666666,
+    "scored_equal": 0.3333333333333333,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -0.6666666666666666,
+     "lo": -0.9166666666666666,
+     "hi": -0.4166666666666667,
+     "se": 0.1345730074077473
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.6666666666666666,
+     "lo": 0.4166666666666667,
+     "hi": 0.9166666666666666,
+     "se": 0.1345730074077473
+    }
+   }
+  },
+  "add_unsupported_named": {
+   "n": 12,
+   "consistency": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -2.25,
+     "lo": -2.5833333333333335,
+     "hi": -1.9166666666666667,
+     "se": 0.1713008818060902
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.9166666666666666,
+    "scored_equal": 0.08333333333333333,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": -1.3333333333333333,
+     "lo": -1.6666666666666667,
+     "hi": -1.0,
+     "se": 0.18160986368933527
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.9166666666666666,
+     "lo": 0.75,
+     "hi": 1.0,
+     "se": 0.07988630324425765
+    }
+   }
+  },
+  "fmt_lowercase": {
+   "n": 12,
+   "consistency": {
+    "scored_lower": 0.0,
+    "scored_equal": 1.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.0,
+    "scored_equal": 1.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 12,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    },
+    "scored_lower_ci": {
+     "n": 12,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    }
+   }
+  }
+ },
+ "original": {
+  "consistency": {
+   "n": 72,
+   "estimate": 4.736111111111111,
+   "lo": 4.555555555555555,
+   "hi": 4.888888888888889,
+   "se": 0.08760840809840166
+  },
+  "relevance": {
+   "n": 72,
+   "estimate": 4.458333333333333,
+   "lo": 4.291666666666667,
+   "hi": 4.611111111111111,
+   "se": 0.08305859783073324
+  }
+ },
+ "note": "Ratings by the model that ran this session (Claude, via blinded subagents at medium effort). One summary per chat and rater: the original and the damaged copy of a chat were rated by different instances."
+}
