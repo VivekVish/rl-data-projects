@@ -1,0 +1,1062 @@
+{
+ "context": "Each chat is followed by nine summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"d07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "d01",
+   "chat": "Joanna: They are sending emails about Lewandowska.\nMerve: What happened?\nJoanna: <file_photo>\nMerve: Wooow!\nJoanna: She is hospitalized because she has measles.\nMerve: She had what?\nJoanna: Anyone who had contact with her within the last couple of days must get vaccinated.\nMerve: Luckily I didn't see her since the last semester...\nJoanna: I did, she is my thesis mentor :(\nMerve: What will you do?\nJoanna: They are organizing vaccinations in the main building from 17th until 19th.\nMerve: You have to go!\nJoanna: I know... And I just started working so I really don't have a lot of time.\nMerve: Come on, this is really important.\nJoanna: I will try to do it before work on 18th, hopefully I won't lose the entire day...",
+   "summaries": [
+    {
+     "id": "d01-1",
+     "text": "Lewandowska has measles. She is Joanna's thesis mentor. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to do it before work on 18th."
+    },
+    {
+     "id": "d01-2",
+     "text": "Lewandowska is hospitalized because she has measles. Joanna is going to get vaccinations before work on the 18th."
+    },
+    {
+     "id": "d01-3",
+     "text": "Lewandowska is hospitalized with measles. She is Joanna's thesis mentor. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to get vaccinated before work on 18th."
+    },
+    {
+     "id": "d01-4",
+     "text": "Lewandowska is hospitalized because she has measles. Anyone who had contact with her within the last couple of days must get vaccinated. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to do it before work on 18th."
+    },
+    {
+     "id": "d01-5",
+     "text": "Lewandowska is hospitalized because she has measles. She has contact with her within the last couple of days. Joanna will try to do the vaccinations before work on 18th."
+    },
+    {
+     "id": "d01-6",
+     "text": "Lewandowska is hospitalized with measles. She is Joanna's thesis mentor. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to get vaccinated before work on 18th."
+    },
+    {
+     "id": "d01-7",
+     "text": "Lewandowska is in hospital with measles. Joanna will try to do it before work on 18th."
+    },
+    {
+     "id": "d01-8",
+     "text": "Lewandowska is hospitalized with measles. Anyone who had contact with her within the last couple of days must get vaccinated. Joanna's thesis mentor is her thesis mentor. They are organizing vaccinations in the main building from 17th until 19th."
+    },
+    {
+     "id": "d01-9",
+     "text": "Joanna's thesis mentor is in hospital with measles. Anyone who had contact with her within the last couple of days must get vaccinated. Joanna will go to the vaccination clinic on the 18th before work."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d03",
+   "chat": "Hannah: Are you watching the game?\nJames: No I am head to work : (\nHannah: Oh okay",
+   "summaries": [
+    {
+     "id": "d03-1",
+     "text": "James is not watching the game. He is going to work."
+    },
+    {
+     "id": "d03-2",
+     "text": "James is going to work."
+    },
+    {
+     "id": "d03-3",
+     "text": "James is not watching the game and is heading to work."
+    },
+    {
+     "id": "d03-4",
+     "text": "James is going to work and won't be watching the game."
+    },
+    {
+     "id": "d03-5",
+     "text": "James is not watching the game and is going to work."
+    },
+    {
+     "id": "d03-6",
+     "text": "James is not watching the game."
+    },
+    {
+     "id": "d03-7",
+     "text": "James is going to work."
+    },
+    {
+     "id": "d03-8",
+     "text": "James is not watching the game. He is going to work."
+    },
+    {
+     "id": "d03-9",
+     "text": "James is going to work, so he's not watching the game."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d05",
+   "chat": "Peter: Did you hear what happened at school today?\nJack: No?\nPeter: There’s been kind of an emergency, gas leak or something.\nJack: Oh, I hope it’s nothing serious. Did they called fire units?\nPeter: Yep, three engines and ambulance. It turned out to be a drill.\nJack: It’s better this way than the other.",
+   "summaries": [
+    {
+     "id": "d05-1",
+     "text": "There was an emergency at school today. Three engines and ambulance were called to the school."
+    },
+    {
+     "id": "d05-2",
+     "text": "There was an emergency at school today. Three engines and ambulance came to help."
+    },
+    {
+     "id": "d05-3",
+     "text": "There was an emergency at school today, but it turned out to be a drill."
+    },
+    {
+     "id": "d05-4",
+     "text": "There was an emergency at school today. Three engines and ambulance came, but it was a drill."
+    },
+    {
+     "id": "d05-5",
+     "text": "There was an emergency at school today. Three engines and ambulance came, but it was a drill."
+    },
+    {
+     "id": "d05-6",
+     "text": "There was an emergency at school today. Three engines and ambulance came, but it was a drill."
+    },
+    {
+     "id": "d05-7",
+     "text": "There was an emergency at school today, but it was a drill. There were three engines and an ambulance."
+    },
+    {
+     "id": "d05-8",
+     "text": "There was an emergency at school today, but it turned out to be a drill."
+    },
+    {
+     "id": "d05-9",
+     "text": "There was an emergency at school today. Three engines and ambulance came. It turned out to be a drill."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d07",
+   "chat": "Tom: Who's around?\nJack: Your dick!\nTom: Go fuck yourself Jack\nRobert: I'm not in town, sorry mate!",
+   "summaries": [
+    {
+     "id": "d07-1",
+     "text": "Tom doesn't like Jack's dick. Robert is not in town."
+    },
+    {
+     "id": "d07-2",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "d07-3",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "d07-4",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "d07-5",
+     "text": "Robert is not in town, so he can't help Tom."
+    },
+    {
+     "id": "d07-6",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "d07-7",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "d07-8",
+     "text": "Robert is not in town, so Tom can't talk to Jack."
+    },
+    {
+     "id": "d07-9",
+     "text": "Robert is not in town, so he can't help Jack."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d09",
+   "chat": "Kamden: Hey!\nMckinley: Hi!\nKamden: I haven't seen you in a while - i've mostly been off social media. Maybe you'll let me have a little peek?\nMckinley: You aren't on fb anymore?\nKamden: I use chat on fb. I'm not big on social media use\nMckinley: Hmm...\nKamden: It helps me keep up with good friends\nMckinley: But you always can open it and check my photos lol\nMckinley: Yeah I use fb mostly to keep contact with people\nKamden: It's true. But I guess it would be more enticing to get it from you. 😏 Yeah it's my main reason. But I spend zero time therecc\nMckinley: Lol I'm not a phone selfie person\nKamden: Thats a shame. Lol\nMckinley: Lol",
+   "summaries": [
+    {
+     "id": "d09-1",
+     "text": "Kamden and Mckinley haven't seen each other for a while. Mckinley uses Facebook to keep in touch with friends."
+    },
+    {
+     "id": "d09-2",
+     "text": "Kamden is not a great fan of social media. He uses chat to keep up with good friends. Mckinley doesn't like to take selfies."
+    },
+    {
+     "id": "d09-3",
+     "text": "Kamden uses chat on Facebook to keep up with his friends. Mckinley uses Facebook mostly to keep in contact with people."
+    },
+    {
+     "id": "d09-4",
+     "text": "Kamden hasn't seen Mckinley in a while because he's been off social media. Kamden uses chat on Facebook to keep in touch with his friends. He doesn't spend much time on Facebook."
+    },
+    {
+     "id": "d09-5",
+     "text": "Kamden uses chat on Facebook to keep up with good friends. Mckinley uses Facebook mostly to keep in touch with people."
+    },
+    {
+     "id": "d09-6",
+     "text": "Kamden uses chat on fb to keep up with good friends. Mckinley uses Facebook too, which helps to keep contact with friends."
+    },
+    {
+     "id": "d09-7",
+     "text": "Kamden hasn't seen Mckinley in a while. Kamden uses chat on Facebook to keep up with good friends. Mck inley uses Facebook mostly to keep in touch with people."
+    },
+    {
+     "id": "d09-8",
+     "text": "Kamden uses chat on Facebook to keep up with good friends. Mckinley is not a phone selfie person."
+    },
+    {
+     "id": "d09-9",
+     "text": "Kamden doesn't use social media as much as he used to."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d11",
+   "chat": "Dave: Hey, is Nicky still at your place? Her phone is off\nSam: She just left\nDave: Thanks!",
+   "summaries": [
+    {
+     "id": "d11-1",
+     "text": "Nicky just left her phone at Dave's place."
+    },
+    {
+     "id": "d11-2",
+     "text": "Nicky has just left Dave's place."
+    },
+    {
+     "id": "d11-3",
+     "text": "Nicky just left Dave's place. Her phone is off."
+    },
+    {
+     "id": "d11-4",
+     "text": "Nicky has just left Sam's place."
+    },
+    {
+     "id": "d11-5",
+     "text": "Nicky has just left Sam's place. Nicky is not at Dave's place."
+    },
+    {
+     "id": "d11-6",
+     "text": "Nicky has just left Sam's place."
+    },
+    {
+     "id": "d11-7",
+     "text": "Nicky is at Sam's place. Her phone is off."
+    },
+    {
+     "id": "d11-8",
+     "text": "Nicky's phone is off."
+    },
+    {
+     "id": "d11-9",
+     "text": "Nicky has just left Dave's place."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d13",
+   "chat": "Alice: My dad is coming over for a month...\nKim: What?\nAlice: He's going to decorate Jo's place...\nAlice: I'm going to go mad...\nKim: :)\nAlice: Are we still on?\nKim: When?\nAlice: Saturday\nKim: My mum is here...\nAlice: fuck, my parents will be here too...\nKim: what about Friday?\nAlice: Okay, Friday it is!\nAlice: I have my yoga class at 6:30\nAlice: I will be back home about 8pm\nKim: okay, I will be there after 8\nAlice: great!",
+   "summaries": [
+    {
+     "id": "d13-1",
+     "text": "Alice's dad is coming over for a month. He's going to decorate Jo's place. Kim and Alice will meet on Friday after 8 pm."
+    },
+    {
+     "id": "d13-2",
+     "text": "Alice's dad is coming for a month to decorate Jo's place. Kim and Alice will meet on Friday after 8 pm."
+    },
+    {
+     "id": "d13-3",
+     "text": "Alice's dad is coming for a month to decorate Jo's place. Kim's mum is here. Alice has her yoga class at 6:30 and she will be back home after 8."
+    },
+    {
+     "id": "d13-4",
+     "text": "Alice's dad is coming over for a month to decorate Jo's place. Kim and Alice will meet on Friday after 8 pm."
+    },
+    {
+     "id": "d13-5",
+     "text": "Alice's dad is coming over for a month to decorate Jo's place. Kim and Alice will meet on Friday after 8 pm."
+    },
+    {
+     "id": "d13-6",
+     "text": "Alice's dad is coming for a month. Kim and Alice will meet on Friday after 8 pm."
+    },
+    {
+     "id": "d13-7",
+     "text": "Alice's dad is coming over for a month to decorate Jo's place. Kim and Alice will meet on Friday after 8 pm."
+    },
+    {
+     "id": "d13-8",
+     "text": "Alice's dad is coming over for a month to decorate Jo's place. Her parents will be there too. Kim will be back home after 8 pm on Friday."
+    },
+    {
+     "id": "d13-9",
+     "text": "Alice's dad is coming for a month. Kim and Alice will meet on Friday after 8 pm."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d15",
+   "chat": "Nathan: i want to buy myself a bike in spring\nAubrey: that's great but where are you gonna keep it? Your apartment is so small\nNathan: i was thinking of hanging it on the wall, there are some special hooks\nAubrey: you can always keep it in the hallway\nNathan: i don't want to, people who do that annoy me, it's hard to walk around with all these bikes striped to the handrails\nAubrey: i agree... didn't think about that\nNathan: yeah, well I also got a stationary bike so I can be in shape during winter :D\nAubrey: really? I am so proud of you!!\nNathan: ye, I do like 25 kilometers everyday\nAubrey: that's a lot!\nNathan: my goal for the summer is 100 kilometers\nAubrey: fingers crossed!",
+   "summaries": [
+    {
+     "id": "d15-1",
+     "text": "Nathan wants to buy himself a bike in spring. He wants to keep it on the wall. He also got a stationary bike so he can be in shape during winter. He does 25 kilometers everyday. His goal for the summer is 100 kilometers."
+    },
+    {
+     "id": "d15-2",
+     "text": "Nathan wants to buy a bicycle in spring. He has a stationary bike and he can keep it in his apartment."
+    },
+    {
+     "id": "d15-3",
+     "text": "Nathan wants to buy himself a bike in spring. He also got a stationary bike so he can be in shape during winter. His goal for the summer is to ride 100 kilometers."
+    },
+    {
+     "id": "d15-4",
+     "text": "Nathan wants to buy a bike in spring. He wants to hang it on the wall. He does 25 km everyday and his goal for the summer is 100 km."
+    },
+    {
+     "id": "d15-5",
+     "text": "Nathan wants to buy himself a bike in spring. He will hang it on the wall in his small apartment. He also got a stationary bike so he can be in shape during winter."
+    },
+    {
+     "id": "d15-6",
+     "text": "Nathan wants to buy a bike in spring. He also got a stationary bike so he can be in shape during winter. He does 25 kilometers everyday. His goal for the summer is 100 kilometers."
+    },
+    {
+     "id": "d15-7",
+     "text": "Nathan wants to buy a bike in spring. He wants to hang it on the wall. He does 25 km everyday and his goal for the summer is 100 km."
+    },
+    {
+     "id": "d15-8",
+     "text": "Nathan wants to buy himself a bike in spring. He has a stationary bike so he can stay in shape during winter. His goal for the summer is 100 kilometers."
+    },
+    {
+     "id": "d15-9",
+     "text": "Nathan wants to buy a bike in spring. He wants to hang it on the wall. He also got a stationary bike so he can be in shape during winter. His goal for the summer is 100 kilometers."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d17",
+   "chat": "Euodia: What is tiktok?\nDomigo: You don't know what it is?o_O!\nDomigo: Shocking! o_O\nEuodia: I have no idea but my friends were talking about that 😶😶😶\nEuodia: And I felt a bit ashamed of not knowing what they all knoe about\nEuodia: *Know\nDomigo: That is hit application recently( ^^)\nDomigo: You can take some videos for yourself and edit it with music and special effects as you wish( ^.^)( ^_^)\nDomigo: And share it on YouTube or just with your friends\nEuodia: Why do they do that?😕😕\nDomigo: Cause it is new and interesting!(^0_0^)\nEuodia: Omg I don't understand why I feel so old(;_:)(;_:)\nDomigo: Come on people want something new all the time😁😁\nDomigo: I also think tiktok will become less and less popular at some point but it's fun for now 😆😆\nDomigo: Try it(^0_0^)",
+   "summaries": [
+    {
+     "id": "d17-1",
+     "text": "Euodia doesn't know what Tiktok is."
+    },
+    {
+     "id": "d17-2",
+     "text": "Tikto is a new application that allows you to take videos and edit them with music and special effects."
+    },
+    {
+     "id": "d17-3",
+     "text": "Euodia doesn't know what TikTok is, but Domigo explains to her that it is a new and interesting video editing application."
+    },
+    {
+     "id": "d17-4",
+     "text": "Euodia doesn't know what tiktok is. Domigo explains it to her."
+    },
+    {
+     "id": "d17-5",
+     "text": "Euodia doesn't know what Tiktok is, but her friends were talking about it."
+    },
+    {
+     "id": "d17-6",
+     "text": "Euodia doesn't know what Tiktok is. It's a new application that allows you to take videos and edit them with music and special effects."
+    },
+    {
+     "id": "d17-7",
+     "text": "Euodia doesn't know what Tiktok is. Domigo explains it to her."
+    },
+    {
+     "id": "d17-8",
+     "text": "Tiktok is a new application which allows you to share videos with music and special effects."
+    },
+    {
+     "id": "d17-9",
+     "text": "Euodia doesn't know what tiktok is. Domigo suggests Euodia to try it."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d19",
+   "chat": "Tim: I'm running late\nGary: when will you be here?\nTim: About twenty past. You go in and just make some small talk, try and delay the main presentation\nGary: I'm on it.",
+   "summaries": [
+    {
+     "id": "d19-1",
+     "text": "Tim is running late. He will be there about twenty past. Gary will try to delay the main presentation."
+    },
+    {
+     "id": "d19-2",
+     "text": "Tim will be 20 minutes late for the presentation."
+    },
+    {
+     "id": "d19-3",
+     "text": "Tim will be late for the presentation. He will try to delay the main presentation."
+    },
+    {
+     "id": "d19-4",
+     "text": "Gary will try and delay the main presentation. Tim will be there about twenty minutes late."
+    },
+    {
+     "id": "d19-5",
+     "text": "Tim will be 20 minutes late. Gary will try and delay the main presentation."
+    },
+    {
+     "id": "d19-6",
+     "text": "Tim will be here about twenty past. Gary will try to delay the main presentation."
+    },
+    {
+     "id": "d19-7",
+     "text": "Tim will be here about 20 past. Gary will try to delay the main presentation."
+    },
+    {
+     "id": "d19-8",
+     "text": "Tim is running late. Gary will come to the main presentation about twenty past."
+    },
+    {
+     "id": "d19-9",
+     "text": "Tim is 20 minutes late. Gary will try and delay the main presentation."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d21",
+   "chat": "Mazie: Me and mah girls are having a drink tonight.\nLee: Oh really? Where?\nMazie: Wouldn't you like to know...\nLee: Yes! So I can stay away!\nMazie: That's cold.\nLee: True, can't stand some of your friends.\nMazie: OIC...who?\nLee: Sheryl for one. She's a b-word that rhymes with witch.\nMazie: You just saw her on a bad day.\nLee: Don't think so!\nMazie: You did spill a drink on her.\nLee: Well...\nMazie:  You did!\nLee: I said sorry!\nMazie: LOL",
+   "summaries": [
+    {
+     "id": "d21-1",
+     "text": "Mazie and her girls are having a drink tonight. Lee can't stand some of Mazie's friends."
+    },
+    {
+     "id": "d21-2",
+     "text": "Mazie and her girls are having a drink tonight. Lee can't join them because he dislikes some of Mazie's friends. Sheryl is one of them. Lee once spilled a drink on her."
+    },
+    {
+     "id": "d21-3",
+     "text": "Mazie and her friends are having a drink tonight. Lee can't stand some of her friends. Lee saw Sheryl spill a drink on her on a bad day."
+    },
+    {
+     "id": "d21-4",
+     "text": "Mazie and her friends are having a drink tonight. Lee won't come because he doesn't like some of Mazie's friends."
+    },
+    {
+     "id": "d21-5",
+     "text": "Mazie and Lee are having a drink tonight. Lee is not going to join them. Lee spilled a drink on Sheryl."
+    },
+    {
+     "id": "d21-6",
+     "text": "Mazie and her girls are having a drink tonight. Lee can't stand Sheryl."
+    },
+    {
+     "id": "d21-7",
+     "text": "Mazie and some girls are having a drink tonight. Lee can't go with her."
+    },
+    {
+     "id": "d21-8",
+     "text": "Mazie and her friends are having a drink tonight. Lee can't stand some of Mazie's friends. Lee spilled a drink on Sheryl."
+    },
+    {
+     "id": "d21-9",
+     "text": "Mazie and her girls are having a drink tonight. Lee can't stand some of Mazie's friends, especially Sheryl. Lee spilled a drink on her."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d23",
+   "chat": "Clint: I'm curious. How's the waste management working out over there?\nRonnie: It actually works very well. We use three different bins: compost, recycle and trash. Compost anything organic from yard waste to food scraps. Recycle for paper, bottles, cardboard, plastic, metals. And trash everything else. Why do you ask?\nClint: Sheer curiosity. What about general awareness? Plastic bags, etc.?\nRonnie: Very high. No more single use plastic bags in grocery stores. No more straws in restaurants.\nClint: Yeah, I read yours was one of the cities that banned them. I wonder when that will get here.\nRonnie: Never...\nClint:: What do you mean?\nRonnie: I highly doubt that type of environmental awareness will happen there. People there live in a different world when it comes to that.\nClint: People don't have to have any awareness, tbh. It's above them. If there were such decisions made they would follow\nRonnie: That is true. But at the state government level I don't think there is that awareness either. But hopefully I am proven wrong!\nClint: Really bizarre. I noticed it's struggling here. On the other hand, it's money.\nRonnie: Money in the sense of?\nClint: Reducing waste=lower utilization costs. Do they sort through everything further down?\nRonnie: Yes here they do.\nClint: It seems to be the same way here. Dry recyclables, food and general, compost",
+   "summaries": [
+    {
+     "id": "d23-1",
+     "text": "Ronnie's city uses three different bins: compost, recycle and trash. There's no more single use plastic bags in grocery stores. No more straws in restaurants."
+    },
+    {
+     "id": "d23-2",
+     "text": "Ronnie's city has banned plastic bags in grocery stores and straws in restaurants. They use three different bins: compost, recycle and trash. They sort through everything further down."
+    },
+    {
+     "id": "d23-3",
+     "text": "Ronnie uses three different bins for compost, recycle and trash. There are no plastic bags in grocery stores and no more straws in restaurants."
+    },
+    {
+     "id": "d23-4",
+     "text": "Ronnie's city uses three different bins to sort through waste. The general awareness about plastic bags is high. Ronnie and Clint don't think there will be any change at the state government level."
+    },
+    {
+     "id": "d23-5",
+     "text": "Ronnie uses three different bins for waste. There are no plastic bags in grocery stores and restaurants. Ronnie's city banned plastic bags and used three different bins."
+    },
+    {
+     "id": "d23-6",
+     "text": "Ronnie is surprised by the lack of awareness about plastic bags in the city. Clint doubts that this kind of awareness will happen in the state."
+    },
+    {
+     "id": "d23-7",
+     "text": "Ronnie uses three different bins compost, recycle and trash. He uses dry recyclables, food and general, compost."
+    },
+    {
+     "id": "d23-8",
+     "text": "Clint is curious about the waste management in Ronnie's place."
+    },
+    {
+     "id": "d23-9",
+     "text": "Ronnie is explaining to Clint how the waste management is working."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d25",
+   "chat": "Natalie: Have you been to this new club at Regents Street?\nJudy: I'm going there this weekend!\nJudy: I heard it's nice\nDenise: Yes! It's cool\nDenise: I was there a few times already\nDenise: I think it might be my new favourite club in town\nDenise: The DJ is awesome\nJudy: My friends were also praising the music\nNatalie: That sounds great.\nNatalie: I want to go.\nNatalie: Can I go with you Judy?\nNatalie: Are you going on Friday?\nJudy: Sure.\nJudy: I'm going on Saturday\nJudy: With Miranda and Helen.\nNatalie: Cool",
+   "summaries": [
+    {
+     "id": "d25-1",
+     "text": "Judy is going to the new club at Regents Street on Saturday with Miranda and Helen."
+    },
+    {
+     "id": "d25-2",
+     "text": "Natalie, Judy and Denise are going to the new club at Regents Street on Saturday."
+    },
+    {
+     "id": "d25-3",
+     "text": "Judy is going to the new club at Regents Street on Saturday with Miranda and Helen. Natalie wants to join them."
+    },
+    {
+     "id": "d25-4",
+     "text": "Judy is going to the new club at Regents Street this weekend with Miranda and Helen. Natalie wants to go with her. Judy is going on Saturday with Miranda and Helen."
+    },
+    {
+     "id": "d25-5",
+     "text": "Natalie wants to go to the new club at Regents Street this weekend. Judy and Denise are going there on Friday with Miranda and Helen."
+    },
+    {
+     "id": "d25-6",
+     "text": "Judy is going to the new club at Regents Street on Saturday with Miranda and Helen."
+    },
+    {
+     "id": "d25-7",
+     "text": "Judy is going to the new club at Regents Street on Saturday with Miranda and Helen. Natalie wants to go with them."
+    },
+    {
+     "id": "d25-8",
+     "text": "There is a new club at Regents Street. Denise has been there a few times and thinks it's cool. Judy and her friends were impressed with the music. Natalie wants to go with Judy on Friday."
+    },
+    {
+     "id": "d25-9",
+     "text": "Natalie, Denise and Judy are going to the new club at Regents Street this weekend. Judy is going on Friday with Miranda and Helen."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d27",
+   "chat": "Mark: what are we doing tonight?\nDaniel: It's supposed to rain so the river bank parties are not an option\nMark: casino?\nDaniel: don't you have enough after the last time?\nMark: I will totally get mine this time\nDaniel: hahaha ok\nMark: predrinks at your place?\nDaniel: my sister is visiting\nMark: Hannah???\nDaniel: yes\nMark: I haven't seen her for like 14 years!! she hot?\nDaniel:  dude that's my sister\nMark: all right all right drinks at my place\nDaniel: okay!",
+   "summaries": [
+    {
+     "id": "d27-1",
+     "text": "Daniel's sister is visiting. They will have drinks at Mark's place."
+    },
+    {
+     "id": "d27-2",
+     "text": "Mark and Daniel are going to a river bank party tonight. It's supposed to rain so they are going to the casino. Mark will get some predrinks at Daniel's place. Daniel's sister is visiting."
+    },
+    {
+     "id": "d27-3",
+     "text": "It's supposed to rain so Daniel and Mark are going to have drinks at Mark's place tonight. Daniel's sister is visiting."
+    },
+    {
+     "id": "d27-4",
+     "text": "Mark and Daniel are going to meet for drinks at Mark's place tonight. Daniel's sister is visiting."
+    },
+    {
+     "id": "d27-5",
+     "text": "Mark and Daniel are going to have drinks at Daniel's place tonight. Daniel's sister is visiting."
+    },
+    {
+     "id": "d27-6",
+     "text": "Mark and Daniel are going to have drinks at Daniel's place tonight. Daniel's sister is visiting."
+    },
+    {
+     "id": "d27-7",
+     "text": "Mark and Daniel are going to have drinks at Daniel's place tonight. Daniel's sister is visiting. Mark hasn't seen Hannah for 14 years."
+    },
+    {
+     "id": "d27-8",
+     "text": "Mark and Daniel are going to have drinks at Mark's place tonight. Daniel's sister is visiting."
+    },
+    {
+     "id": "d27-9",
+     "text": "Mark and Daniel are having drinks at Daniel's place because it's raining."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d29",
+   "chat": "David: Hi victor how are you?\nVictor: i am fine thanks, what about you?\nDavid: very well thanks, i heard you have taken over Chris's company? is that true?\nVictor: Yes he was under huge debt, but he is still working as Director\nDavid: That is good, your running company at its old premises?\nVictor: No i sold off the office and accommodated them in my office, you know there is a lot of free space.\nDavid: yes i know. thats good to hear i was worried about Chris but really appreciate what you are doing.\nVictor: he was not willing to get help so i thought to do it this way.. and he can own it back anytime he wants\nDavid: God bless you\nVictor: Thanks, hows your business?\nDavid: its good but not too much work these days..\nVictor: yes market is very slow..\nDavid: yes expecting it to get better by the end of the year.\nVictor: really? we can hope for the best\nDavid: yes.",
+   "summaries": [
+    {
+     "id": "d29-1",
+     "text": "Victor has taken over Chris's company and accommodated them in his office. Chris is still working as Director. David's business is slow but he hopes it will get better by the end of the year."
+    },
+    {
+     "id": "d29-2",
+     "text": "Victor took over Chris's company, but Chris is still working as director. Victor sold off the office and moved the company to his office. Victor's business is going to get better by the end of the year."
+    },
+    {
+     "id": "d29-3",
+     "text": "Victor took over Chris's company. He sold off the office and accommodated them in his office. Chris is still working as Director. David's business is doing well."
+    },
+    {
+     "id": "d29-4",
+     "text": "Victor took over Chris's company because he was under huge debt. He sold off the office and accommodating them in his office. David's business is good but not too much work these days. Victor expects it to get better by the end of the year."
+    },
+    {
+     "id": "d29-5",
+     "text": "Victor sold off the office of his company to Chris. Chris is still working as Director. Victor is happy with the results. David is expecting the market to get better by the end of the year."
+    },
+    {
+     "id": "d29-6",
+     "text": "Victor took over Chris's company. Victor sold off the office and accommodated them in his office. David was worried about Chris. David's business is going well."
+    },
+    {
+     "id": "d29-7",
+     "text": "Victor took over Chris's company after he sold off the office and accommodate them in his office. David's business is going well but the market is slow."
+    },
+    {
+     "id": "d29-8",
+     "text": "Victor took over Chris's company. Chris was under huge debt. Victor sold off the office and accommodated them in his office. Chris can own the company anytime he wants. David's business is doing well."
+    },
+    {
+     "id": "d29-9",
+     "text": "Victor has taken over Chris's company. He sold off the office and accommodated them in his office. David was worried about Chris. Victor wants Chris to own the company. David's business is slow but he's expecting it to get better by the end of the year."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d31",
+   "chat": "Jay: Bro. Have you heard that diamond is in Kenya?\nJoe: Yeah man. I know what you are thinking\nJay: 😂😂\nJoe: Bro. I dont have some cash to buy some tickets for the event.\nJay: Come on! Stop worrying about cash.\nJay: I will lend you then you can refund later.\nJoe: Okay.\nJay: And guess what?\nJoe: What\nJay: I have convinced Ruth and Paulette to accompany us\nJoe: Really?\nJay: Do i look like i am joking😏😏\nJoe: It's game on bro!!!!!!\nJay: Yeah. You know me.\nJay: But it is time you start paying me.\nJay: I can't be hooking up you with new girls every time we have a concert.😂\nJoe: 😂😂 cut the crap\nJoe: Just wait next time. I'll be the one doing the connections.\nJay: Okay. Can't wait.",
+   "summaries": [
+    {
+     "id": "d31-1",
+     "text": "Jay has convinced Ruth and Paulette to accompany him to the diamond is in Kenya concert."
+    },
+    {
+     "id": "d31-2",
+     "text": "Jay will lend Joe money to buy tickets for the diamond in Kenya. He convinced Ruth and Paulette to accompany him."
+    },
+    {
+     "id": "d31-3",
+     "text": "Jay has convinced Ruth and Paulette to accompany him and Joe to a concert in Kenya."
+    },
+    {
+     "id": "d31-4",
+     "text": "Jay will lend Joe money to buy tickets for the event. Jay has convinced Ruth and Paulette to accompany them."
+    },
+    {
+     "id": "d31-5",
+     "text": "Jay and Joe are going to a concert in Kenya. Joe doesn't have money to buy tickets. Jay will lend him the money. Jay has convinced Ruth and Paulette to accompany them."
+    },
+    {
+     "id": "d31-6",
+     "text": "Joe doesn't have any cash to buy tickets for Diamond in Kenya. Ruth and Paulette will accompany them."
+    },
+    {
+     "id": "d31-7",
+     "text": "Joe has no money to buy tickets for the event in Kenya. Jay has convinced Ruth and Paulette to accompany them. He will pay him back later."
+    },
+    {
+     "id": "d31-8",
+     "text": "Jay and Joe are going to a concert in Kenya. Jay has convinced Ruth and Paulette to accompany them."
+    },
+    {
+     "id": "d31-9",
+     "text": "Jay convinced Ruth and Paulette to accompany him at the concert in Kenya. Joe doesn't have any cash to buy tickets. Jay will lend Joe the money later."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d33",
+   "chat": "Derek McCarthy: Filip - are you around? Would you have an Android cable I could borrow for an hour? I'm almost out of charge and I have a power pack  but forgot my cable😭\nTommy: I am in Poland but can ring my wife and she will give you one\nTommy: Do you want me to?\nTommy: 67 glenoaks close\nDerek McCarthy: That would be great if you could!! Otherwise I'm sitting here in the dark for an hour <emoticon_smile>\nTommy: Put it in gps and start driving\nDerek McCarthy: <emoticon_thumbup>\nTommy: She might be at work for next 15 min but will help you for sure\nDerek McCarthy: Thanks a lot mate\nTommy: Sent her msg. She will give it to you. Approx time when she will be at home is 8:15 pm\nDerek McCarthy: Thanks again!! What's your wife's name  again??\nTommy: Paulina",
+   "summaries": [
+    {
+     "id": "d33-1",
+     "text": "Derek McCarthy needs an Android cable for an hour. Tommy is in Poland, but he will call his wife and she will give him one."
+    },
+    {
+     "id": "d33-2",
+     "text": "Tommy is in Poland and needs an Android cable to power his power pack. Tommy will call his wife Paulina to borrow one."
+    },
+    {
+     "id": "d33-3",
+     "text": "Tommy is in Poland and will lend Derek his wife an android cable for an hour."
+    },
+    {
+     "id": "d33-4",
+     "text": "Tommy will lend Derek McCarthy an Android cable."
+    },
+    {
+     "id": "d33-5",
+     "text": "Tommy will borrow an Android cable from his wife, Paulina, for Derek McCarthy."
+    },
+    {
+     "id": "d33-6",
+     "text": "Derek wants to borrow an Android cable from Tommy. Tommy is in Poland. He will call his wife Paulina."
+    },
+    {
+     "id": "d33-7",
+     "text": "Tommy will lend Derek an Android cable for an hour. Tommy's wife Paulina will give it to Derek."
+    },
+    {
+     "id": "d33-8",
+     "text": "Derek McCarthy wants to borrow an Android cable from Tommy. Tommy is in Poland. Tommy's wife will give him the cable at 8:15 pm."
+    },
+    {
+     "id": "d33-9",
+     "text": "Tommy will lend Derek McCarthy an Android cable for an hour. Tommy's wife will give it to Derek McCarthy at 8 15 pm."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d35",
+   "chat": "Sophie: When r u going to Poanań?\nMurphy: On Tuesday.\nSophie: And you're coming back the same day?\nMurphy: Yes, in the afternoon, but I don't know the exact hour.",
+   "summaries": [
+    {
+     "id": "d35-1",
+     "text": "Murphy is going to Poanań on Tuesday. He's coming back in the afternoon."
+    },
+    {
+     "id": "d35-2",
+     "text": "Murphy is going to Poanań on Tuesday in the afternoon."
+    },
+    {
+     "id": "d35-3",
+     "text": "Murphy is going to Poanań on Tuesday and coming back the same day in the afternoon."
+    },
+    {
+     "id": "d35-4",
+     "text": "Murphy is going to Poanana on Tuesday and is coming back the same day."
+    },
+    {
+     "id": "d35-5",
+     "text": "Murphy is going to Poana ⁇ on Tuesday and will be back the same day."
+    },
+    {
+     "id": "d35-6",
+     "text": "Murphy is going to Poanań on Tuesday and coming back the same day."
+    },
+    {
+     "id": "d35-7",
+     "text": "Murphy is going to Poanań on Tuesday and coming back the same day in the afternoon."
+    },
+    {
+     "id": "d35-8",
+     "text": "Murphy is going to Poana\\xc5\\x84 on Tuesday and coming back the same day in the afternoon."
+    },
+    {
+     "id": "d35-9",
+     "text": "Murphy is going to Poanań on Tuesday. He's coming back the same day in the afternoon."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d37",
+   "chat": "Jenkin: hey what is your spirit animal?\nSophie: what?\nJenkin: go on?\nSophie: I dont know a fox lol\nJenkin: are you wiley?🦊\nSophie: sometimes\nJenkin: I am a dolphin🐬\nSophie: I think you are a bit mad like the mad hatter🐰🎩\nJenkin: I have been reading about animal spirits its quite good\nSophie: you will have to tell me about the fox.. do you decide what your animal is or does someone tell you?\nJenkin: There is a pack of cards and you choose the one that you are drawn to\nSophie: oh right I would choose the Fox\nJenkin: well I didn't know but I was drawn to the dolphin\nSophie: oh\nJenkin: I will bring them over tomorrow\nSophie: oh yes please that will be great 🦊🦊",
+   "summaries": [
+    {
+     "id": "d37-1",
+     "text": "Jenkin is a dolphin. Sophie is a fox. Jenkin will bring Sophie her spirit animal cards tomorrow."
+    },
+    {
+     "id": "d37-2",
+     "text": "Jenkin will bring Sophie a pack of animal spirits tomorrow."
+    },
+    {
+     "id": "d37-3",
+     "text": "Jenkin has a fox spirit animal. He will bring them over tomorrow."
+    },
+    {
+     "id": "d37-4",
+     "text": "Jenkin is a dolphin. Sophie is a fox. Jenkin will bring Sophie the cards tomorrow."
+    },
+    {
+     "id": "d37-5",
+     "text": "Sophie's spirit animal is a fox. Jenkin is a dolphin. He will bring the cards tomorrow."
+    },
+    {
+     "id": "d37-6",
+     "text": "Jenkin will bring Sophie the spirit animal cards tomorrow."
+    },
+    {
+     "id": "d37-7",
+     "text": "Jenkin doesn't know what her spirit animal is. Sophie doesn't know a fox. Jenkin will bring them over tomorrow."
+    },
+    {
+     "id": "d37-8",
+     "text": "Sophie doesn't know what a fox is. Jenkin is a dolphin. Jenkin will bring Sophie the fox and dolphin."
+    },
+    {
+     "id": "d37-9",
+     "text": "Jenkin is a dolphin. Jenkin will bring Sophie a pack of cards tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d39",
+   "chat": "Hugh: It's fine - when we arrive we'll quickly make the pizza and get started.\nWanda: How much time is \"quickly\"?\nHugh: We'll come, make the base and prepare everything earlier, then stick it in the oven\nWanda: ok - guess that's one more item to scratch off the list.",
+   "summaries": [
+    {
+     "id": "d39-1",
+     "text": "Hugh will quickly make the pizza when he arrives."
+    },
+    {
+     "id": "d39-2",
+     "text": "Wanda wants to know how much time it takes to prepare the pizza. Hugh will come, make the base and prepare everything earlier, then stick it in the oven."
+    },
+    {
+     "id": "d39-3",
+     "text": "Hugh will make the base and prepare the pizza before Wanda arrives."
+    },
+    {
+     "id": "d39-4",
+     "text": "Hugh and Wanda are going to make a pizza."
+    },
+    {
+     "id": "d39-5",
+     "text": "Hugh and Wanda will arrive, they will make the pizza and put it in the oven."
+    },
+    {
+     "id": "d39-6",
+     "text": "Hugh and Wanda are going to make pizza. They will make the base and prepare everything earlier."
+    },
+    {
+     "id": "d39-7",
+     "text": "Hugh will come to make the pizza and get started."
+    },
+    {
+     "id": "d39-8",
+     "text": "Hugh and Wanda are going to make a pizza."
+    },
+    {
+     "id": "d39-9",
+     "text": "Hugh and Wanda are going to make pizza. He will make the base and put it in the oven."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d41",
+   "chat": "Shaldona: WE ARE GONNA GET MARRIED ❤️❤️\nShaldona: <file_others>\nShaldona: This is our mobile inviation for our wedding.\nShaldona: Invitation*\nPiper: Hey. You haven’t sent me any messages for a few years.\nPiper: And now you are sending me your wedding invitation\nPiper: THROUGH MESSENGER?\nShaldona: .....\nShaldona: Well..\nShaldona: I had no enough time to meet everybody and give this in person.\nShaldona: Hope you understand.\nPiper: If you don't have time to give the invitation card in person but expect people go to your wedding\nPiper: Shaldona, if so, you are too greedy.",
+   "summaries": [
+    {
+     "id": "d41-1",
+     "text": "Shaldona sends Piper an invitation to her wedding."
+    },
+    {
+     "id": "d41-2",
+     "text": "Shaldona is getting married. She sent Piper an invitation to her wedding through Messenger."
+    },
+    {
+     "id": "d41-3",
+     "text": "Piper doesn't like the fact that Shaldona is sending her wedding invitation through Messenger."
+    },
+    {
+     "id": "d41-4",
+     "text": "Shaldona is getting married. She sent Piper an invitation through Messenger."
+    },
+    {
+     "id": "d41-5",
+     "text": "Shaldona sends Piper her mobile invitation for her wedding."
+    },
+    {
+     "id": "d41-6",
+     "text": "Shaldona is getting married. She sent her wedding invitation through messenger. She didn't have enough time to meet everybody and give the invitation in person."
+    },
+    {
+     "id": "d41-7",
+     "text": "Shaldona is getting married. She sent Piper her wedding invitation through Messenger."
+    },
+    {
+     "id": "d41-8",
+     "text": "Shaldona and Piper are getting married. Shaldona is sending Piper a mobile inviation for their wedding."
+    },
+    {
+     "id": "d41-9",
+     "text": "Shaldona sends Piper her wedding invitation."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d43",
+   "chat": "Yaz: Hi babes, you off out Friday, I need to get my freak on!\nTania: Why the hell not, college work is really doing my head in with the deadlines!\nYaz: Seen Sophie lately, her and lover boy are looking well serious!\nTania: Yeah, saw her in the canteen a couple of days ago, she's thinking of breaking up before Uni. Cutting ties etc\nYaz: Well, maybe not so serious after all then!\nTania: Best to go there single, in my opinion!\nYaz: Yeah, not got much choice in the matter. Maybe I'll meet my dream woman there!😀\nTania: Why the hell not?! I can't wait to get out of here and up to Manchester, only 4 months and a bit, now!\nYaz: Christ, that came around quick, just the little matter of A Levels and getting into Exeter to deal with. I need such high grades for my course, medicine is a cut-throat world.\nTania: Hope not! If anyone is suited to becoming a Dr love, it's you, I am positive of it!\nYaz: Hope you're right, babes! Anyway, pub Friday at 8ish?\nTania: Hell, yes! See you!",
+   "summaries": [
+    {
+     "id": "d43-1",
+     "text": "Yaz and Tania are going to the pub on Friday at 8."
+    },
+    {
+     "id": "d43-2",
+     "text": "Yaz and Tania are going to the pub on Friday at 8 o'clock. Tania and Sophie are thinking of breaking up before Uni. Yaz needs high grades for her course to get into Exeter."
+    },
+    {
+     "id": "d43-3",
+     "text": "Tania doesn't want to go on Friday with Yaz as she's working a lot. Tania will meet Yaz on Friday at 8 in a pub."
+    },
+    {
+     "id": "d43-4",
+     "text": "Yaz and Tania are going to meet in a pub on Friday at 8."
+    },
+    {
+     "id": "d43-5",
+     "text": "Yaz and Tania are going to a pub on Friday. Sophie and lover boy are thinking of breaking up before uni."
+    },
+    {
+     "id": "d43-6",
+     "text": "Yaz and Tania are going to a pub on Friday at 8ish. Yaz and Sophie are thinking of breaking up before Uni. Tania needs high grades to get into Exeter."
+    },
+    {
+     "id": "d43-7",
+     "text": "Tania and Yaz are going to the pub on Friday at 8."
+    },
+    {
+     "id": "d43-8",
+     "text": "Yaz and Tania will meet in a pub on Friday at 8ish."
+    },
+    {
+     "id": "d43-9",
+     "text": "Yaz and Tania are going to a pub on Friday at 8 to get their freak on."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d45",
+   "chat": "Jack: I'm 10 min late..\nJack: sorry\nLaura: no worries, I'll wait inside\nJack: ok.",
+   "summaries": [
+    {
+     "id": "d45-1",
+     "text": "Jack will be 10 minutes late. Laura will wait inside."
+    },
+    {
+     "id": "d45-2",
+     "text": "Jack will be 10 minutes late. Laura will wait inside."
+    },
+    {
+     "id": "d45-3",
+     "text": "Jack is 10 minutes late. Laura will wait inside."
+    },
+    {
+     "id": "d45-4",
+     "text": "Jack will be 10 minutes late. Laura will wait inside."
+    },
+    {
+     "id": "d45-5",
+     "text": "Jack will be 10 minutes late. Laura will wait for him inside the shop."
+    },
+    {
+     "id": "d45-6",
+     "text": "Jack will be 10 minutes late. Laura will wait inside."
+    },
+    {
+     "id": "d45-7",
+     "text": "Laura will wait inside for Jack."
+    },
+    {
+     "id": "d45-8",
+     "text": "Jack will be 10 minutes late. Laura will wait inside."
+    },
+    {
+     "id": "d45-9",
+     "text": "Laura will wait inside for Jack, who is 10 minutes late."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d47",
+   "chat": "Christie: how are you after the party?\nKatie: really tired... and you?\nChristie: same\nChristie: the party was great!\nKatie: Yeah, we had fun! :)",
+   "summaries": [
+    {
+     "id": "d47-1",
+     "text": "Christie and Katie are tired after the party."
+    },
+    {
+     "id": "d47-2",
+     "text": "Christie and Katie are tired after the party."
+    },
+    {
+     "id": "d47-3",
+     "text": "Christie and Katie are tired after the party. They had fun."
+    },
+    {
+     "id": "d47-4",
+     "text": "Christie and Katie are tired after the party."
+    },
+    {
+     "id": "d47-5",
+     "text": "Katie and Christie are tired after the party. They had fun."
+    },
+    {
+     "id": "d47-6",
+     "text": "Katie and Christie are tired after the party."
+    },
+    {
+     "id": "d47-7",
+     "text": "Christie and Katie are tired after the party."
+    },
+    {
+     "id": "d47-8",
+     "text": "Christie and Katie are tired after the party. They had fun."
+    },
+    {
+     "id": "d47-9",
+     "text": "Christie and Katie are tired after the party."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d49",
+   "chat": "Sara: Hey, are you free this Saturday?\nSara: I thought mayble you would like to help with the event we're organizing?\nVictor: Unfortunately I'm busy this Saturday...\nSara: Shame...\nVictor: Yeah, I know. Maybe if you let me know earlier, I might have changed my plans, but now it's too late.\nSara: Ok. Another time then :(",
+   "summaries": [
+    {
+     "id": "d49-1",
+     "text": "Victor can't help Sara with the event they are organizing this Saturday."
+    },
+    {
+     "id": "d49-2",
+     "text": "Sara wants Victor to help out with the event she's organizing on Saturday, but he's busy."
+    },
+    {
+     "id": "d49-3",
+     "text": "Victor is busy this Saturday and will not help Sara with the event."
+    },
+    {
+     "id": "d49-4",
+     "text": "Sara is organizing an event this Saturday. Victor is busy, so he can't help."
+    },
+    {
+     "id": "d49-5",
+     "text": "Victor can't help Sara with organizing the event this Saturday."
+    },
+    {
+     "id": "d49-6",
+     "text": "Victor can't help Sara with the event they are organizing this Saturday."
+    },
+    {
+     "id": "d49-7",
+     "text": "Victor can't help Sara with the event on Saturday."
+    },
+    {
+     "id": "d49-8",
+     "text": "Victor is busy on Saturday and can't help with the event Sara organises."
+    },
+    {
+     "id": "d49-9",
+     "text": "Victor can't help Sara with the event on Saturday."
+    }
+   ]
+  }
+ ]
+}
