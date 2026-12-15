@@ -1,5 +1,7 @@
 {
  "D": {
+  "kind": "replication",
+  "level": 0.05,
   "a": "dpo/neutral",
   "b": "pi0",
   "packs": {
@@ -33,6 +35,7 @@
   "lo": 0.4225676370181101,
   "hi": 0.5716467140593278,
   "p_one_sided": 0.5611050264076051,
-  "p_two_sided": 1.0
+  "p_two_sided": 1.0,
+  "verdict": "failed"
  }
 }

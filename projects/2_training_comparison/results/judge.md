@@ -58,7 +58,7 @@ Ratings by the model that ran this session (Claude, via blinded subagents at med
 
 `dpo` against `pi0`, content: +0.22 [-0.18, +0.61] in pack 1 and +0.20 [-0.18, +0.58] in pack 2.
 
-## 2. Blind pairwise preferences (60 pairs per pack; two independent judge instances for packs A to E, one for the replication packs)
+## 2. Blind pairwise preferences (60 pairs per pack; two independent judge instances for packs A to E, one per pack of a declared test)
 
 The judge saw the chat, the two outputs in random order without labels, and the task instruction. "Preferred" counts decided pairs; the interval is a Wilson interval; p is a two-sided sign test.
 

@@ -4,12 +4,15 @@
     python projects/2_training_comparison/explore_packs.py make --pack D --a dpo/neutral --b pi0 --seed 10 --key-dir <private dir>
     python projects/2_training_comparison/explore_packs.py make --pack F --a dpo/neutral --b pi0 --model-seed 1 --seed 12 \
         --exclude D --replicates D --key-dir <private dir>       # new chats, another training seed: a replication of pack D
+    python projects/2_training_comparison/explore_packs.py make --pack J --a bc_filtered/neutral --b pi0 --model-seed 1 --seed 16 \
+        --exclude I --test 12 --level 0.025 --key-dir <private dir>   # one pack of the test declared in deviation note 12
     python projects/2_training_comparison/explore_packs.py score --key-dir <private dir>
 
 ``make`` writes blind/pack_<P>.jsonl (60 test chats on which the two outputs of seed 0 differ) and, with --sheet,
 blind/close_reading_<a>.json (the sheet of scripts/p2_blind.py, for arm a against pi0). ``score`` unblinds every
-labels_<P>_<judge>.jsonl into results/blind_explore.json and pools the packs that replicate another pack into
-results/blind_replication.json. Arms: a method of the main grid, method/reward_design, bc_random, rerank4 or pi0.
+labels_<P>_<judge>.jsonl into results/blind_explore.json and pools the packs of each test that was declared before its
+packs were made (a replication of an earlier pack, or a test named by its deviation note) into results/blind_declared.json.
+Arms: a method of the main grid, method/reward_design, bc_random, rerank4 or pi0.
 """
 
 from __future__ import annotations
@@ -74,9 +77,11 @@ def make(args) -> None:
     meta = load_meta()
     meta[args.pack] = {"a": args.a, "b": args.b, "run_a": run_a.id, "run_b": run_b.id, "seed": args.seed, "instruction": p2_blind.JUDGE_INSTRUCTION,
                        f"pack_{args.pack}": {**info, "test_items": len(ids), "outputs_that_differ": len(differ)}}
-    if args.model_seed or args.exclude or args.replicates:
+    if args.model_seed or args.exclude or args.replicates or args.test:
         meta[args.pack].update({"model_seed": args.model_seed, "excluded_packs": args.exclude, "replicates": args.replicates,
                                 "chats_excluded": len(used)})
+    if args.test:
+        meta[args.pack].update({"test": args.test, "level": args.level})
     (BLIND / "packs_explore.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
     print(json.dumps(meta[args.pack], indent=1))
     if not args.sheet:
@@ -130,27 +135,36 @@ def score_pack(pack: str, meta: dict, key_dir: Path) -> dict:
     return out
 
 
-def pool_replications(result: dict) -> dict:
-    """Packs that replicate an earlier pack (new chats, declared before they were made), pooled: one judge per pack."""
+def pool_declared(result: dict) -> dict:
+    """Tests that were written down before their packs were made, pooled over their packs: one judge per pack.
+
+    A pack belongs to a replication of an earlier pack (meta "replicates", level 0.05) or to a test named by the deviation
+    note that declares it (meta "test", with its own level). The verdict follows the declared readings: passed under the
+    level, failed at 0.05 or more, suggestive in between.
+    """
     out: dict = {}
     for pack, res in result.items():
-        target = res["packs"].get("replicates")
-        if not target or not res["judges"]:
+        meta = res["packs"]
+        name = meta.get("replicates") or (f"note {meta['test']}" if meta.get("test") else None)
+        if not name or not res["judges"]:
             continue
-        s = next(iter(res["judges"].values()))  # the first judge of each replication pack
-        g = out.setdefault(target, {"a": res["packs"]["a"], "b": res["packs"]["b"], "packs": {}, "wins": 0, "losses": 0, "ties": 0})
-        g["packs"][pack] = {"model_seed": res["packs"].get("model_seed", 0), "wins": s["wins"], "losses": s["losses"], "ties": s["ties"],
+        s = next(iter(res["judges"].values()))  # the first judge of each pack
+        g = out.setdefault(name, {"kind": "replication" if meta.get("replicates") else "test", "level": meta.get("level", 0.05),
+                                  "a": meta["a"], "b": meta["b"], "packs": {}, "wins": 0, "losses": 0, "ties": 0})
+        g["packs"][pack] = {"model_seed": meta.get("model_seed", 0), "wins": s["wins"], "losses": s["losses"], "ties": s["ties"],
                             "win_rate": s["win_rate"]}
         for k in ("wins", "losses", "ties"):
             g[k] += s[k]
-    for target, g in out.items():
+    for name, g in out.items():
         decided = g["wins"] + g["losses"]
         lo, hi = label.wilson(g["wins"], decided)
-        g.update({"decided": decided, "win_rate": g["wins"] / decided, "lo": lo, "hi": hi,
-                  "p_one_sided": float(_st.binomtest(g["wins"], decided, 0.5, alternative="greater").pvalue),
-                  "p_two_sided": float(_st.binomtest(g["wins"], decided, 0.5).pvalue)})
-        print(f"replication of pack {target}: {g['a']} preferred in {g['wins']} of {decided} decided ({g['win_rate']:.2f} [{lo:.2f}, {hi:.2f}]), "
-              f"ties {g['ties']}, one-sided p {g['p_one_sided']:.3f}; by pack: "
+        p_one = float(_st.binomtest(g["wins"], decided, 0.5, alternative="greater").pvalue)
+        g.update({"decided": decided, "win_rate": g["wins"] / decided, "lo": lo, "hi": hi, "p_one_sided": p_one,
+                  "p_two_sided": float(_st.binomtest(g["wins"], decided, 0.5).pvalue),
+                  "verdict": "passed" if p_one < g["level"] else "failed" if p_one >= 0.05 else "suggestive"})
+        what = f"replication of pack {name}" if g["kind"] == "replication" else f"declared test of deviation {name}"
+        print(f"{what}: {g['a']} preferred in {g['wins']} of {decided} decided ({g['win_rate']:.2f} [{lo:.2f}, {hi:.2f}]), "
+              f"ties {g['ties']}, one-sided p {p_one:.3f} at level {g['level']}: {g['verdict']}; by pack: "
               + ", ".join(f"{k} (seed {v['model_seed']}) {v['wins']} of {v['wins'] + v['losses']}" for k, v in g["packs"].items()))
     return out
 
@@ -158,9 +172,9 @@ def pool_replications(result: dict) -> dict:
 def score(args) -> None:
     result = {pack: score_pack(pack, meta, Path(args.key_dir)) for pack, meta in load_meta().items()}
     (HERE / "results" / "blind_explore.json").write_text(json.dumps(result, indent=1, default=float), encoding="utf-8")
-    pooled = pool_replications(result)
+    pooled = pool_declared(result)
     if pooled:
-        (HERE / "results" / "blind_replication.json").write_text(json.dumps(pooled, indent=1, default=float), encoding="utf-8")
+        (HERE / "results" / "blind_declared.json").write_text(json.dumps(pooled, indent=1, default=float), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -176,6 +190,8 @@ if __name__ == "__main__":
     m.add_argument("--model-seed", type=int, default=0, help="training seed of arm a (pi0 has one run)")
     m.add_argument("--exclude", nargs="*", default=[], help="packs whose chats must not be used again")
     m.add_argument("--replicates", default=None, help="the pack this one replicates (pooled by score)")
+    m.add_argument("--test", default=None, help="number of the deviation note that declares the test this pack belongs to (pooled by score)")
+    m.add_argument("--level", type=float, default=0.05, help="one-sided level the declared test must pass")
     s = sub.add_parser("score")
     s.add_argument("--key-dir", required=True)
     args = ap.parse_args()
