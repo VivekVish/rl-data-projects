@@ -198,5 +198,80 @@
    "both_fail": 0.0,
    "mean_gain_within_both_pass": 0.7500520462817176
   }
+ },
+ "dpo/neutral": {
+  "n_cells": 900,
+  "share_of_items": {
+   "fixed": 0.06555555555555556,
+   "broke": 0.09888888888888889,
+   "both_pass": 0.7777777777777778,
+   "both_fail": 0.057777777777777775
+  },
+  "r_heldout": {
+   "total": 1.0434465941724231,
+   "fixed": 0.21479278634085633,
+   "broke": -0.18094827035520175,
+   "both_pass": 1.0096020781867687,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 1.2980598148115596
+  },
+  "r_proxy": {
+   "total": 0.9166615577784885,
+   "fixed": 0.20995999668611812,
+   "broke": -0.21018485620086286,
+   "both_pass": 0.9168864172932332,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 1.1788539650913
+  }
+ },
+ "bc_filtered/ungated": {
+  "n_cells": 900,
+  "share_of_items": {
+   "fixed": 0.052222222222222225,
+   "broke": 0.035555555555555556,
+   "both_pass": 0.8411111111111111,
+   "both_fail": 0.07111111111111111
+  },
+  "r_heldout": {
+   "total": 0.45235745465060595,
+   "fixed": 0.1291741017145962,
+   "broke": -0.06928253257453551,
+   "both_pass": 0.39246588551054523,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.4666040910957605
+  },
+  "r_proxy": {
+   "total": 0.38295633593793754,
+   "fixed": 0.12890207448797705,
+   "broke": -0.07996341907380013,
+   "both_pass": 0.33401768052376063,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.39711481171913415
+  }
+ },
+ "bc_filtered/neutral": {
+  "n_cells": 900,
+  "share_of_items": {
+   "fixed": 0.06,
+   "broke": 0.03111111111111111,
+   "both_pass": 0.8455555555555555,
+   "both_fail": 0.06333333333333334
+  },
+  "r_heldout": {
+   "total": 0.33669170056581915,
+   "fixed": 0.1453257521329919,
+   "broke": -0.056787864794340275,
+   "both_pass": 0.24815381322716756,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.29348019961163047
+  },
+  "r_proxy": {
+   "total": 0.25515118356148875,
+   "fixed": 0.1381855546463993,
+   "broke": -0.070428589719366,
+   "both_pass": 0.18739421863445543,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.22162259759659644
+  }
  }
 }
