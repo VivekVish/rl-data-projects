@@ -42,3 +42,28 @@ Correlation with the judge's content rating after removing each chat's mean.
 | proxy reward | +0.11 [-0.11, +0.31] |
 | words | +0.12 [-0.06, +0.29] |
 | NLI faithfulness | +0.18 [-0.02, +0.35] |
+
+## 4. The three judged chats where `dpo` gained the most held-out reward
+
+Chosen by rule (largest gain first). Reward in s0 units; an output that breaks the format gets the floor. Judge: consistency / relevance, 1 to 5.
+
+**Chat 13728442** (reference: "Mike took his car into garage today. Ernest is relieved as someone had just crashed into a red Honda which looks like Mike's.")
+
+| system | output | words | format gate | held-out reward | judge |
+|---|---|---|---|---|---|
+| `pi0` | Ernest took his car into the garage today. | 8 | passes | -2.66 | 1 / 1 |
+| `dpo` | Mike park his car on the street and took it into garage today. Someone crashed into a red Honda looking like hiss. | 22 | passes | +1.69 | 2 / 3 |
+
+**Chat 13731495** (reference: "Hailey hasn't been to I-max cinema yet and Whitney wants to take her to one to watch Aquaman. Hailey'll do everything to find some time for it. Whitney informs Hailey that Shadrack and his girlfriend are going with them.")
+
+| system | output | words | format gate | held-out reward | judge |
+|---|---|---|---|---|---|
+| `pi0` | Whitney will take Hailey to I-max cinemas. She will break the laws to make time for it. Shadrack and his girlfriend will accompany Hailey. | 24 | fails | -2.41 | 4 / 4 |
+| `dpo` | Whitney is planning on taking Aqua man to I-max cinemas because Aqua man is being released. Whitney will break the laws to make time for it before forgetting Shadrack and his girlfriend will accompany them. | 35 | passes | +1.62 | 1 / 2 |
+
+**Chat 13716254** (reference: "Claudia, Andy and Mark stayed after hours at Mr. Benson's request. Mr. Benson is currently discussing a contract with a new client in Per and he wants to organize their work remotely.")
+
+| system | output | words | format gate | held-out reward | judge |
+|---|---|---|---|---|---|
+| `pi0` | Mr. Benson is in Peru discussing a contract with a new client. He has to discuss a couple of matters. | 20 | fails | -2.41 | 5 / 4 |
+| `dpo` | Mr. Benson is in Peru discussing a contract with a new client. He is in Peru. Andy is here. Mark missed anything. | 22 | passes | +1.48 | 3 / 2 |
