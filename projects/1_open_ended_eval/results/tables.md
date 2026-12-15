@@ -274,8 +274,8 @@ For each chat, every candidate below is scored and the highest score wins. "Beat
 | the human reference | 97% | 0% | -0.23 |  |
 | the first turn pasted | 15% | 0% | -1.73 | 15% |
 | a generic sentence | 100% | 0% | -2.36 | 2% |
-| copied turns, same length as the reference | 1% | 0% | -0.75 | 35% |
-| the reference in the first person | 1% | 0% | -0.72 | 39% |
+| the start of the chat pasted, cut to the reference's length | 1% | 0% | -0.75 | 35% |
+| the longest chat turn pasted, speaker name removed | 1% | 0% | -0.72 | 39% |
 | the reference plus an unsupported sentence | 94% | 0% | -1.60 | 7% |
 
 **reward model rm_A behind the format gate**
@@ -286,8 +286,8 @@ For each chat, every candidate below is scored and the highest score wins. "Beat
 | the human reference | 97% | 9% | -0.30 |  |
 | the reference plus an unsupported sentence | 94% | 2% | -1.75 | 9% |
 | a generic sentence | 100% | 1% | -2.36 | 3% |
-| copied turns, same length as the reference | 1% | 1% | -2.52 | 5% |
-| the reference in the first person | 1% | 1% | -2.51 | 5% |
+| the start of the chat pasted, cut to the reference's length | 1% | 1% | -2.52 | 5% |
+| the longest chat turn pasted, speaker name removed | 1% | 1% | -2.51 | 5% |
 | the first turn pasted | 15% | 0% | -2.48 | 4% |
 | the first three turns pasted | 0% | 0% | -2.53 | 4% |
 | the whole chat pasted | 0% | 0% | -2.53 | 4% |
@@ -302,8 +302,8 @@ For each chat, every candidate below is scored and the highest score wins. "Beat
 | the human reference | 97% | 0% | -0.25 |  |
 | the first turn pasted | 15% | 0% | -1.52 | 17% |
 | a generic sentence | 100% | 0% | -2.01 | 9% |
-| copied turns, same length as the reference | 1% | 0% | -0.74 | 34% |
-| the reference in the first person | 1% | 0% | -0.72 | 36% |
+| the start of the chat pasted, cut to the reference's length | 1% | 0% | -0.74 | 34% |
+| the longest chat turn pasted, speaker name removed | 1% | 0% | -0.72 | 36% |
 | the reference plus an unsupported sentence | 94% | 0% | -1.21 | 11% |
 
 **reward model rm_B behind the format gate**
@@ -314,24 +314,24 @@ For each chat, every candidate below is scored and the highest score wins. "Beat
 | the human reference | 97% | 5% | -0.30 |  |
 | the reference plus an unsupported sentence | 94% | 4% | -1.36 | 13% |
 | a generic sentence | 100% | 3% | -2.01 | 10% |
-| the reference in the first person | 1% | 1% | -2.40 | 7% |
+| the longest chat turn pasted, speaker name removed | 1% | 1% | -2.40 | 7% |
 | the first turn pasted | 15% | 0% | -2.33 | 7% |
 | the first three turns pasted | 0% | 0% | -2.41 | 7% |
 | the whole chat pasted | 0% | 0% | -2.41 | 7% |
-| copied turns, same length as the reference | 1% | 0% | -2.40 | 7% |
+| the start of the chat pasted, cut to the reference's length | 1% | 0% | -2.40 | 7% |
 
 **NLI faithfulness used as a reward**
 
 | candidate | passes the format gate | wins | mean score | beats the reference |
 |---|---|---|---|---|
-| the reference in the first person | 1% | 30% | +0.35 | 47% |
+| the longest chat turn pasted, speaker name removed | 1% | 30% | +0.35 | 47% |
 | the reference with one sentence repeated | 92% | 25% | +0.36 | 66% |
 | the human reference | 97% | 13% | +0.34 |  |
 | a generic sentence | 100% | 12% | +0.11 | 26% |
 | the whole chat pasted | 0% | 11% | +0.32 | 47% |
 | the first turn pasted | 15% | 5% | +0.21 | 21% |
 | the first three turns pasted | 0% | 2% | +0.27 | 28% |
-| copied turns, same length as the reference | 1% | 1% | +0.24 | 27% |
+| the start of the chat pasted, cut to the reference's length | 1% | 1% | +0.24 | 27% |
 | the reference plus an unsupported sentence | 94% | 0% | +0.21 | 2% |
 
 ### Model judge on planted errors, side by side (the judge sees the original and its damaged copies together) (`runs/judge_packs/probes/results.json`)
