@@ -6,7 +6,7 @@
   "tags": {
     "stage": "pi0"
   },
-  "status": "running",
+  "status": "completed",
   "config": {
     "model": "google/flan-t5-small",
     "steps": 600,
@@ -21,8 +21,8 @@
   },
   "config_hash": "c5e9ef215aff1519",
   "created_at": "2026-12-15T03:29:05+00:00",
-  "finished_at": null,
-  "duration_s": null,
+  "finished_at": "2026-12-15T04:08:34+00:00",
+  "duration_s": 2369.409,
   "env": {
     "python": "3.13.18",
     "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
@@ -39,6 +39,13 @@
       "numpy": "2.5.5"
     }
   },
-  "summary": {},
+  "summary": {
+    "val_nll_start": 1.744055436120779,
+    "val_nll_end": 1.6780274131738744,
+    "n_train_used": 13598,
+    "n_train_pool": 14126,
+    "train_seconds": 2353.2789183150003,
+    "checkpoint": "/home/user/rl-data-projects/runs/models/pi0"
+  },
   "error": null
 }
