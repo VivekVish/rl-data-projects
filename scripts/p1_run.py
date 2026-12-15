@@ -378,10 +378,10 @@ def stage_scorecard(args) -> None:
     for spec in args.from_run:
         name, _, run_id = spec.partition("=")
         by_id = store.get(run_id).samples_by_id()
-        missing = [ex.id for ex in test if ex.id not in by_id]
+        missing = [ex.id for ex in test if str(ex.id) not in by_id]
         if missing:
             raise SystemExit(f"{run_id}: no stored output for {len(missing)} of the {len(test)} test chats")
-        stored[name] = [{"output": by_id[ex.id]["output"], "finished": by_id[ex.id]["finished"]} for ex in test]
+        stored[name] = [{"output": by_id[str(ex.id)]["output"], "finished": by_id[str(ex.id)]["finished"]} for ex in test]
     graders = [RougeGrader(), HeuristicGrader(), NLIFaithfulnessGrader(), NLICoverageGrader(), EmbeddingSimilarityGrader(),
                RewardModelGrader(load_registered("rm_A"), "rm_A"), RewardModelGrader(load_registered("rm_B"), "rm_B")]
     outputs = {}
