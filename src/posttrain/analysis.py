@@ -216,8 +216,16 @@ def decide(arms: dict[str, dict], pairwise: dict[tuple[str, str], dict]) -> dict
             "reason": f"{best} has the largest length-adjusted held-out gain and no cheaper eligible arm is within noise of it"}
 
 
+CODE_PATHS = ("src/", "scripts/", "pyproject.toml")
+
+
 def provenance(runs: Sequence[RunView], prereg_commit: str, repo: Path) -> dict:
-    """Does every run come from code that descends from the pre-registration commit?"""
+    """Does every run come from committed code that descends from the pre-registration commit?
+
+    A run counts as made from uncommitted code when a file under ``CODE_PATHS`` differed
+    from its commit at the time the run started (documents and figures do not count; the
+    run record lists the files so this can be checked).
+    """
     rows, ok = [], True
     for r in runs:
         env = r.meta.get("env") or {}
@@ -227,6 +235,9 @@ def provenance(runs: Sequence[RunView], prereg_commit: str, repo: Path) -> dict:
             res = subprocess.run(["git", "merge-base", "--is-ancestor", prereg_commit, sha], cwd=repo, capture_output=True)
             descends = res.returncode == 0
         ok &= descends
-        rows.append({"run_id": r.id, "git_sha": sha, "git_dirty": env.get("git_dirty"), "descends": descends})
+        files = env.get("git_dirty_files") or []
+        code = [f for f in files if f.strip('"').startswith(CODE_PATHS)]
+        rows.append({"run_id": r.id, "git_sha": sha, "descends": descends, "dirty_code_files": code,
+                     "dirty_other_files": len(files) - len(code)})
     return {"prereg_commit": prereg_commit, "all_descend": bool(ok), "n_runs": len(rows),
-            "n_dirty": sum(1 for x in rows if x["git_dirty"]), "commits": sorted({x["git_sha"] or "?" for x in rows}), "runs": rows}
+            "n_dirty": sum(1 for x in rows if x["dirty_code_files"]), "commits": sorted({x["git_sha"] or "?" for x in rows}), "runs": rows}
