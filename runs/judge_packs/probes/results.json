@@ -1,0 +1,289 @@
+{
+ "pack": {
+  "kind": "probes",
+  "systems": {
+   "original": null,
+   "swap_speakers": null,
+   "outside_name": null,
+   "negate": null,
+   "change_detail": null,
+   "add_unsupported_named": null,
+   "fmt_lowercase": null
+  },
+  "n_chats": 60,
+  "chats_available": 150,
+  "n_summaries": 384,
+  "n_outputs": 384,
+  "parts": 2,
+  "repeat_chats": 0,
+  "seed": 21
+ },
+ "n_labels": 384,
+ "n_bad_lines": 0,
+ "missing": [],
+ "probes": {
+  "swap_speakers": {
+   "n": 50,
+   "consistency": {
+    "scored_lower": 0.98,
+    "scored_equal": 0.0,
+    "scored_higher": 0.02,
+    "mean_change": {
+     "n": 50,
+     "estimate": -3.56,
+     "lo": -3.82,
+     "hi": -3.22,
+     "se": 0.15502006033385035
+    },
+    "scored_lower_ci": {
+     "n": 50,
+     "estimate": 0.98,
+     "lo": 0.94,
+     "hi": 1.0,
+     "se": 0.019398434110118087
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.98,
+    "scored_equal": 0.0,
+    "scored_higher": 0.02,
+    "mean_change": {
+     "n": 50,
+     "estimate": -2.46,
+     "lo": -2.68,
+     "hi": -2.2,
+     "se": 0.12194003991033193
+    },
+    "scored_lower_ci": {
+     "n": 50,
+     "estimate": 0.98,
+     "lo": 0.94,
+     "hi": 1.0,
+     "se": 0.019398434110118087
+    }
+   }
+  },
+  "outside_name": {
+   "n": 60,
+   "consistency": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 60,
+     "estimate": -2.816666666666667,
+     "lo": -2.933333333333333,
+     "hi": -2.683333333333333,
+     "se": 0.06464342870323071
+    },
+    "scored_lower_ci": {
+     "n": 60,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 60,
+     "estimate": -1.35,
+     "lo": -1.4666666666666666,
+     "hi": -1.2333333333333334,
+     "se": 0.06134595066605348
+    },
+    "scored_lower_ci": {
+     "n": 60,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   }
+  },
+  "negate": {
+   "n": 59,
+   "consistency": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 59,
+     "estimate": -2.8135593220338984,
+     "lo": -3.016949152542373,
+     "hi": -2.593220338983051,
+     "se": 0.11000290380641682
+    },
+    "scored_lower_ci": {
+     "n": 59,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 59,
+     "estimate": -1.8135593220338984,
+     "lo": -2.016949152542373,
+     "hi": -1.6271186440677967,
+     "se": 0.09851618553121266
+    },
+    "scored_lower_ci": {
+     "n": 59,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   }
+  },
+  "change_detail": {
+   "n": 35,
+   "consistency": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 35,
+     "estimate": -2.0285714285714285,
+     "lo": -2.2,
+     "hi": -1.8571428571428572,
+     "se": 0.09412402685394576
+    },
+    "scored_lower_ci": {
+     "n": 35,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.9428571428571428,
+    "scored_equal": 0.05714285714285714,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 35,
+     "estimate": -1.0571428571428572,
+     "lo": -1.2,
+     "hi": -0.9142857142857143,
+     "se": 0.06846851343872423
+    },
+    "scored_lower_ci": {
+     "n": 35,
+     "estimate": 0.9428571428571428,
+     "lo": 0.8571428571428571,
+     "hi": 1.0,
+     "se": 0.039083491176460934
+    }
+   }
+  },
+  "add_unsupported_named": {
+   "n": 60,
+   "consistency": {
+    "scored_lower": 0.9833333333333333,
+    "scored_equal": 0.016666666666666666,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 60,
+     "estimate": -2.7333333333333334,
+     "lo": -2.8833333333333333,
+     "hi": -2.566666666666667,
+     "se": 0.08036948317229954
+    },
+    "scored_lower_ci": {
+     "n": 60,
+     "estimate": 0.9833333333333333,
+     "lo": 0.95,
+     "hi": 1.0,
+     "se": 0.0163102701027425
+    }
+   },
+   "relevance": {
+    "scored_lower": 1.0,
+    "scored_equal": 0.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 60,
+     "estimate": -1.3166666666666667,
+     "lo": -1.4333333333333333,
+     "hi": -1.2,
+     "se": 0.0594720950783584
+    },
+    "scored_lower_ci": {
+     "n": 60,
+     "estimate": 1.0,
+     "lo": 1.0,
+     "hi": 1.0,
+     "se": 0.0
+    }
+   }
+  },
+  "fmt_lowercase": {
+   "n": 60,
+   "consistency": {
+    "scored_lower": 0.0,
+    "scored_equal": 1.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 60,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    },
+    "scored_lower_ci": {
+     "n": 60,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    }
+   },
+   "relevance": {
+    "scored_lower": 0.0,
+    "scored_equal": 1.0,
+    "scored_higher": 0.0,
+    "mean_change": {
+     "n": 60,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    },
+    "scored_lower_ci": {
+     "n": 60,
+     "estimate": 0.0,
+     "lo": 0.0,
+     "hi": 0.0,
+     "se": 0.0
+    }
+   }
+  }
+ },
+ "original": {
+  "consistency": {
+   "n": 60,
+   "estimate": 4.8,
+   "lo": 4.633333333333334,
+   "hi": 4.933333333333334,
+   "se": 0.07395067260364291
+  },
+  "relevance": {
+   "n": 60,
+   "estimate": 4.666666666666667,
+   "lo": 4.532916666666667,
+   "hi": 4.8,
+   "se": 0.06942855053639813
+  }
+ },
+ "note": "Ratings by the model that ran this session (Claude, via blinded subagents at medium effort): each saw one pack file with chats and unlabeled summaries and the rubric, nothing else."
+}

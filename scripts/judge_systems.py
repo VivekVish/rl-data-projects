@@ -107,18 +107,37 @@ def make(args) -> None:
     else:
         chosen = sorted(rng.sample(common, min(args.n_chats, len(common))))
     rng.shuffle(chosen)
-    chats, key = _entries(chosen, outputs, args.seed, "c")
     PACK.mkdir(parents=True, exist_ok=True)
-    for k in range(args.parts):
-        part = chats[k :: args.parts]
-        (PACK / f"part_{k}.json").write_text(json.dumps({**HEADER, "chats": part}, indent=1, ensure_ascii=False), encoding="utf-8")
+    if args.probes and args.isolated:
+        # One summary per chat and reader, so a planted error cannot be found by comparing copies: part 0 shows
+        # the original for half of the chats and a damaged copy for the others, part 1 shows the complement.
+        key, parts, used = {}, ([], []), dict.fromkeys(PROBES, 0)
+        for n, item_id in enumerate(chosen):
+            name = min((x for x in PROBES if item_id in outputs[x]), key=lambda x: used[x])  # keep the probes balanced
+            used[name] += 1
+            cid = f"c{n:02d}"
+            for k, system in enumerate(("original", name) if n % 2 == 0 else (name, "original")):
+                key[f"{cid}-{k + 1}"] = {"item_id": item_id, "systems": [system]}
+                parts[k].append({"dialogue_id": cid, "chat": outputs[system][item_id]["source"],
+                                 "summaries": [{"id": f"{cid}-{k + 1}", "text": outputs[system][item_id]["output"].strip()}]})
+        header = {**HEADER, "context": "Each chat is followed by one summary of it, written by a summarization system.",
+                  "what_to_do": "For every summary give two scores. Judge each summary against its chat."}
+        for k, part in enumerate(parts):
+            (PACK / f"part_{k}.json").write_text(json.dumps({**header, "chats": part}, indent=1, ensure_ascii=False), encoding="utf-8")
+        args.parts, args.dup = 2, 0
+    else:
+        chats, key = _entries(chosen, outputs, args.seed, "c")
+        for k in range(args.parts):
+            part = chats[k :: args.parts]
+            (PACK / f"part_{k}.json").write_text(json.dumps({**HEADER, "chats": part}, indent=1, ensure_ascii=False), encoding="utf-8")
     dup_chats, dup_key = _entries(chosen[: args.dup], outputs, args.seed + 1, "r")
     if dup_chats:
         (PACK / "part_dup.json").write_text(json.dumps({**HEADER, "chats": dup_chats}, indent=1, ensure_ascii=False), encoding="utf-8")
     key_dir = Path(args.key_dir)
     key_dir.mkdir(parents=True, exist_ok=True)
     (key_dir / f"judge_{args.pack}_key.json").write_text(json.dumps({"main": key, "dup": dup_key}, indent=1), encoding="utf-8")
-    meta = {"kind": "probes" if args.probes else "systems", "systems": run_ids or {name: None for name in outputs},
+    meta = {"kind": "probes" if args.probes else "systems", "isolated": bool(args.probes and args.isolated),
+            "systems": run_ids or {name: None for name in outputs},
             "n_chats": len(chosen), "chats_available": len(common), "n_summaries": len(key),
             "n_outputs": sum(len(e["systems"]) for e in key.values()), "parts": args.parts, "repeat_chats": len(dup_chats), "seed": args.seed}
     (PACK / "pack.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
@@ -233,6 +252,7 @@ def main() -> None:
     m.add_argument("--system", action="append", help="name=run_id (a run whose samples hold item_id, source and output)")
     m.add_argument("--probes", type=int, default=0, help="instead of systems: this many chats with planted-error copies of the reference")
     m.add_argument("--probe-examples", type=int, default=150, help="size of the probe set to draw from (as in p1_run.py probes)")
+    m.add_argument("--isolated", action="store_true", help="probes: one summary per chat and reader (original and damaged copy go to different parts)")
     m.add_argument("--n-chats", type=int, default=50)
     m.add_argument("--parts", type=int, default=3)
     m.add_argument("--dup", type=int, default=8, help="chats repeated in a separate part for a second judge instance")
