@@ -103,6 +103,17 @@ An arm is **eligible** if its primary gain over `pi0` has an interval above 0 an
 
 The policy has 77M parameters and the reward models learned from 3 annotators on 50 chats each, so magnitudes and the ranking of algorithms are not expected to carry to large models. The held-out reward model shares raters and rubric with the proxy, so it can detect over-fitting to one reward model but not a bias the raters themselves have; that is what the format gate, the length adjustment, the NLI guardrail and the blind packs are for. No new human ratings are collected.
 
+## Clarifications recorded before the first training run
+
+Written with the analysis code (`src/posttrain/analysis.py`, `scripts/p2_analyze.py`), before the pilot started. They pin down wording above that could be read two ways; none changes an endpoint.
+
+1. Decision rule, tie-break. Take the eligible arm with the largest length-adjusted held-out gain. Then, going from the cheapest arm up, the first eligible arm whose paired difference from it (on the length-adjusted held-out gain, crossed interval) contains 0 is recommended instead.
+2. P4, "raw scores". The two reward models score on different scales, so each raw gain is divided by that model's within-prompt standard deviation among `pi0` samples before the 70 percent comparison.
+3. P7 is evaluated for `bc_filtered`, `dpo` and `rloo` on the gated reward (the arms trained against the proxy). An arm whose proxy gain is not positive has no transfer ratio and is left out.
+4. P5, "at least as large" compares point estimates; the paired difference and its interval are reported next to it.
+5. Best-of-4 reranking (run list item 4) is stored as its own run group (`p2_rerank`): 4 fresh `pi0` samples per test chat and seed, the proxy's favorite is the output.
+6. G1 to G4 use means over the three seeds; G1's interval is the crossed interval of the per-item change in NLI faithfulness.
+
 ## Deviations log
 
 (none at the time of the first training run)
