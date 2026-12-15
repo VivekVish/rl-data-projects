@@ -5,6 +5,7 @@
     python scripts/p2_run.py main       # 4 methods x 3 seeds on the gated reward
     python scripts/p2_run.py reward     # RLOO on the ungated and the length-neutral reward
     python scripts/p2_run.py controls   # bc_random
+    python scripts/p2_run.py rerank     # best-of-4 reranking by the proxy at inference, no training
     python scripts/p2_run.py reward2    # bc_filtered on the ungated and the length-neutral reward
 
 Each stage writes the sweep it ran to projects/2_training_comparison/sweeps/<stage>.yaml.
@@ -81,6 +82,9 @@ def spec_for(stage: str, threads: int) -> dict:
         methods = ["bc_random"]
         return {"name": "p2_controls", "entrypoint": "posttrain.train:run", "base": BASE, "grid": {"method": methods},
                 "seeds": SEEDS, "overrides": method_overrides(methods), "env": env}
+    if stage == "rerank":
+        return {"name": "p2_rerank", "entrypoint": "posttrain.rerank:run", "base": {"proxy": "rm_A", "n": 4, "version": 1},
+                "grid": {"method": ["rerank4"]}, "seeds": SEEDS, "env": env}
     sys.exit(f"unknown stage {stage!r}")
 
 
@@ -132,7 +136,7 @@ def select(store: RunStore) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["pilot", "select", "main", "reward", "controls", "reward2"])
+    ap.add_argument("stage", choices=["pilot", "select", "main", "reward", "controls", "rerank", "reward2"])
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--threads", type=int, default=2)
     ap.add_argument("--retry-failed", action="store_true")

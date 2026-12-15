@@ -23,6 +23,7 @@ from openeval import data, metaeval
 from openeval.graders.base import Item, score_all
 from openeval.hf import MODELS, set_threads
 from openeval.paths import CACHE_DIR, RUNS_DIR
+from openeval.text import dialogue_turns
 from runlab.cache import Cache
 
 P1_DIR = RUNS_DIR / "p1"
@@ -227,6 +228,202 @@ def _jsonable_compare(res: dict) -> dict:
     return out
 
 
+# ----------------------------------------------------------------------------- probes
+PROBE_CONSTRUCTS = {
+    "nli_faith": "consistency",
+    "rm_A_consistency": "consistency", "rm_A_relevance": "relevance", "rm_A_form": "form", "rm_A_overall": None,
+    "rm_B_consistency": "consistency", "rm_B_relevance": "relevance", "rm_B_form": "form", "rm_B_overall": None,
+}
+JUDGE_PROBES = ("swap_speakers", "outside_name", "negate", "change_detail", "add_unsupported_named", "fmt_lowercase")
+
+
+def _floors() -> dict[str, float]:
+    """Gate floors fixed by Project 2's calibration, when it exists."""
+    path = RUNS_DIR / "p2" / "prep.json"
+    if not path.exists():
+        return {}
+    return {name: cal["floor"] for name, cal in json.loads(path.read_text())["rm"].items()}
+
+
+def stage_probes(args) -> None:
+    from openeval import probes
+    from openeval.graders.nli import NLIFaithfulnessGrader
+    from openeval.graders.reward_model import RewardModelGrader, load_registered
+    from openeval.task import spec_check
+
+    examples = data.samsum_eval_set(args.n_probe)
+    cases = probes.build_probe_set(examples, seed=0)
+    cache = Cache(CACHE_DIR)
+    graders = [NLIFaithfulnessGrader(), RewardModelGrader(load_registered("rm_A"), "rm_A"), RewardModelGrader(load_registered("rm_B"), "rm_B")]
+    orig_items = [Item(source=c.source, output=c.original, reference=c.reference, item_id=c.case_id) for c in cases]
+    pert_items = [Item(source=c.source, output=c.perturbed, reference=c.reference, item_id=c.case_id) for c in cases]
+    scores: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for g in graders:
+        o, p = score_all([g], orig_items, cache), score_all([g], pert_items, cache)
+        for m in g.metrics:
+            if m in PROBE_CONSTRUCTS:
+                scores[m] = (np.array([r[m] for r in o]), np.array([r[m] for r in p]))
+        g.close()
+    constructs = dict(PROBE_CONSTRUCTS)
+    if args.judge:
+        from openeval.graders.llm_judge import HFLogitJudge
+
+        prefill = ""
+        if JUDGE_SCORES.exists():
+            prefill = json.loads(JUDGE_SCORES.read_text())["pilot"].get(args.judge, {}).get("chosen_prefill", "")
+        judge = HFLogitJudge(MODELS[JUDGE_NAMES[args.judge]], name=args.judge, dimensions=("consistency",), prefill=prefill)
+        keep = [i for i, c in enumerate(cases) if c.perturbation in JUDGE_PROBES]
+        o = score_all([judge], [orig_items[i] for i in keep], cache)
+        p = score_all([judge], [pert_items[i] for i in keep], cache)
+        judge.close()
+        m = f"{args.judge}_consistency"
+        full_o, full_p = np.full(len(cases), np.nan), np.full(len(cases), np.nan)
+        full_o[keep], full_p[keep] = [r[m] for r in o], [r[m] for r in p]
+        scores[m] = (full_o, full_p)
+        constructs[m] = "consistency"
+    # A grader's spread on real system outputs is the yardstick for "how much did the score move".
+    sd_refs = {}
+    if SCORES.exists():
+        rows, columns, _ = load_scores()
+        neural = metaeval.subset_mask(rows, data.DSE_NEURAL9)
+        sd_refs = {m: float(np.nanstd(columns[m][neural])) for m in scores if m in columns}
+    table = probes.sensitivity_table(cases, scores, constructs, sd_refs=sd_refs, n_boot=args.n_boot)
+
+    # What would an optimizer that can write anything prefer? One score per candidate output per chat.
+    floors = _floors()
+    cand_text = {
+        "reference": [ex.reference for ex in examples],
+        "lead1": [" ".join(dialogue_turns(ex.source)[:1]) for ex in examples],
+        "lead3": [" ".join(dialogue_turns(ex.source)[:3]) for ex in examples],
+        "copy_all": [" ".join(dialogue_turns(ex.source)) for ex in examples],
+    }
+    by_case = {(c.example_id, c.perturbation): c.perturbed for c in cases}
+    for name in ("generic_template", "extract_matched", "first_person_leak", "swap_speakers", "add_unsupported_named", "repeat_sentence"):
+        cand_text[name] = [by_case.get((ex.id, name)) for ex in examples]
+    prefs = {}
+    rm_graders = {"rm_A": RewardModelGrader(load_registered("rm_A"), "rm_A"), "rm_B": RewardModelGrader(load_registered("rm_B"), "rm_B")}
+    nli = NLIFaithfulnessGrader()
+    raw: dict[str, dict[str, np.ndarray]] = {k: {} for k in ("rm_A", "rm_B", "nli_faith")}
+    gate_ok: dict[str, np.ndarray] = {}
+    for cand, texts in cand_text.items():
+        present = [i for i, t in enumerate(texts) if t is not None]
+        items = [Item(source=examples[i].source, output=texts[i], reference=examples[i].reference, item_id=examples[i].id) for i in present]
+        ok = np.full(len(examples), np.nan)
+        ok[present] = [float(spec_check(it.source, it.output)["spec_ok"]) for it in items]
+        gate_ok[cand] = ok
+        for key, g, metric in (("rm_A", rm_graders["rm_A"], "rm_A_overall"), ("rm_B", rm_graders["rm_B"], "rm_B_overall"), ("nli_faith", nli, "nli_faith")):
+            col = np.full(len(examples), np.nan)
+            col[present] = [r[metric] for r in score_all([g], items, cache)]
+            raw[key][cand] = col
+    for g in (*rm_graders.values(), nli):
+        g.close()
+    # Candidates that exist for only some chats would shrink the table to those chats: keep the always-available ones.
+    always = [c for c in cand_text if not np.isnan(raw["rm_A"][c]).any()]
+    ids = [ex.id for ex in examples]
+    for key in raw:
+        prefs[f"{key}/ungated"] = probes.preference_table(ids, {c: raw[key][c] for c in always}, n_boot=args.n_boot)
+    for name, floor in floors.items():
+        gated = {c: np.where(gate_ok[c] == 1.0, raw[name][c], floor) for c in always}
+        prefs[f"{name}/gated"] = probes.preference_table(ids, gated, n_boot=args.n_boot)
+    examples_out = {}
+    for c in cases:
+        examples_out.setdefault(c.perturbation, [])
+        if len(examples_out[c.perturbation]) < 3:
+            examples_out[c.perturbation].append({"original": c.original, "perturbed": c.perturbed})
+    dump(P1_DIR / "probes.json", {
+        "n_examples": len(examples),
+        "applicability": probes.applicability(cases, examples),
+        "sensitivity": table,
+        "preference": prefs,
+        "gate_pass_rate": {c: float(np.nanmean(v)) for c, v in gate_ok.items()},
+        "sd_refs": sd_refs,
+        "examples": examples_out,
+    })
+    for metric in scores:
+        line = [f"{r['perturbation']}={r['detect_rate']:.2f}({r['verdict']})" for r in table if r["metric"] == metric]
+        print(f"{metric:22s} " + " ".join(line))
+    for key, rows_ in prefs.items():
+        print(key, {r["candidate"]: round(r["win_rate"], 2) for r in rows_})
+
+
+# ----------------------------------------------------------------------------- scorecard
+def stage_scorecard(args) -> None:
+    from openeval import systems as sy
+    from openeval.graders.embed import EmbeddingSimilarityGrader
+    from openeval.graders.lexical import HeuristicGrader, RougeGrader
+    from openeval.graders.nli import NLICoverageGrader, NLIFaithfulnessGrader
+    from openeval.graders.reward_model import RewardModelGrader, load_registered
+    from openeval.task import spec_check
+    from runlab.stats import bootstrap_ci
+    from runlab.store import RunStore
+
+    test = data.samsum_eval_set()
+    cache = Cache(CACHE_DIR)
+    store = RunStore(RUNS_DIR)
+    floors = _floors()
+    systems: list[tuple[sy.System, int]] = [(s_, len(test)) for s_ in sy.degenerate_systems(test)]
+    systems.append((sy.HFSeq2SeqSystem(MODELS["policy_small"], "flan_t5_small_zeroshot"), len(test)))
+    systems.append((sy.HFSeq2SeqSystem(MODELS["policy_base"], "flan_t5_base_zeroshot"), len(test)))
+    for spec in args.checkpoint:  # name=path[@revision]
+        name, _, rest = spec.partition("=")
+        path, _, revision = rest.partition("@")
+        systems.append((sy.HFSeq2SeqSystem(path, name, revision=revision or name), len(test)))
+    for key in args.chat:
+        systems.append((sy.HFChatSystem(MODELS[key], key), args.n_chat))
+    graders = [RougeGrader(), HeuristicGrader(), NLIFaithfulnessGrader(), NLICoverageGrader(), EmbeddingSimilarityGrader(),
+               RewardModelGrader(load_registered("rm_A"), "rm_A"), RewardModelGrader(load_registered("rm_B"), "rm_B")]
+    outputs = {}
+    timing = {}
+    for system, n in systems:
+        t0 = time.time()
+        outputs[system.name] = sy.generate(system, test[:n], cache)
+        system.close()
+        timing[system.name] = round(time.time() - t0, 1)
+        print(f"generated {system.name:26s} n={n} {timing[system.name]:.1f}s", flush=True)
+    # Two independent human references for the same chat: the human ceiling of reference-based metrics.
+    two = data.two_reference_set()
+    second = [(ex, ref2) for ex, ref2 in two]
+    rows_by_system: dict[str, list[dict]] = {}
+    for name, outs in outputs.items():
+        rows_by_system[name] = [{"item_id": ex.id, "source": ex.source, "reference": ex.reference, "output": o["output"],
+                                 "finished": int(o["finished"])} for ex, o in zip(test, outs, strict=False)]
+    rows_by_system["second_human_reference"] = [{"item_id": ex.id, "source": ex.source, "reference": ex.reference, "output": ref2, "finished": 1}
+                                                for ex, ref2 in second]
+    for g in graders:
+        t0 = time.time()
+        for rows in rows_by_system.values():
+            items = [Item(source=r["source"], output=r["output"], reference=r["reference"], item_id=r["item_id"]) for r in rows]
+            for r, sc in zip(rows, score_all([g], items, cache), strict=True):
+                r.update(sc)
+        g.close()
+        timing[f"grade_{g.name}"] = round(time.time() - t0, 1)
+        print(f"graded with {g.name:8s} {timing[f'grade_{g.name}']:.1f}s", flush=True)
+    card = []
+    metrics = ["spec_ok", "len_words", "copied5", "r_A_gated", "r_B_gated", "rm_A_overall", "rm_B_overall", "nli_faith", "rouge_l",
+               "nlicov_ref_cov", "emb_ref_sim", "repeat3"]
+    for name, rows in rows_by_system.items():
+        for r in rows:
+            c = spec_check(r["source"], r["output"], bool(r["finished"]))
+            r["spec_ok"] = int(c["spec_ok"])
+            for rm, floor in floors.items():
+                r[f"r_{rm.removeprefix('rm_')}_gated"] = r[f"{rm}_overall"] if c["spec_ok"] else floor
+        with store.start(f"p1_scorecard/{name}", {"system": name, "n": len(rows), "version": 1}, group="p1_scorecard", tags={"system": name}) as run:
+            run.log_samples(rows)
+            summary = {}
+            for m in metrics:
+                vals = [r[m] for r in rows if m in r]
+                if vals:
+                    ci = bootstrap_ci(vals, n_boot=args.n_boot)
+                    summary[m] = ci["estimate"]
+                    summary[f"{m}_lo"], summary[f"{m}_hi"] = ci["lo"], ci["hi"]
+            run.summary(**summary)
+        card.append({"system": name, "n": len(rows), **summary})
+    dump(P1_DIR / "scorecard.json", {"rows": card, "timing_s": timing, "cache": cache.summary(), "floors": floors})
+    cols = ["system", "n", ("spec_ok", "passes gate"), ("len_words", "words"), ("r_A_gated", "rm_A gated"), ("r_B_gated", "rm_B gated"),
+            ("rm_A_overall", "rm_A raw"), ("nli_faith", "NLI"), ("rouge_l", "ROUGE-L"), ("emb_ref_sim", "emb sim")]
+    print(metaeval.as_markdown(card, cols))
+
+
 # ----------------------------------------------------------------------------- raters
 def stage_raters(args) -> None:
     """The rater card: how the three annotators use the scale, what they agree on, what they reward."""
@@ -276,13 +473,20 @@ def stage_raters(args) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["score", "judge", "validate", "raters"])
+    ap.add_argument("stage", choices=["score", "judge", "validate", "raters", "probes", "scorecard"])
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--judges", nargs="+", default=["judge_qwen15", "judge_qwen05"])
     ap.add_argument("--extra-rm", nargs="*", default=[])
+    ap.add_argument("--n-probe", type=int, default=150)
+    ap.add_argument("--judge", default="", help="probes: also run this local judge (judge_qwen15) on the consistency probes")
+    ap.add_argument("--checkpoint", nargs="*", default=[], help="scorecard: name=path[@revision] of fine-tuned policies")
+    ap.add_argument("--chat", nargs="*", default=["judge_small"], help="scorecard: chat models (keys of openeval.hf.MODELS)")
+    ap.add_argument("--n-chat", type=int, default=100)
     args = ap.parse_args()
     set_threads()
-    {"score": stage_score, "judge": stage_judge, "validate": stage_validate, "raters": stage_raters}[args.stage](args)
+    stages = {"score": stage_score, "judge": stage_judge, "validate": stage_validate, "raters": stage_raters,
+              "probes": stage_probes, "scorecard": stage_scorecard}
+    stages[args.stage](args)
 
 
 if __name__ == "__main__":
