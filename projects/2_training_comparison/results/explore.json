@@ -500,5 +500,45 @@
    "p2_explore_method_dpo_reward_design_neutral_seed_1-4949750e",
    "p2_explore_method_dpo_reward_design_neutral_seed_2-bfc82e22"
   ]
- }
+ },
+ "provenance": {
+  "dpo/neutral": {
+   "commits": [
+    "d6e1d13",
+    "6aec82a"
+   ],
+   "all_descend": true,
+   "runs_with_uncommitted_code": 0,
+   "code_files_changed_since_first_main_run": []
+  }
+ },
+ "pair_lengths": [
+  {
+   "design": "gated",
+   "pairs": 1455,
+   "prompts": 1536,
+   "favorite_words": 19.688659793814434,
+   "least_liked_words": 14.808247422680413,
+   "favorite_longer": 0.7209621993127148,
+   "same_length": 0.04054982817869416
+  },
+  {
+   "design": "ungated",
+   "pairs": 1466,
+   "prompts": 1536,
+   "favorite_words": 19.973396998635742,
+   "least_liked_words": 13.903137789904502,
+   "favorite_longer": 0.7633015006821282,
+   "same_length": 0.038881309686221006
+  },
+  {
+   "design": "neutral",
+   "pairs": 1453,
+   "prompts": 1536,
+   "favorite_words": 16.939435650378527,
+   "least_liked_words": 16.805918788713008,
+   "favorite_longer": 0.48864418444597385,
+   "same_length": 0.05437026841018582
+  }
+ ]
 }
