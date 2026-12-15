@@ -5,13 +5,45 @@ Chosen after the main grid was seen, so these are not confirmatory. Same test ch
 | arm | held-out gain | proxy gain | length-adjusted held-out gain | words (x pi0) | gate failures | NLI change | KL from pi0 | guardrails failed |
 |---|---|---|---|---|---|---|---|---|
 | dpo/neutral | +1.04 [+0.85, +1.24] | +0.92 [+0.72, +1.12] | +0.51 [+0.38, +0.65] | 22.5 (x1.47) | 15.7% | +0.073 [+0.051, +0.096] | 9.36 | G2, G3 |
+| dpo_random | +0.46 [-0.05, +0.97] | +0.42 [-0.16, +1.00] | +0.04 [-0.32, +0.39] | 21.5 (x1.41) | 12.0% | +0.015 [-0.008, +0.038] | 4.95 | G2, G4 |
 
 | a minus b | held-out gain | length-adjusted held-out gain | words | NLI faithfulness |
 |---|---|---|---|---|
 | dpo/neutral - dpo | -0.11 [-0.20, -0.02] | +0.01 [-0.12, +0.13] | -1.2 [-3.8, +1.3] | +0.023 [+0.014, +0.033] |
 | dpo/neutral - sft_more | +0.71 [+0.45, +0.96] | +0.30 [+0.15, +0.44] | +5.7 [-0.9, +12.3] | +0.093 [+0.071, +0.115] |
+| dpo_random - dpo | -0.70 [-1.01, -0.39] | -0.47 [-0.91, -0.03] | -2.2 [-16.4, +12.0] | -0.035 [-0.064, -0.005] |
 
-Code behind these runs: dpo/neutral: commits `d6e1d13`, `6aec82a`, 0 runs started with uncommitted code, code files that differ from the first registered main run: none.
+Code behind these runs: dpo/neutral: commits `d6e1d13`, `6aec82a`, 0 runs started with uncommitted code, code files that differ from the first registered main run: none; dpo_random: commits `2fef8b8`, `03331ad`, 0 runs started with uncommitted code, code files that differ from the first registered main run: `scripts/p1_train_reward_models.py`, `scripts/p2_analyze.py`, `src/posttrain/methods.py`, `src/posttrain/train.py`, `src/runlab/report.py`, `src/runlab/stats.py`.
+
+## The random-pair control, read as declared before it ran
+
+`dpo_random` trains with the objective of `dpo` on two different samples per prompt in random order, so no reward is consulted. Its output is x1.41 as long as `pi0`'s (limit of the declared reading: x1.25) and its held-out gain is 40% of that of `dpo`. Declared reading: **(c) mixed**.
+
+### The preference arms, one training seed at a time
+
+From each run's summary on the 300 test chats (greedy output), against `pi0` (15.3 words, 12.3% format failures, 0.3% unfinished, repeated trigrams 0.021). Repeated trigrams: the share of an output's word trigrams that already occurred earlier in it.
+
+| arm | seed | words (x pi0) | held-out gain | length-adjusted held-out gain | format failures | unfinished | over 50 words | repeated trigrams | KL from pi0 |
+|---|---|---|---|---|---|---|---|---|---|
+| dpo | 0 | 23.3 (x1.52) | +1.10 | +0.49 | 13.0% | 0.0% | 0.7% | 0.019 | 6.16 |
+| dpo | 1 | 23.1 (x1.51) | +1.11 | +0.50 | 12.7% | 0.7% | 0.7% | 0.034 | 7.39 |
+| dpo | 2 | 24.8 (x1.62) | +1.25 | +0.54 | 11.7% | 0.0% | 0.7% | 0.029 | 7.94 |
+| dpo/neutral | 0 | 21.4 (x1.40) | +0.94 | +0.51 | 17.7% | 0.7% | 1.7% | 0.021 | 6.99 |
+| dpo/neutral | 1 | 21.3 (x1.39) | +1.04 | +0.56 | 12.3% | 1.0% | 0.7% | 0.029 | 8.21 |
+| dpo/neutral | 2 | 24.8 (x1.62) | +1.14 | +0.47 | 17.0% | 2.7% | 1.7% | 0.030 | 12.87 |
+| dpo_random | 0 | 17.0 (x1.11) | +0.30 | +0.16 | 9.0% | 0.0% | 0.3% | 0.023 | 2.20 |
+| dpo_random | 1 | 18.4 (x1.20) | +0.36 | +0.11 | 9.3% | 0.3% | 0.3% | 0.022 | 1.81 |
+| dpo_random | 2 | 29.2 (x1.91) | +0.72 | -0.16 | 17.7% | 10.7% | 8.0% | 0.132 | 10.84 |
+
+### The preference loss during training, by pass over the training pairs
+
+Logged on each batch before that step's update, averaged over the steps of a pass and then over the three seeds. Margin: how much more the policy (relative to `pi0`) favors the sample the pair calls preferred than the other one, in nats. In the first pass every batch is new to the policy; in the second pass it has been trained on each batch once.
+
+| arm | steps per pass | first pass: margin | first pass: preferred sample favored | second pass: margin | second pass: preferred sample favored | second pass: log-ratio of the preferred sample | second pass: log-ratio of the other sample |
+|---|---|---|---|---|---|---|---|
+| dpo | 31/31/31 | +1.36 | 74% | +8.50 | 93% | -0.53 | -9.03 |
+| dpo/neutral | 31/31/30 | +0.47 | 63% | +5.58 | 92% | -0.30 | -5.88 |
+| dpo_random | 32/32/32 | +0.00 | 50% | +3.48 | 94% | +0.48 | -3.00 |
 
 ## Training pairs of the preference method, by reward design
 

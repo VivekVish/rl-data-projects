@@ -37,5 +37,44 @@
   "p_one_sided": 0.5611050264076051,
   "p_two_sided": 1.0,
   "verdict": "failed"
+ },
+ "note 12": {
+  "kind": "test",
+  "level": 0.025,
+  "a": "bc_filtered/neutral",
+  "b": "pi0",
+  "packs": {
+   "I": {
+    "model_seed": 0,
+    "wins": 30,
+    "losses": 23,
+    "ties": 7,
+    "win_rate": 0.5660377358490566
+   },
+   "J": {
+    "model_seed": 1,
+    "wins": 27,
+    "losses": 19,
+    "ties": 14,
+    "win_rate": 0.5869565217391305
+   },
+   "K": {
+    "model_seed": 2,
+    "wins": 24,
+    "losses": 26,
+    "ties": 10,
+    "win_rate": 0.48
+   }
+  },
+  "wins": 81,
+  "losses": 68,
+  "ties": 31,
+  "decided": 149,
+  "win_rate": 0.5436241610738255,
+  "lo": 0.4635544689137371,
+  "hi": 0.6215009872452554,
+  "p_one_sided": 0.16279019024971764,
+  "p_two_sided": 0.3255803804994353,
+  "verdict": "failed"
  }
 }

@@ -472,5 +472,193 @@
    "dpo/neutral": 24.0,
    "pi0": 17.05
   }
+ },
+ "I": {
+  "packs": {
+   "a": "bc_filtered/neutral",
+   "b": "pi0",
+   "run_a": "p2_reward_method_bc_filtered_reward_design_neutral_seed_0-95fb5544",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 15,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_I": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 253
+   },
+   "model_seed": 0,
+   "excluded_packs": [],
+   "replicates": null,
+   "chats_excluded": 0,
+   "test": "12",
+   "level": 0.025
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 30,
+    "losses": 23,
+    "ties": 7,
+    "win_rate": 0.5660377358490566,
+    "tie_rate": 0.11666666666666667,
+    "lo": 0.4326535142760728,
+    "hi": 0.6904960344024968,
+    "p_value": 0.4101027163746913,
+    "n_unlabelled": 0,
+    "target": "bc_filtered/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 51,
+      "wins": 25,
+      "losses": 20,
+      "ties": 6,
+      "win_rate": 0.5555555555555556
+     },
+     "one_fails_gate": {
+      "n": 9,
+      "wins": 5,
+      "losses": 3,
+      "ties": 1,
+      "win_rate": 0.625
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 45,
+     "rate": 0.4444444444444444
+    }
+   }
+  },
+  "mean_words": {
+   "bc_filtered/neutral": 16.0,
+   "pi0": 15.9
+  }
+ },
+ "J": {
+  "packs": {
+   "a": "bc_filtered/neutral",
+   "b": "pi0",
+   "run_a": "p2_reward_method_bc_filtered_reward_design_neutral_seed_1-ad0d788d",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 16,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_J": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 207
+   },
+   "model_seed": 1,
+   "excluded_packs": [
+    "I"
+   ],
+   "replicates": null,
+   "chats_excluded": 60,
+   "test": "12",
+   "level": 0.025
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 27,
+    "losses": 19,
+    "ties": 14,
+    "win_rate": 0.5869565217391305,
+    "tie_rate": 0.23333333333333334,
+    "lo": 0.44339497779846154,
+    "hi": 0.7171139677518723,
+    "p_value": 0.3019956131896606,
+    "n_unlabelled": 0,
+    "target": "bc_filtered/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 49,
+      "wins": 23,
+      "losses": 15,
+      "ties": 11,
+      "win_rate": 0.6052631578947368
+     },
+     "one_fails_gate": {
+      "n": 11,
+      "wins": 4,
+      "losses": 4,
+      "ties": 3,
+      "win_rate": 0.5
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 41,
+     "rate": 0.4146341463414634
+    }
+   }
+  },
+  "mean_words": {
+   "bc_filtered/neutral": 19.016666666666666,
+   "pi0": 17.833333333333332
+  }
+ },
+ "K": {
+  "packs": {
+   "a": "bc_filtered/neutral",
+   "b": "pi0",
+   "run_a": "p2_reward_method_bc_filtered_reward_design_neutral_seed_2-370ff66e",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 17,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_K": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 144
+   },
+   "model_seed": 2,
+   "excluded_packs": [
+    "I",
+    "J"
+   ],
+   "replicates": null,
+   "chats_excluded": 120,
+   "test": "12",
+   "level": 0.025
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 24,
+    "losses": 26,
+    "ties": 10,
+    "win_rate": 0.48,
+    "tie_rate": 0.16666666666666666,
+    "lo": 0.34797135286578046,
+    "hi": 0.6148825510995539,
+    "p_value": 0.887724827340783,
+    "n_unlabelled": 0,
+    "target": "bc_filtered/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 50,
+      "wins": 20,
+      "losses": 22,
+      "ties": 8,
+      "win_rate": 0.47619047619047616
+     },
+     "one_fails_gate": {
+      "n": 10,
+      "wins": 4,
+      "losses": 4,
+      "ties": 2,
+      "win_rate": 0.5
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 46,
+     "rate": 0.6521739130434783
+    }
+   }
+  },
+  "mean_words": {
+   "bc_filtered/neutral": 17.116666666666667,
+   "pi0": 15.483333333333333
+  }
  }
 }
