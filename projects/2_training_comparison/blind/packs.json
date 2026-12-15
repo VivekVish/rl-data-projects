@@ -1,0 +1,19 @@
+{
+ "arm": "sft_more",
+ "arm_run": "p2_main_method_sft_more_seed_0-dac74eee",
+ "pi0_run": "p2_pi0_method_pi0-cd51e382",
+ "seed": 7,
+ "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+ "pack_A": {
+  "n_pairs": 60,
+  "n_dropped_identical": 0,
+  "candidates": 511,
+  "prompts": 512
+ },
+ "pack_B": {
+  "n_pairs": 60,
+  "n_dropped_identical": 0,
+  "test_items": 300,
+  "outputs_that_differ": 273
+ }
+}

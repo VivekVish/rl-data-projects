@@ -1,0 +1,27 @@
+# Exploratory, added after the main grid was seen (not in the pre-registration):
+# the method with the largest gain (dpo) on the length-neutral reward.
+name: p2_explore
+entrypoint: posttrain.train:run
+base:
+  proxy: rm_A
+  reward_design: gated
+  steps: 64
+  seqs_per_step: 32
+  version: 1
+grid:
+  method:
+  - dpo
+  reward_design:
+  - neutral
+seeds:
+- 0
+- 1
+- 2
+overrides:
+- when:
+    method: dpo
+  set:
+    lr: 5.0e-05
+    dpo_beta: 0.1
+env:
+  RLDATA_THREADS: '2'

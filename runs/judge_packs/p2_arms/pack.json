@@ -1,0 +1,19 @@
+{
+ "kind": "systems",
+ "isolated": false,
+ "systems": {
+  "reference": "p1_scorecard_reference-94836888",
+  "pi0": "p2_pi0_method_pi0-cd51e382",
+  "sft_more": "p2_main_method_sft_more_seed_0-dac74eee",
+  "bc_filtered": "p2_main_method_bc_filtered_seed_0-d71dfa6b",
+  "dpo": "p2_main_method_dpo_seed_0-fae322a8",
+  "rloo": "p2_main_method_rloo_seed_0-366dee5f"
+ },
+ "n_chats": 50,
+ "chats_available": 300,
+ "n_summaries": 252,
+ "n_outputs": 300,
+ "parts": 2,
+ "repeat_chats": 8,
+ "seed": 21
+}
