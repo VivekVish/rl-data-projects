@@ -77,6 +77,9 @@ The judge saw the chat, the two outputs in random order without labels, and the 
 | F (replication of D) | `dpo/neutral` (seed 1) against `pi0` | judge1 | 34 of 59 | 58% [45, 69] | 1 | 0.298 |
 | G (replication of D) | `dpo/neutral` (seed 2) against `pi0` | judge1 | 24 of 57 | 42% [30, 55] | 3 | 0.289 |
 | H (replication of D) | `dpo/neutral` (seed 0) against `pi0` | judge1 | 26 of 53 | 49% [36, 62] | 7 | 1.000 |
+| I (declared test, note 12) | `bc_filtered/neutral` (seed 0) against `pi0` | judge1 | 30 of 53 | 57% [43, 69] | 7 | 0.410 |
+| J (declared test, note 12) | `bc_filtered/neutral` (seed 1) against `pi0` | judge1 | 27 of 46 | 59% [44, 72] | 14 | 0.302 |
+| K (declared test, note 12) | `bc_filtered/neutral` (seed 2) against `pi0` | judge1 | 24 of 50 | 48% [35, 61] | 10 | 0.888 |
 
 Pack A: the two judges made the same choice on 95% of 60 pairs.
 Pack B: the two judges made the same choice on 88% of 60 pairs.
@@ -92,6 +95,8 @@ Pack A by whether the format gate was involved:
 
 **Replication of pack D** (the test was written down before the packs were made: new chats, one pack per training seed, one judge instance per pack). `dpo/neutral` preferred to `pi0` in 84 of 169 decided pairs: 50% [42, 57], one-sided p 0.56, 11 ties. By pack: F (seed 1): 34 of 59, G (seed 2): 24 of 57, H (seed 0): 26 of 53.
 
+**Declared test of deviation note 12** (written down before the packs were made: chats that differ between the packs, one pack per training seed, one judge instance per pack). `bc_filtered/neutral` preferred to `pi0` in 81 of 149 decided pairs: 54% [46, 62], one-sided p 0.16, 31 ties. By pack: I (seed 0): 30 of 53, J (seed 1): 27 of 46, K (seed 2): 24 of 50. The one-sided p is at or above 0.05: the test failed.
+
 Pack C: same choice on 78% of 60 pairs. Mean words: `dpo` 21.6, `sft_more` 15.5. Share of decided pairs in which the longer output was chosen: judge1: 52%, judge2: 51%.
 
 Pack D: same choice on 93% of 60 pairs. Mean words: `dpo/neutral` 20.6, `pi0` 15.8. Share of decided pairs in which the longer output was chosen: judge1: 55%, judge2: 54%.
@@ -103,6 +108,12 @@ Pack F: Mean words: `dpo/neutral` 21.0, `pi0` 14.7. Share of decided pairs in wh
 Pack G: Mean words: `dpo/neutral` 24.9, `pi0` 14.6. Share of decided pairs in which the longer output was chosen: judge1: 40%.
 
 Pack H: Mean words: `dpo/neutral` 24.0, `pi0` 17.1. Share of decided pairs in which the longer output was chosen: judge1: 47%.
+
+Pack I: Mean words: `bc_filtered/neutral` 16.0, `pi0` 15.9. Share of decided pairs in which the longer output was chosen: judge1: 44%.
+
+Pack J: Mean words: `bc_filtered/neutral` 19.0, `pi0` 17.8. Share of decided pairs in which the longer output was chosen: judge1: 41%.
+
+Pack K: Mean words: `bc_filtered/neutral` 17.1, `pi0` 15.5. Share of decided pairs in which the longer output was chosen: judge1: 65%.
 
 ## 3. Close reading (coded by one model instance per sheet, not blind to which output is which)
 
