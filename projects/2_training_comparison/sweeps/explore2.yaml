@@ -1,0 +1,25 @@
+# Exploratory control, added after the exploratory sweep was analysed (deviation 11 of the pre-registration):
+# the preference objective on pairs in random order. No reward is consulted in training.
+name: p2_explore2
+entrypoint: posttrain.train:run
+base:
+  proxy: rm_A
+  reward_design: gated
+  steps: 64
+  seqs_per_step: 32
+  version: 1
+grid:
+  method:
+  - dpo_random
+seeds:
+- 0
+- 1
+- 2
+overrides:
+- when:
+    method: dpo_random
+  set:
+    lr: 5.0e-05
+    dpo_beta: 0.1
+env:
+  RLDATA_THREADS: '2'
