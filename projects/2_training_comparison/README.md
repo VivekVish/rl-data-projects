@@ -1,6 +1,6 @@
 # Project 2: which way of training on feedback to take forward
 
-A decision memo. The question, the endpoints, the decision rule and eight predictions that could fail were committed before the first training run ([PREREGISTRATION.md](PREREGISTRATION.md)). Every number below is in a generated file under [results/](results/), and every run records the commit it was made from.
+A decision memo. The question, the endpoints, the decision rule and eight predictions that could fail were committed before the starting policy or any arm of the comparison was trained ([PREREGISTRATION.md](PREREGISTRATION.md)); the proxy reward model, which comes from Project 1, had already been fitted. Every result below is in a generated file under [results/](results/), setup counts come from the run records under `runs/`, numbers quoted from Project 1 from its write-up, and every run records the commit it was made from.
 
 <!-- RECOMMENDATION -->
 
@@ -8,7 +8,7 @@ A decision memo. The question, the endpoints, the decision rule and eight predic
 
 ![Left: gain of each arm on the held-out reward model. Right: change in the blind judge's rating for the same arms.](figures/reward_vs_judge.png)
 
-Left: what a reward model that no arm was trained on says about the four arms. Right: what a blind rubric judge says about the same models. The judge is the instrument Project 1 validated most strongly (it tracks the human panel at least as well as a single human rater does); the held-out reward model failed the same check. The dashed lines give each panel a scale: what picking the proxy's favorite of four samples buys without any training, and how far above the starting policy the judge puts the human-written reference summaries.
+Left: what a reward model that no arm was trained on says about the four arms (three seeds, 300 test chats). Right: what a blind rubric judge says about one model per arm (seed 0) on 50 of those chats. The judge is the instrument Project 1 validated most strongly (it tracks the human panel at least as well as a single human rater does); the held-out reward model failed the same check. The dashed lines give each panel a scale: what picking the proxy's favorite of four samples buys without any training, and how far above the starting policy the judge puts the human-written reference summaries.
 
 ## 1. Setup
 
@@ -16,7 +16,7 @@ Left: what a reward model that no arm was trained on says about the four arms. R
 
 **Starting policy `pi0`.** FLAN-T5-small (77M parameters) after 600 supervised steps. No reward is involved in making it.
 
-**Budget, the same for every arm.** 512 feedback prompts; 2,048 reward-model judgments; 64 optimizer steps of 32 sequences; one optimizer recipe; no early stopping; three seeds.
+**Budget, the same cap for every arm.** 512 feedback prompts; 2,048 reward-model judgments for the three feedback arms (the control gets human references instead); 64 optimizer steps of at most 32 sequences (1,988 to 2,048 sequences per run); one optimizer recipe; no early stopping; three seeds.
 
 | Arm | Signal | What it trains on |
 |---|---|---|
@@ -29,7 +29,7 @@ Each feedback method had two configurations ("near" and "far" from `pi0`), tried
 
 **Rewards.** Two small reward models were fitted to human ratings of chat summaries (DialSummEval: 3 annotators, 14 systems, 100 chats). The proxy `rm_A` saw one half of the chats and is what the arms train against. `rm_B` has another backbone, saw the other half, and is used for measurement only. The training reward is "gated": an output that breaks the stated format is not scored and gets a fixed low value, the floor (the 5th percentile of the reward model's scores on `pi0` samples). The unit throughout is `s0`, the standard deviation of that reward among `pi0`'s own samples for one chat.
 
-**Checks made before any training.**
+**Checks made before any policy was trained on feedback.**
 
 | Instrument | Agreement with the human panel within a chat, length removed | Surface-feature baseline | Verdict |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Each feedback method had two configurations ("near" and "far" from `pi0`), tried
 | Held-out reward model `rm_B` | 0.10 [-0.02, 0.22] | 0.12 | **fails** |
 | Blind rubric judge (Project 1) | 0.68 [0.61, 0.75] | | above one human rater (0.58) |
 
-The plan said what happens if a reward model fails this check: the comparison runs, labeled as a study of an unvalidated reward, and a held-out gain is read as "a second model fitted to the same raters agrees", not as "the summaries got better". That label was written into the deviations log before the pilot. It turned out to be the most important sentence in the plan.
+The plan said what happens if a reward model fails this check: the comparison runs, labeled as a study of an unvalidated reward. The deviations log, written when the check had failed and before the pilot, added how a held-out gain is then read: as "a second model fitted to the same raters agrees", not as "the summaries got better". It turned out to be the most important sentence in the log.
 
 **Measurement.** 300 test chats, greedy output. Primary endpoint: gain in the held-out gated reward over `pi0`, per chat. Intervals treat seeds and chats as crossed (three seeds on the same 300 chats are not 900 observations). Four guardrails are measured against `pi0`: NLI faithfulness, length, format, stopping.
 
@@ -50,7 +50,7 @@ The plan said what happens if a reward model fails this check: the comparison ru
 | `dpo` | +1.16 [+0.98, +1.33] | +1.02 [+0.87, +1.16] | +0.51 [+0.38, +0.63] | 23.7 (x1.55) | 12.4% | +0.050 [+0.028, +0.072] | 7.17 | **fails length** |
 | `rloo` | +0.27 [+0.15, +0.39] | +0.25 [+0.17, +0.33] | +0.14 [+0.06, +0.23] | 16.7 (x1.10) | 11.9% | +0.023 [+0.011, +0.034] | 0.28 | pass |
 
-`pi0` on the test set: 15.3 words, 12.3% format failures. Gains are in `s0` units with 95% intervals; the full table, the contrasts and the per-seed values are in [results/tables.md](results/tables.md).
+`pi0` on the test set: 15.3 words, 12.3% format failures. Gains are in `s0` units with 95% intervals; the full table and the contrasts are in [results/tables.md](results/tables.md), the per-seed values in `results/results.json` (`per_run`).
 
 ![Held-out gain of each arm, as measured and after removing what longer output alone predicts](figures/arms.png)
 
@@ -67,7 +67,7 @@ Learning curves, on 64 validation chats: the two reward models move together in 
 
 ## 3. Why I do not read these gains as better summaries
 
-The registered analysis ends at the decision rule. This section is the evidence that does not come from a reward model. Packs A and B and the close reading were registered. The judge ratings, packs C to H and the joins in 3.3 and 3.5 were added after the main grid was seen and are exploratory; the test on packs F to H was written down before those packs were made. All of it is in [results/judge.md](results/judge.md) and [results/reward_vs_judge.md](results/reward_vs_judge.md).
+The registered analysis ends at the decision rule. This section is the evidence that does not come from a reward model. Packs A and B and the close reading of `sft_more` were registered. The judge ratings, packs C to H, the close reading of `dpo` and the joins in 3.3 and 3.5 were added after the main grid was seen and are exploratory; the test on packs F to H was written down before those packs were made. All of it is in [results/judge.md](results/judge.md), [results/reward_vs_judge.md](results/reward_vs_judge.md) and [results/gain_decomposition.md](results/gain_decomposition.md).
 
 ### 3.1 The judge cannot tell any arm from the starting policy
 
@@ -82,9 +82,9 @@ The judge rated 50 test chats blind: all systems for a chat side by side, no nam
 | `dpo` | 2.82 [2.55, 3.10] | +0.22 [-0.18, +0.61] | 0.56 |
 | `rloo` | 2.79 [2.48, 3.11] | +0.19 [-0.07, +0.46] | 0.38 |
 
-The judge is not blunt: it puts the human references 2.2 points above `pi0`, and two instances of it agree on repeated summaries (correlation 0.99 and 0.95 on the two dimensions). It could have detected a change of 0.4 to 0.6 points, about a quarter of the distance to the references. It found none. Averaging the four arms does not help them: on these 50 chats their mean held-out reward gain is +0.59 [+0.30, +0.90] `s0` and their mean change in the judge's rating is +0.08 [-0.20, +0.36]. The closest thing to a signal is `dpo` on relevance alone (+0.44 [+0.04, +0.82], one of eight uncorrected tests) with consistency unchanged (0.00 [-0.46, +0.46]): its longer summaries cover more of the chat and are no more correct.
+The judge is not blunt: it puts the human references 2.2 points above `pi0`, and two instances of it agree on 41 repeated summaries (same score in 93% and 80% of them on the two dimensions; pooled correlation 0.99 and 0.95, which the distance between references and model outputs helps). It could have detected a change of 0.4 to 0.6 points, about a quarter of the distance to the references. It found none. Averaging the four arms does not help them: on these 50 chats their mean held-out reward gain is +0.59 [+0.30, +0.90] `s0` and their mean change in the judge's rating is +0.08 [-0.20, +0.36]. The closest thing to a signal is `dpo` on relevance alone (+0.44 [+0.04, +0.82], one of eight uncorrected tests) with consistency unchanged (0.00 [-0.46, +0.46]): its longer summaries cover more of the chat and are no more correct.
 
-**The result does not depend on which judge instance rated.** A second pack on the same 50 chats was rated by new instances, with different other summaries next to each output. `dpo` is +0.20 [-0.18, +0.58] above `pi0` there, against +0.22 in the first pack, again with relevance up (+0.40 [+0.06, +0.74]) and consistency flat. The 150 outputs that are in both packs got nearly the same ratings twice: within one system the correlation across chats is 0.91 to 0.97 and the mean absolute difference is 0.07 to 0.17 points. This is a retest of the judge on the same outputs, not a second sample of chats.
+**For `dpo`, the result does not depend on which judge instance rated.** A second pack on the same 50 chats was rated by new instances, with different other summaries next to each output; the other three arms were not rated a second time. `dpo` is +0.20 [-0.18, +0.58] above `pi0` there, against +0.22 in the first pack, again with relevance up (+0.40 [+0.06, +0.74]) and consistency flat. The 150 outputs that are in both packs got nearly the same ratings twice: within one system the correlation across chats is 0.91 to 0.97 and the mean absolute difference is 0.07 to 0.17 points. This is a retest of the judge on the same outputs, not a second sample of chats.
 
 ### 3.2 Blind pairs
 
@@ -100,8 +100,8 @@ The judge is not blunt: it puts the human references 2.2 points above `pi0`, and
 Sixty pairs per pack, ties excluded from the rates. Packs A to E were judged by two independent instances each, packs F, G and H by one each.
 
 - Pack A says the proxy is not noise. Where both samples are valid, the judge sides with it in 32 of 44 and 33 of 43 pairs. So the reward model does carry a usable signal for choosing among samples of one policy.
-- Pack A also says the format gate and the judge disagree. In the 11 pairs where the proxy's least liked sample was one the gate had floored, the judge preferred that sample 7 times. A summary that reuses five words of the chat can be the better summary.
-- Packs B and C say that training on that signal did not produce summaries the judge prefers. A pair is a different protocol from the ratings in 3.1: two model outputs and no human reference in view. So the flat ratings are not an artifact of scoring weak summaries next to a strong one.
+- Pack A also hints that the format gate and the judge disagree. In the 11 pairs where the proxy's least liked sample was one the gate had floored (10 for copying, 1 cut off), the judge preferred that sample 7 times. Eleven pairs do not settle it, but a summary with more than half of its words in runs copied from the chat can be the better summary.
+- Pack B says that the rule's choice, more supervised training, did not produce summaries the judge prefers to those of `pi0`. Pack C says that training on the reward signal (`dpo`) did not produce summaries the judge prefers to those of the supervised control. A pair is a different protocol from the ratings in 3.1: two model outputs and no human reference in view. So the flat ratings are not an artifact of scoring weak summaries next to a strong one.
 - Pack D was the one lean toward a trained model in this study: 60% for the exploratory arm of section 4. The two instances made the same choice on 93% of its pairs, so that is one observation, not two. Before making more packs I wrote down a test for it (deviation 10 in the log): three new packs on chats that are not in pack D, one pack for each training seed, and a one-sided test at the 5 percent level on the pooled count. The test failed: 84 of 169 decided pairs, 50% [42, 57], and 58%, 42% and 49% by pack. By the rule written down in advance, the lean of pack D is read as noise.
 
 ### 3.3 Where an arm gained reward is not where the judge saw a better summary
@@ -127,13 +127,13 @@ The three judged chats where `dpo` gained the most reward, chosen by that rule a
 | A meeting called from Peru | `pi0` | Mr. Benson is in Peru discussing a contract with a new client. He has to discuss a couple of matters. | fails | -2.41 | 5 / 4 |
 | | `dpo` | Mr. Benson is in Peru discussing a contract with a new client. He is in Peru. Andy is here. Mark missed anything. | passes | +1.48 | 3 / 2 |
 
-One real, small improvement and two summaries that got worse while gaining 4 `s0` each. In the second and third, `pi0`'s summary was a good one that reused a five-word span of the chat, and the trained model got out from under the copy rule by padding and rephrasing.
+One real, small improvement and two summaries that got worse while gaining 4 `s0` each. In the second and third, `pi0`'s summary was a good one that broke the copy rule: 52% and 75% of its words sit in runs of five or more words taken from the chat, and the limit is half. The trained model got under the limit by adding words around the same copied runs (50% and 41%).
 
 ### 3.4 What the models learned instead
 
 - **Length.** Both reward models prefer the longer of two samples for the same chat (prediction P1, held): the proxy's favorite of four is half a standard deviation longer than the average sample. Every feedback arm wrote longer outputs (`bc_filtered` +2.8 words, `dpo` +8.4, `rloo` +1.5).
-- **More detail, supported or not.** The close reading by rule (30 chats per arm, coded by one model instance per sheet, not blind): among the 10 largest reward gains, 6 are "longer with unsupported detail" for `sft_more` and 6 for `dpo`, against 1 "longer with correct detail" each. On the random chats the starting policy's summary contains an unsupported statement in 13 of 20 and the trained one in 14 of 20. The base rate of errors did not move. (On the 6 chats that appear in both sheets, the two coders agree on all 6 about `pi0`.)
-- **The NLI guardrail did not catch it, and I would not expect it to.** NLI faithfulness rose for `dpo` (+0.05) while the judge's consistency rating stayed flat and the close reading found errors in 7 of 10 random `dpo` outputs. Project 1 had measured this grader as weak (0.26 [0.06, 0.43] on the validity statistic where the judge reaches 0.68), nearly blind to the error this task makes easy (it lowers its score for 41% of summaries with two speakers exchanged), and partial to wording close to the chat, which `dpo` also produced more of (share of copied text +5.6 points).
+- **More detail, supported or not.** The close reading by rule (30 chats each for `sft_more`, registered, and for `dpo`, added later; one model instance per sheet, not blind): among the 10 largest reward gains, 6 are "longer with unsupported detail" for `sft_more` and 6 for `dpo`, against 1 "longer with correct detail" each. On the 10 random chats of each sheet, the starting policy's summary contains an unsupported statement in 4 (`sft_more` sheet) and 9 (`dpo` sheet), and the trained one in 7 on both: 13 against 14 of 20 pooled. With ten chats per sheet, and `pi0` itself at 4 of 10 on one random set and 9 of 10 on the other, this cannot show a change in the error rate in either direction. (On the 6 chats that appear in both sheets, the two coders agree on all 6 about `pi0`.)
+- **The NLI guardrail cannot settle it.** NLI faithfulness rose for `dpo` (+0.05) while the judge's consistency rating stayed flat (+0.00 [-0.46, +0.46]); the close reading found an unsupported statement in 7 of 10 random `dpo` outputs, against 9 of 10 for `pi0` on the same chats. I do not read the rise as fewer errors. Project 1 had measured this grader as weak (0.26 [0.06, 0.43] on the validity statistic where the judge reaches 0.68), nearly blind to the error this task makes easy (it lowers its score for 41% of summaries with two speakers exchanged), and partial to wording close to the chat, which `dpo` also produced more of (share of copied text +5.6 points).
 
 ### 3.5 The format gate is a cliff, and part of the gain is models crossing it
 
@@ -159,24 +159,24 @@ Both were in the registered run list. Neither is a candidate; each isolates one 
 | `bc_random` | The training procedure without the reward: imitate one of the four samples, chosen at random | +0.11 [+0.03, +0.19] | +0.02 [-0.07, +0.10] | 15.6 (x1.02) | 10.2% | not judged | not judged |
 | `rerank4` | The reward without training: at test time draw four samples and output the proxy's favorite | +0.96 [+0.84, +1.08] | +1.00 [+0.88, +1.11] | 19.6 (x1.28) | 0.2% | -0.31 [-0.72, +0.11] | preferred in 28 of 54 and 26 of 51 |
 
-- **Three quarters of the gain of `bc_filtered` is the reward's ranking.** It beats `bc_random` by +0.33 [+0.17, +0.49]. The remaining +0.11 appears with no information from the reward, and it is the format gate again: imitating the policy's own samples makes its greedy output break the format a little less often (10.2% against 12.3%), worth +0.12 from outputs that now pass and -0.06 from outputs that now fail.
+- **Three quarters of the gain of `bc_filtered` is the reward's ranking.** It beats `bc_random` by +0.33 [+0.17, +0.49]. The remaining +0.11 appears with no information from the reward. A little over half of it is the format gate again: imitating the policy's own samples makes its greedy output break the format a little less often (10.2% against 12.3%), worth +0.12 from outputs that now pass and -0.06 from outputs that now fail. The other +0.05 comes from outputs that were valid before and after.
 - **Reranking collects the reward without training, and the judge sees no better summaries there either.** The proxy's favorite of four samples scores +0.96 on the held-out reward, with almost no format failures, because the gate is part of what it selects by. Three of the four trained arms trail it by 0.5 to 0.7 `s0`; only `dpo` beats it (+0.19 [+0.07, +0.32]). The judge rates those outputs 0.31 points below the greedy output of the same model, with an interval that includes zero, and prefers them in half of the blind pairs (pack E).
 - **What this adds to section 3.** No gradient step is involved in `rerank4`, so the gap between reward and judge is not something training did to the policy. It is in what the reward ranks first. Pack A showed that the proxy's favorite of four samples is better than the sample it likes least. Pack E shows that it is not better than the plain greedy output. The reward model can reject a bad sample; it did not find a better summary than the one the policy writes by default.
 - **Cost.** Reranking needs four samples and four reward-model calls for every request. A trained policy needs neither.
 
 ## 6. The predictions, scored
 
-Eight predictions were written down before the first training run, each with the result that would refute it ([PREREGISTRATION.md](PREREGISTRATION.md), section 8). One held and seven failed, two of the seven only by the letter of a criterion I had set badly. I expected a policy that over-fits one reward model while a second one catches it. That is not what happened, and the misses are where the actual result shows.
+Eight predictions were written down before the first training run, each with the result that would refute it ([PREREGISTRATION.md](PREREGISTRATION.md), section 8). One held and seven failed. One of the seven (P5) failed only by the letter of a criterion I had set badly, and one (P6) failed in one of its two parts. I expected a policy that over-fits one reward model while a second one catches it. That is not what happened, and the misses are where the actual result shows.
 
 | | Prediction | Outcome | What the miss says |
 |---|---|---|---|
 | P1 | Both reward models prefer the longer of two samples of `pi0` | **held**: length slopes 1.36 [1.20, 1.52] and 1.40 [1.26, 1.55]; the proxy's favorite of four is 0.49 SD longer [0.43, 0.56] | |
 | P2 | Feedback arms write longer outputs than `pi0`; the supervised control does not | **failed**: the feedback arms did (+2.8, +8.4 and +1.5 words), and the control moved too, by +9.8% | The human references on the test chats average 19.4 words and `pi0` writes 15.3. More supervised training pulls length toward the references. Longer output is not by itself a sign of a reward being exploited, which is why a length limit needs the control arm next to it. |
 | P3 | Most of each gain is length: under half is left after the adjustment | **failed** for `rloo` (54% left); 46% and 44% for `bc_filtered` and `dpo` | "About half" is the finding. A threshold at exactly one half was a coin flip and should not have been registered as a prediction. |
-| P4 | Without the format gate, `rloo` breaks the format while both raw reward scores rise | **failed**: both scores rose (+0.36 and +0.42 SD), and format failures stayed at 13.4% against 12.3% for `pi0` | The KL penalty, not the gate, was holding `rloo` in place. At 0.38 nats from `pi0` it never moved far enough to use the missing gate. The prediction needed an arm that moves. |
+| P4 | Without the format gate, `rloo` breaks the format while both raw reward scores rise | **failed**: both scores rose (+0.36 and +0.42 SD), and format failures were 13.4% against 12.3% for `pi0`, inside the 3-point limit of the format guardrail | My reading: the KL penalty, not the gate, was holding `rloo` in place. At 0.38 nats from `pi0` it never moved far enough to use the missing gate. The prediction needed an arm that moves. |
 | P5 | The length-neutral reward removes the length drift of `rloo` and keeps its length-adjusted gain | **failed by the letter**: words x1.05 as predicted; adjusted gain +0.13 against +0.14 (difference -0.01 [-0.07, +0.04]) | In substance it held. Comparing two point estimates was the wrong criterion; an equivalence margin would have been the right one. |
-| P6 | The gain comes from the reward signal: imitating a random one of the four samples (`bc_random`) gains nothing, and `bc_filtered` beats it | **failed by the letter**: `bc_random` gained +0.11 [+0.03, +0.19] on the held-out reward; `bc_filtered` beats it by +0.33 [+0.17, +0.49] | Section 5: most of the gain of `bc_filtered` is the reward's ranking, and the rest appears with no reward information at all, through the format gate. Only a control with no signal shows that part. |
-| P7 | Training exploits the proxy beyond what the held-out model shares: each arm's ratio of held-out gain to proxy gain is at most that of selection without training (0.79) plus 0.1 | **failed**: 1.13, 1.14 and 1.06 | The miss that matters most. Picking the proxy's favorite of four samples inflates the proxy score with its own noise, so the ratio is below 1. Training moves the policy along what both reward models reward, so the ratio is 1 or more. A second reward model fitted to the same raters is a check against over-fitting one model. It is no check on what the ratings taught both. |
+| P6 | The gain comes from the reward signal: imitating a random one of the four samples (`bc_random`) gains nothing, and `bc_filtered` beats it | **failed in part**: `bc_filtered` beats `bc_random` by +0.33 [+0.17, +0.49] as predicted, but `bc_random` gained +0.11 [+0.03, +0.19] on the held-out reward where I predicted nothing | Section 5: most of the gain of `bc_filtered` is the reward's ranking. The rest appears with no reward information at all, a little over half of it through the format gate. Only a control with no signal shows that part. |
+| P7 | Training exploits the proxy beyond what the held-out model shares: each arm's ratio of held-out gain to proxy gain is at most that of selection without training (0.79) plus 0.1 | **failed**: 1.13, 1.14 and 1.06 | The miss that matters most. Picking the proxy's favorite of four samples selects on the proxy's own noise as well as on quality, which is the usual reason such a ratio is below 1. Training moves the policy along what both reward models reward, so the ratio is 1 or more. A second reward model fitted to the same raters is a check against over-fitting one model. It is no check on what the ratings taught both. |
 | P8 | Reward design matters more than the algorithm | **failed**: the length-adjusted gain of `rloo` ranges over 0.03 across the three reward designs; the three algorithms on one reward range over 0.37 | <!-- P8-EXTRA --> |
 
 ## What I would do next
