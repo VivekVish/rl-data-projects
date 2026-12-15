@@ -279,7 +279,7 @@ def section_scorecard(s: dict, judged: dict | None) -> list[str]:
     for name in SYSTEM_ORDER:
         r = rows[name]
         j = jsys.get(alias.get(name, name))
-        jc = lambda k: f"{j[k]['estimate']:.2f} [{j[k]['lo']:.2f}, {j[k]['hi']:.2f}]" if j else ""  # noqa: E731
+        jc = lambda k, j=j: f"{j[k]['estimate']:.2f} [{j[k]['lo']:.2f}, {j[k]['hi']:.2f}]" if j else ""  # noqa: E731
         body.append([SYSTEMS[name], r["n"], f"{100 * r['spec_ok']:.0f}%", f"{r['len_words']:.1f}", jc("content"), jc("consistency"), jc("relevance"),
                      est(r, "nli_faith"), est(r, "rouge_l"), est(r, "r_A_gated"), f2(r.get("rm_A_overall"), True), f2(r.get("copied5")), f"{r['repeat3']:.3f}"])
     out += [md(["system", "chats", "passes the format gate", "words", "judge: content (1 to 5)", "judge: consistency", "judge: relevance",

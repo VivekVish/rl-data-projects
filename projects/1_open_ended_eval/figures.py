@@ -150,7 +150,7 @@ def fig_raters() -> None:
     ax = axes[0]
     systems = r["systems"]
     cluster = [s for s in systems if s not in ("Reference", "LONGEST-3", "LEAD-3", "PGN", "Transformer")]
-    for name, s in systems.items():
+    for s in systems.values():
         ax.plot([s["words"]], [s["content"]], marker="o", ms=8, mfc=fs.SERIES[0], mec=fs.SURFACE, mew=1.5, lw=0, zorder=3)
     labels = {
         "Reference": ("human-written reference", (0, 9), "center", "bottom"),
@@ -224,7 +224,7 @@ def fig_probes() -> None:
             lo, hi = wilson(round(c["scored_lower"] * n), n)
             fs.interval(ax, i + dy, {"mean": 100 * c["scored_lower"], "lo": 100 * lo, "hi": 100 * hi}, fs.SERIES[2])
         names.append(f"{name}\n({cell[('nli_faith', pert)]['n']} cases)")
-    for m, label, color in cheap:
+    for _, label, color in cheap:
         ax.plot([], [], marker="o", ms=7, mfc=color, mec=fs.SURFACE, lw=2, color=color, label=label)
     if j is not None:
         ax.plot([], [], marker="o", ms=7, mfc=fs.SERIES[2], mec=fs.SURFACE, lw=2, color=fs.SERIES[2], label="Model judge (12 cases per error)")
