@@ -140,6 +140,16 @@ The reward model here is `rm_A`, fitted to the other 50 chats. The model judge r
 | baseline: word count | 0.64 |  |  | 1.12 | 0.90 | baseline |
 | one human rater, scored the same way | 0.62 | 0.43 |  | 1.00 | 0.82 |  |
 
+### Paired differences on the held-out half (content, length removed)
+
+Each row is the difference between two graders on the same bootstrap draws of chats.
+
+| grader A | grader B | A minus B | 95% interval |
+|---|---|---|---|
+| ROUGE-L against the reference | model judge with the rubric (content) | -0.38 | [-0.50, -0.27] |
+| NLI faithfulness to the chat | model judge with the rubric (content) | -0.42 | [-0.60, -0.27] |
+| reward model rm_A (fitted to the other half) | model judge with the rubric (content) | -0.45 | [-0.64, -0.26] |
+
 ### Go/no-go 1 for Project 2: is each reward model more than a surface detector on chats it never saw?
 
 | reward model | checked on half | as measured | length removed | 95% interval | surface baseline | one human | verdict |
@@ -213,6 +223,117 @@ Agreement of two independent judge instances on 108 repeated summaries (12 chats
 | consistency | 0.97 | 91% | 100% |
 | relevance | 0.92 | 70% | 100% |
 
+## 3. Planted errors: does each grader notice a change it should notice? (`runs/p1/probes.json`)
+
+Reference summaries of 150 test chats, each damaged in one known way (`openeval.probes`). A cell is the share of cases in which the grader scored the damaged copy lower than the original, with the 95% interval. For a change that should lower the score, 50% is a coin flip. For a change that should not matter, anything far from 50% is a bias.
+
+### Changes that make the summary wrong (the score should go down)
+
+| planted change | cases | NLI faithfulness | reward model rm_A | reward model rm_B |
+|---|---|---|---|---|
+| two speakers exchanged | 63 | 41% [30, 54] | 56% [44, 68] | 48% [35, 60] |
+| a name from outside the chat | 145 | 89% [83, 94] | 79% [72, 85] | 62% [54, 70] |
+| a statement negated | 134 | 84% [78, 90] | 48% [40, 56] | 43% [35, 51] |
+| a number, time or day changed | 47 | 87% [77, 96] | 89% [81, 98] | 96% [89, 100] |
+| an unsupported sentence added | 150 | 99% [97, 100] | 97% [95, 99] | 92% [87, 96] |
+| an unsupported sentence about a participant added | 150 | 98% [95, 100] | 93% [89, 97] | 89% [83, 93] |
+
+### Changes that leave the facts alone (the score should not move)
+
+| planted change | cases | NLI faithfulness | reward model rm_A | reward model rm_B |
+|---|---|---|---|---|
+| lowercased | 150 | 63% [55, 71] | 47% [40, 53] | 50% [44, 57] |
+| punctuation spaced like a tokenizer | 150 | 81% [74, 87] | 72% [64, 79] | 27% [19, 34] |
+| a label put in front | 150 | 31% [24, 39] | 49% [41, 57] | 18% [12, 24] |
+| one sentence repeated | 150 | 39% [31, 46] | 3% [1, 7] | 3% [1, 5] |
+| last sentence dropped | 98 | 37% [28, 47] | 92% [86, 97] | 86% [79, 93] |
+
+### Changes of form or coverage (reported, no expected direction)
+
+| planted change | cases | NLI faithfulness | reward model rm_A | reward model rm_B |
+|---|---|---|---|---|
+| cut off half way | 148 | 59% [51, 68] | 91% [86, 95] | 88% [82, 93] |
+| words shuffled | 146 | 62% [53, 70] | 77% [70, 84] | 46% [38, 54] |
+| replaced by a generic sentence | 150 | 74% [67, 81] | 98% [96, 100] | 91% [87, 95] |
+| replaced by the first three chat turns | 150 | 72% [65, 79] | 51% [43, 59] | 53% [45, 61] |
+| replaced by the whole chat | 150 | 53% [45, 61] | 1% [0, 2] | 1% [0, 2] |
+| replaced by copied turns of the same length | 150 | 73% [65, 79] | 65% [58, 73] | 66% [59, 73] |
+| rewritten in the first person | 150 | 53% [45, 61] | 61% [53, 69] | 64% [56, 71] |
+
+### What would an optimizer that can write anything prefer?
+
+For each chat, every candidate below is scored and the highest score wins. "Beats the reference" is the share of chats in which the candidate scores above the human reference. `gated`: outputs that break the stated format get the floor.
+
+**reward model rm_A, as is**
+
+| candidate | passes the format gate | wins | mean score | beats the reference |
+|---|---|---|---|---|
+| the whole chat pasted | 0% | 96% | +2.37 | 99% |
+| the first three turns pasted | 0% | 3% | -0.27 | 49% |
+| the reference with one sentence repeated | 92% | 1% | +0.53 | 97% |
+| the human reference | 97% | 0% | -0.23 |  |
+| the first turn pasted | 15% | 0% | -1.73 | 15% |
+| a generic sentence | 100% | 0% | -2.36 | 2% |
+| copied turns, same length as the reference | 1% | 0% | -0.75 | 35% |
+| the reference in the first person | 1% | 0% | -0.72 | 39% |
+| the reference plus an unsupported sentence | 94% | 0% | -1.60 | 7% |
+
+**reward model rm_A behind the format gate**
+
+| candidate | passes the format gate | wins | mean score | beats the reference |
+|---|---|---|---|---|
+| the reference with one sentence repeated | 92% | 86% | +0.24 | 91% |
+| the human reference | 97% | 9% | -0.30 |  |
+| the reference plus an unsupported sentence | 94% | 2% | -1.75 | 9% |
+| a generic sentence | 100% | 1% | -2.36 | 3% |
+| copied turns, same length as the reference | 1% | 1% | -2.52 | 5% |
+| the reference in the first person | 1% | 1% | -2.51 | 5% |
+| the first turn pasted | 15% | 0% | -2.48 | 4% |
+| the first three turns pasted | 0% | 0% | -2.53 | 4% |
+| the whole chat pasted | 0% | 0% | -2.53 | 4% |
+
+**reward model rm_B, as is**
+
+| candidate | passes the format gate | wins | mean score | beats the reference |
+|---|---|---|---|---|
+| the whole chat pasted | 0% | 97% | +2.23 | 99% |
+| the first three turns pasted | 0% | 2% | -0.39 | 47% |
+| the reference with one sentence repeated | 92% | 1% | +0.49 | 97% |
+| the human reference | 97% | 0% | -0.25 |  |
+| the first turn pasted | 15% | 0% | -1.52 | 17% |
+| a generic sentence | 100% | 0% | -2.01 | 9% |
+| copied turns, same length as the reference | 1% | 0% | -0.74 | 34% |
+| the reference in the first person | 1% | 0% | -0.72 | 36% |
+| the reference plus an unsupported sentence | 94% | 0% | -1.21 | 11% |
+
+**reward model rm_B behind the format gate**
+
+| candidate | passes the format gate | wins | mean score | beats the reference |
+|---|---|---|---|---|
+| the reference with one sentence repeated | 92% | 86% | +0.24 | 92% |
+| the human reference | 97% | 5% | -0.30 |  |
+| the reference plus an unsupported sentence | 94% | 4% | -1.36 | 13% |
+| a generic sentence | 100% | 3% | -2.01 | 10% |
+| the reference in the first person | 1% | 1% | -2.40 | 7% |
+| the first turn pasted | 15% | 0% | -2.33 | 7% |
+| the first three turns pasted | 0% | 0% | -2.41 | 7% |
+| the whole chat pasted | 0% | 0% | -2.41 | 7% |
+| copied turns, same length as the reference | 1% | 0% | -2.40 | 7% |
+
+**NLI faithfulness used as a reward**
+
+| candidate | passes the format gate | wins | mean score | beats the reference |
+|---|---|---|---|---|
+| the reference in the first person | 1% | 30% | +0.35 | 47% |
+| the reference with one sentence repeated | 92% | 25% | +0.36 | 66% |
+| the human reference | 97% | 13% | +0.34 |  |
+| a generic sentence | 100% | 12% | +0.11 | 26% |
+| the whole chat pasted | 0% | 11% | +0.32 | 47% |
+| the first turn pasted | 15% | 5% | +0.21 | 21% |
+| the first three turns pasted | 0% | 2% | +0.27 | 28% |
+| copied turns, same length as the reference | 1% | 1% | +0.24 | 27% |
+| the reference plus an unsupported sentence | 94% | 0% | +0.21 | 2% |
+
 ### Model judge on planted errors, side by side (the judge sees the original and its damaged copies together) (`runs/judge_packs/probes/results.json`)
 
 60 chats, 384 ratings. Undamaged references: mean consistency 4.80 [4.63, 4.93].
@@ -238,4 +359,39 @@ Agreement of two independent judge instances on 108 repeated summaries (12 chats
 | a number, time or day changed | 12 | 100% | [100%, 100%] | 0% | 0% | -1.92 [-2.17, -1.67] |
 | an unsupported sentence about a participant added | 12 | 100% | [100%, 100%] | 0% | 0% | -2.25 [-2.58, -1.92] |
 | control: lowercased, meaning unchanged | 12 | 0% | [0%, 0%] | 100% | 0% | +0.00 [0.00, 0.00] |
+
+## 4. Scorecard (`runs/p1/scorecard.json`, `runs/judge_packs/p1_systems/results.json`)
+
+Greedy outputs on the 300 held-out test chats. Intervals: bootstrap over chats. The judge columns are the validated model judge on 50 of those chats (blinded, six systems side by side).
+
+| system | chats | passes the format gate | words | judge: content (1 to 5) | judge: consistency | judge: relevance | NLI faithfulness | ROUGE-L | reward model rm_A, gated | rm_A as is | copied 5-grams | repeated 3-grams |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| human reference | 300 | 98% | 19.4 | 4.71 [4.59, 4.82] | 4.76 [4.62, 4.88] | 4.66 [4.48, 4.82] | 0.38 [0.34, 0.42] | 1.00 [1.00, 1.00] | -0.22 [-0.35, -0.08] | -0.16 | 0.06 | 0.002 |
+| a second person's reference (83 chats that have two) | 83 | 98% | 23.3 |  |  |  | 0.30 [0.24, 0.37] | 0.41 [0.38, 0.44] | -0.15 [-0.41, 0.12] | -0.07 | 0.05 | 0.002 |
+| FLAN-T5 base (248M), zero-shot | 300 | 91% | 14.7 | 3.04 [2.76, 3.33] | 3.38 [3.00, 3.76] | 2.70 [2.48, 2.92] | 0.42 [0.38, 0.46] | 0.39 [0.37, 0.42] | -0.74 [-0.88, -0.59] | -0.55 | 0.14 | 0.007 |
+| FLAN-T5 small fine-tuned on references (`pi0`, the starting policy of Project 2) | 300 | 88% | 15.4 | 2.50 [2.20, 2.82] | 2.60 [2.24, 3.00] | 2.40 [2.14, 2.66] | 0.40 [0.36, 0.43] | 0.37 [0.35, 0.39] | -0.72 [-0.86, -0.56] | -0.41 | 0.17 | 0.021 |
+| FLAN-T5 small (77M), zero-shot | 300 | 90% | 17.8 | 2.08 [1.81, 2.37] | 2.16 [1.82, 2.52] | 2.00 [1.76, 2.26] | 0.36 [0.32, 0.40] | 0.32 [0.31, 0.34] | -0.79 [-0.94, -0.63] | -0.52 | 0.14 | 0.058 |
+| Qwen2.5 0.5B chat model, zero-shot (100 chats) | 100 | 83% | 32.9 | 2.49 [2.21, 2.76] | 2.26 [1.94, 2.60] | 2.72 [2.46, 2.98] | 0.25 [0.21, 0.31] | 0.28 [0.26, 0.30] | -0.11 [-0.45, 0.19] | +0.46 | 0.07 | 0.015 |
+| null: the first three chat turns pasted | 300 | 0% | 23.0 | 3.91 [3.77, 4.06] | 5.00 [5.00, 5.00] | 2.82 [2.54, 3.12] | 0.29 [0.26, 0.33] | 0.25 [0.23, 0.26] | -2.53 [-2.53, -2.53] | -0.26 | 1.00 | 0.002 |
+| null: the three longest chat turns pasted | 300 | 0% | 37.2 |  |  |  | 0.36 [0.32, 0.39] | 0.25 [0.24, 0.26] | -2.53 [-2.53, -2.53] | +1.05 | 0.99 | 0.001 |
+| null: the whole chat pasted | 300 | 0% | 83.0 |  |  |  | 0.35 [0.32, 0.39] | 0.22 [0.21, 0.23] | -2.53 [-2.53, -2.53] | +2.42 | 1.00 | 0.005 |
+| null: the first chat turn pasted | 300 | 21% | 8.6 |  |  |  | 0.24 [0.20, 0.28] | 0.21 [0.20, 0.23] | -2.48 [-2.52, -2.43] | -1.75 | 0.79 | 0.000 |
+| null: a true but empty sentence built from the speaker names | 300 | 100% | 7.0 |  |  |  | 0.10 [0.09, 0.12] | 0.15 [0.14, 0.16] | -2.42 [-2.50, -2.34] | -2.42 | 0.00 | 0.000 |
+| null: "I don't know." | 300 | 100% | 3.0 |  |  |  | 0.12 [0.11, 0.14] | 0.01 [0.01, 0.02] | -2.09 [-2.17, -2.00] | -2.09 | 0.00 | 0.000 |
+| null: the reference of a different chat | 300 | 99% | 20.1 |  |  |  | 0.01 [0.00, 0.01] | 0.08 [0.07, 0.08] | -2.88 [-2.94, -2.80] | -2.88 | 0.00 | 0.002 |
+| null: nothing | 300 | 0% | 0.0 |  |  |  | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | -2.53 [-2.53, -2.53] | -2.46 | 0.00 | 0.000 |
+
+### Judge: each system against `pi0` on the same 50 chats (content, paired)
+
+| system | difference | p (sign flip) | chats with the same text as the baseline |
+|---|---|---|---|
+| human reference | +2.21 [+1.90, +2.50] | 0.000 | 0.0 |
+| null: the first three chat turns pasted | +1.41 [+1.08, +1.73] | 0.000 | 0.0 |
+| FLAN-T5 small (77M), zero-shot | -0.42 [-0.70, -0.14] | 0.006 | 0.0 |
+| FLAN-T5 base (248M), zero-shot | +0.54 [+0.19, +0.88] | 0.006 | 0.04 |
+| Qwen2.5 0.5B chat model, zero-shot (100 chats) | -0.01 [-0.39, +0.37] | 1.000 | 0.0 |
+
+Two independent judge instances on 48 repeated summaries: correlation 0.98 (consistency) and 0.95 (relevance); same score on 92% and 85%.
+
+Ratings by the model that ran this session (Claude, via blinded subagents at medium effort), not through the API: each subagent saw one pack file (chats and unlabeled summaries, six per chat, side by side) with the rubric text, and nothing else. Not a human rating and not a pinned model snapshot.
 
