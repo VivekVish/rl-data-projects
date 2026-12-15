@@ -21,10 +21,12 @@ Study label: **unvalidated reward (rm_B did not pass go/no-go 1)**. Go/no-go 2 (
 | rloo | +0.27 [+0.15, +0.39] | +0.25 [+0.17, +0.33] | 1.06 | +0.14 [+0.06, +0.23] | 0.54 | 16.7 (x1.10) | 11.9% | +0.023 [+0.011, +0.034] | +0.005 [-0.004, +0.014] | 0.28 | none | yes |
 | rloo/ungated | +0.34 [+0.24, +0.45] | +0.30 [+0.21, +0.39] | 1.14 | +0.16 [+0.09, +0.24] | 0.47 | 17.5 (x1.15) | 13.4% | +0.022 [+0.010, +0.034] | +0.004 [-0.006, +0.013] | 0.38 | none | yes |
 | rloo/neutral | +0.18 [+0.08, +0.29] | +0.15 [+0.07, +0.22] | 1.26 | +0.13 [+0.05, +0.21] | 0.71 | 16.0 (x1.05) | 12.6% | +0.025 [+0.012, +0.039] | +0.006 [-0.003, +0.014] | 0.25 | none | yes |
+| bc_filtered/ungated | +0.45 [+0.35, +0.56] | +0.38 [+0.29, +0.48] | 1.18 | +0.23 [+0.13, +0.32] | 0.50 | 17.9 (x1.17) | 10.7% | +0.016 [+0.000, +0.031] | +0.009 [-0.006, +0.024] | 4.13 | none | yes |
+| bc_filtered/neutral | +0.34 [+0.24, +0.44] | +0.26 [+0.15, +0.36] | 1.32 | +0.27 [+0.18, +0.35] | 0.79 | 16.0 (x1.05) | 9.4% | +0.023 [+0.006, +0.039] | +0.006 [-0.004, +0.016] | 3.94 | none | yes |
 | bc_random | +0.11 [+0.03, +0.19] | +0.02 [-0.07, +0.10] | 7.39 | +0.07 [-0.00, +0.15] | 0.65 | 15.6 (x1.02) | 10.2% | -0.010 [-0.037, +0.017] | +0.001 [-0.022, +0.024] | 3.50 | none | yes |
 | rerank4 | +0.96 [+0.84, +1.08] | +1.00 [+0.88, +1.11] | 0.97 | +0.63 [+0.51, +0.74] | 0.65 | 19.6 (x1.28) | 0.2% | +0.027 [+0.004, +0.049] | -0.020 [-0.032, -0.008] | n/a | G2 | no |
 
-`pi0` on the test set: 15.3 words, gate failures 12.3%, NLI faithfulness 0.396, ROUGE-L 0.370.
+`pi0` on the test set: 15.3 words, gate failures 12.3%, NLI faithfulness 0.396, ROUGE-L 0.370. The human references on the same chats average 19.4 words.
 
 ## Confirmatory contrasts against `sft_more` (held-out gain, paired by seed and item)
 
@@ -59,6 +61,8 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | rloo | +0.27 [+0.20, +0.34] | +0.30 [+0.18, +0.42] | +0.15 [-0.01, +0.30] | +0.16 [+0.00, +0.31] | +0.012 [-0.001, +0.025] |
 | rloo/ungated | +0.36 [+0.27, +0.44] | +0.42 [+0.30, +0.54] | +0.20 [+0.10, +0.30] | +0.20 [+0.09, +0.31] | +0.022 [+0.010, +0.033] |
 | rloo/neutral | +0.17 [+0.07, +0.27] | +0.22 [+0.08, +0.36] | +0.03 [-0.12, +0.19] | +0.04 [-0.10, +0.18] | +0.009 [-0.015, +0.033] |
+| bc_filtered/ungated | +0.42 [+0.31, +0.53] | +0.49 [+0.40, +0.58] | +0.21 [+0.09, +0.33] | +0.23 [+0.10, +0.35] | +0.012 [-0.006, +0.029] |
+| bc_filtered/neutral | +0.23 [+0.12, +0.33] | +0.29 [+0.20, +0.38] | +0.11 [-0.05, +0.28] | +0.15 [+0.02, +0.27] | -0.000 [-0.017, +0.017] |
 | bc_random | -0.03 [-0.11, +0.05] | +0.06 [-0.02, +0.14] | -0.13 [-0.29, +0.03] | -0.09 [-0.33, +0.15] | -0.003 [-0.027, +0.022] |
 | rerank4 | +0.76 [+0.66, +0.86] | +0.71 [+0.60, +0.81] | -0.08 [-0.21, +0.05] | -0.08 [-0.20, +0.04] | -0.056 [-0.076, -0.036] |
 
@@ -99,6 +103,4 @@ Best-of-4 reranking on the test chats, against the mean of the 4 samples: proxy 
 
 ## Provenance
 
-30 runs from 11 commits; all descend from the pre-registration commit `607b672`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
-
-Arms without all three seeds (not analysed): bc_filtered/ungated (0), bc_filtered/neutral (0)
+36 runs from 14 commits; all descend from the pre-registration commit `607b672`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
