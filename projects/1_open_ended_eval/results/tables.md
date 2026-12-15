@@ -395,3 +395,25 @@ Two independent judge instances on 48 repeated summaries: correlation 0.98 (cons
 
 Ratings by the model that ran this session (Claude, via blinded subagents at medium effort), not through the API: each subagent saw one pack file (chats and unlabeled summaries, six per chat, side by side) with the rubric text, and nothing else. Not a human rating and not a pinned model snapshot.
 
+## 5. Computed here from the rated data (`data/dialsummeval/human_judgment.jsonl`)
+
+### Correlation of the relevance rating with log word count, inside a chat (450 summaries the judge rated)
+
+| rated by | correlation |
+|---|---|
+| rater 1 | +0.44 |
+| rater 2 | +0.66 |
+| rater 3 | +0.58 |
+| mean of the three raters | +0.67 |
+| model judge | +0.29 |
+
+### The 100 rated chats
+
+|  | value |
+|---|---|
+| turns per chat | 3 to 29 |
+| chats with 2 speakers | 80 |
+| chats with 3 speakers | 17 |
+| chats with 4 speakers | 2 |
+| chats with 5 speakers | 1 |
+

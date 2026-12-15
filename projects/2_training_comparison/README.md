@@ -161,7 +161,7 @@ Half of the gain of `sft_more` is real and needs no reward model to believe: it 
 The full log is at the end of [PREREGISTRATION.md](PREREGISTRATION.md). The ones that affect how to read this memo:
 
 1. **The held-out reward model failed its validity check** before training. The study ran with the label the plan prescribes for that case, and section 3 exists because of it.
-2. **Memory.** All processes share 13.7 GiB. Two pilot runs were killed by the kernel and rerun from scratch; every later stage ran as two workers with two threads each instead of three workers with one.
+2. **Memory and a restart.** All processes share 13.7 GiB. Two pilot runs died when memory ran short and were rerun from scratch; every later stage ran as two workers with two threads each instead of three workers with one. The machine was restarted once, during the third seed of the exploratory sweep; that run was started again from scratch.
 3. **Additions after the main grid was seen, all labeled exploratory:** judge ratings of one model per arm (3.1), blind pack C (3.2), the joins of judge ratings with reward scores (3.3) and the split at the format gate (3.5), and <!-- EXPLORE-DEVIATION -->. None of them enters the decision rule.
 4. **No person rated anything.** As the plan says, the blind packs were judged by independent model instances. The packs are files; `runlab label` lets a person redo them, and the keys are kept outside the repository.
 

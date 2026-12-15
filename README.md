@@ -14,7 +14,7 @@ This repository builds all three, end to end, as one small research program inst
 
 | | Project | The question | What came out | Read |
 |---|---|---|---|---|
-| 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric is clearly better than trivial baselines when checked against people (worth about 1.3 human raters). ROUGE-L, NLI and a reward model fitted to the ratings are each worth less than a quarter of one rater, about what counting surface features is worth. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
+| 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric is clearly better than trivial baselines when checked against people (worth about 1.3 human raters). On the same 50 held-out chats, ROUGE-L, NLI and a reward model fitted to the ratings are worth 0.11, 0.06 and 0.22 of one rater; counting surface features is worth 0.20. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
 | 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | <!-- P2-HEADLINE --> | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
 | 3 | A tool to run and understand experiments | What made this slow, and what removes it? | `runlab`: a row-level cache (a 30 minute scoring pass reruns in 3.7 s), resumable sweeps (two workers that died when memory ran out were recorded as failed and rerun alone), paired statistics with the right unit, automatic checks, row-level diffs, blind labeling packs, a one-file report. | [guide](projects/3_experiment_tool/README.md) |
 
@@ -38,7 +38,7 @@ Six systems under four graders. The dashed line is a human-written summary. Only
 
 Three moments where `runlab` changed the outcome, not only the speed:
 
-- **A crash cost minutes.** Two of three training workers died when the machine ran out of memory. The sweep recorded both as failed, and starting it again with `--retry-failed` reran those two and nothing else.
+- **A crash cost minutes.** Two of three training workers died as the machine ran out of memory. The sweep recorded both as failed, and starting it again with `--retry-failed` reran those two and nothing else. Later the whole machine was restarted in the middle of a run; the same flag found the orphaned run and started it again.
 - **A table of means would have hidden the mechanism.** `runlab diff --movers` joins two runs on the chat and prints the rows that moved most, with their text. The ten largest differences between two of the models all had an output at the format floor on one side, which is where the reading in result 2 started.
 - **The intervals are for the design that was run.** Three seeds scored on the same 300 chats are crossed, not 900 observations. In a simulation of that design the tool's interval covers 93 to 98% of the time; a bootstrap over chats falls to 30% when seeds differ, and a t-interval over seed means to 84% when chats differ.
 

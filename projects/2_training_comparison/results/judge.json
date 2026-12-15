@@ -1,1 +1,42 @@
-{}
+{
+ "retest": {
+  "n_outputs": 150,
+  "systems": {
+   "reference": {
+    "n": 50,
+    "mean_first": 4.77,
+    "mean_second": 4.74,
+    "r_content": 0.9088421338695871,
+    "mean_abs_diff": 0.07,
+    "exact": {
+     "consistency": 0.94,
+     "relevance": 0.92
+    }
+   },
+   "pi0": {
+    "n": 50,
+    "mean_first": 2.6,
+    "mean_second": 2.57,
+    "r_content": 0.9701509321116984,
+    "mean_abs_diff": 0.15,
+    "exact": {
+     "consistency": 0.88,
+     "relevance": 0.82
+    }
+   },
+   "dpo": {
+    "n": 50,
+    "mean_first": 2.82,
+    "mean_second": 2.77,
+    "r_content": 0.9422437344764323,
+    "mean_abs_diff": 0.17,
+    "exact": {
+     "consistency": 0.84,
+     "relevance": 0.78
+    },
+    "vs_pi0_first": 0.22,
+    "vs_pi0_second": 0.2
+   }
+  }
+ }
+}

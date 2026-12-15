@@ -1,0 +1,11 @@
+[03:37:42] score done: written /home/user/rl-data-projects/runs/p1/dse_scores.json; cache: {'hits': 0, 'computed': 10352, 'calls': [{'kind': 'map', 'namespace': 'grade/rouge', 'hits': 0, 'computed': 1294, 'seconds': 0.936},
+[03:37:55] validate exit 0
+[04:29:12] probes finished: Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 8758.47it/s]
+[04:41:24] scorecard: start
+Terminated
+[04:59:04] scorecard exit 143
+[04:59:47] scorecard: restart from cache
+[05:03:00] scorecard exit 0
+[05:03:00] probes: start
+[05:03:19] probes exit 0
+[05:03:19] p1 chain finished

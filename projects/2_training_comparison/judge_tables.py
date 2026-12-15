@@ -51,10 +51,11 @@ def ratings(r: dict, heading: str, intro: str) -> list[str]:
     out += [md(["arm against `pi0`", "consistency", "relevance", "smallest content change detectable (80% power)"],
                [[NAMES[s], diff(r["vs_baseline"][s]["consistency"]), diff(r["vs_baseline"][s]["relevance"]), f"{2.8 * r['vs_baseline'][s]['content']['se']:.2f}"]
                 for s in arms]), ""]
-    sa = r["self_agreement"]
-    out += [f"Two judge instances on {sa['n_summaries']} repeated summaries: correlation {sa['consistency']['pooled_r']:.2f} (consistency) and "
-            f"{sa['relevance']['pooled_r']:.2f} (relevance); same score in {100 * sa['consistency']['exact']:.0f}% and {100 * sa['relevance']['exact']:.0f}%.", "",
-            r["note"], ""]
+    sa = r.get("self_agreement")
+    if sa:
+        out += [f"Two judge instances on {sa['n_summaries']} repeated summaries: correlation {sa['consistency']['pooled_r']:.2f} (consistency) and "
+                f"{sa['relevance']['pooled_r']:.2f} (relevance); same score in {100 * sa['consistency']['exact']:.0f}% and {100 * sa['relevance']['exact']:.0f}%.", ""]
+    out += [r["note"], ""]
     return out
 
 

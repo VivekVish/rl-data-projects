@@ -1,0 +1,2101 @@
+{
+ "pack": {
+  "kind": "systems",
+  "isolated": false,
+  "systems": {
+   "reference": "p1_scorecard_reference-94836888",
+   "pi0": "p2_pi0_method_pi0-cd51e382",
+   "dpo": "p2_main_method_dpo_seed_0-fae322a8",
+   "rerank4": "p2_rerank_method_rerank4_seed_0-2cd0be0d",
+   "dpo_neutral": "p2_explore_method_dpo_reward_design_neutral_seed_0-b3660668"
+  },
+  "n_chats": 50,
+  "chats_available": 300,
+  "n_summaries": 242,
+  "n_outputs": 250,
+  "parts": 2,
+  "repeat_chats": 8,
+  "seed": 21
+ },
+ "n_labels": 242,
+ "n_bad_lines": 0,
+ "missing": [],
+ "n_chats_scored": 50,
+ "baseline": "pi0",
+ "systems": {
+  "reference": {
+   "consistency": {
+    "n": 50,
+    "estimate": 4.78,
+    "lo": 4.64,
+    "hi": 4.9,
+    "se": 0.07112917137083771
+   },
+   "relevance": {
+    "n": 50,
+    "estimate": 4.7,
+    "lo": 4.52,
+    "hi": 4.86,
+    "se": 0.08566060096599717
+   },
+   "content": {
+    "n": 50,
+    "estimate": 4.74,
+    "lo": 4.6,
+    "hi": 4.86,
+    "se": 0.06672139499032483
+   }
+  },
+  "pi0": {
+   "consistency": {
+    "n": 50,
+    "estimate": 2.62,
+    "lo": 2.22,
+    "hi": 3.04,
+    "se": 0.2131913591390635
+   },
+   "relevance": {
+    "n": 50,
+    "estimate": 2.52,
+    "lo": 2.22,
+    "hi": 2.82,
+    "se": 0.1554204998614331
+   },
+   "content": {
+    "n": 50,
+    "estimate": 2.57,
+    "lo": 2.23,
+    "hi": 2.92,
+    "se": 0.17764859597915583
+   }
+  },
+  "dpo": {
+   "consistency": {
+    "n": 50,
+    "estimate": 2.62,
+    "lo": 2.32,
+    "hi": 2.94,
+    "se": 0.15699238021236722
+   },
+   "relevance": {
+    "n": 50,
+    "estimate": 2.92,
+    "lo": 2.66,
+    "hi": 3.18,
+    "se": 0.13118341820870996
+   },
+   "content": {
+    "n": 50,
+    "estimate": 2.77,
+    "lo": 2.51,
+    "hi": 3.04,
+    "se": 0.13599753665782957
+   }
+  },
+  "rerank4": {
+   "consistency": {
+    "n": 50,
+    "estimate": 2.14,
+    "lo": 1.8,
+    "hi": 2.5,
+    "se": 0.18275869163992442
+   },
+   "relevance": {
+    "n": 50,
+    "estimate": 2.38,
+    "lo": 2.1,
+    "hi": 2.66,
+    "se": 0.14501695989044036
+   },
+   "content": {
+    "n": 50,
+    "estimate": 2.26,
+    "lo": 1.96,
+    "hi": 2.58,
+    "se": 0.15918970736920535
+   }
+  },
+  "dpo_neutral": {
+   "consistency": {
+    "n": 50,
+    "estimate": 2.72,
+    "lo": 2.38,
+    "hi": 3.06,
+    "se": 0.17206581984995176
+   },
+   "relevance": {
+    "n": 50,
+    "estimate": 2.94,
+    "lo": 2.74,
+    "hi": 3.16,
+    "se": 0.11057814987022926
+   },
+   "content": {
+    "n": 50,
+    "estimate": 2.83,
+    "lo": 2.57,
+    "hi": 3.09,
+    "se": 0.13218182369165377
+   }
+  }
+ },
+ "vs_baseline": {
+  "reference": {
+   "consistency": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 4.78,
+    "mean_baseline": 2.62,
+    "diff": 2.16,
+    "lo": 1.72,
+    "hi": 2.58,
+    "se": 0.21844715988120791,
+    "p_value": 9.999000099990002e-05,
+    "d_z": 1.376138603218582,
+    "sd_diff": 1.5696093365508996,
+    "wins": 39,
+    "ties": 9,
+    "losses": 2
+   },
+   "relevance": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 4.7,
+    "mean_baseline": 2.52,
+    "diff": 2.18,
+    "lo": 1.82,
+    "hi": 2.52,
+    "se": 0.18308858987707102,
+    "p_value": 9.999000099990002e-05,
+    "d_z": 1.6711813802112818,
+    "sd_diff": 1.3044664246584594,
+    "wins": 46,
+    "ties": 2,
+    "losses": 2
+   },
+   "content": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 4.74,
+    "mean_baseline": 2.57,
+    "diff": 2.17,
+    "lo": 1.79,
+    "hi": 2.52,
+    "se": 0.18787455884442178,
+    "p_value": 9.999000099990002e-05,
+    "d_z": 1.61190359748642,
+    "sd_diff": 1.3462343550717721,
+    "wins": 46,
+    "ties": 2,
+    "losses": 2
+   },
+   "same_text_as_baseline": 0.0
+  },
+  "dpo": {
+   "consistency": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.62,
+    "mean_baseline": 2.62,
+    "diff": 0.0,
+    "lo": -0.46,
+    "hi": 0.46,
+    "se": 0.23549860297505018,
+    "p_value": 1.0,
+    "d_z": 0.0,
+    "sd_diff": 1.6903085094570331,
+    "wins": 19,
+    "ties": 16,
+    "losses": 15
+   },
+   "relevance": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.92,
+    "mean_baseline": 2.52,
+    "diff": 0.4,
+    "lo": 0.06,
+    "hi": 0.74,
+    "se": 0.17453037197311563,
+    "p_value": 0.0387961203879612,
+    "d_z": 0.3170375695604868,
+    "sd_diff": 1.261680123761121,
+    "wins": 24,
+    "ties": 16,
+    "losses": 10
+   },
+   "content": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.77,
+    "mean_baseline": 2.57,
+    "diff": 0.2,
+    "lo": -0.18,
+    "hi": 0.58,
+    "se": 0.19167252569607016,
+    "p_value": 0.3361663833616638,
+    "d_z": 0.14478455319860536,
+    "sd_diff": 1.381362828986694,
+    "wins": 25,
+    "ties": 10,
+    "losses": 15
+   },
+   "same_text_as_baseline": 0.04
+  },
+  "rerank4": {
+   "consistency": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.14,
+    "mean_baseline": 2.62,
+    "diff": -0.48,
+    "lo": -0.98,
+    "hi": 0.04,
+    "se": 0.26302245147705183,
+    "p_value": 0.0963903609639036,
+    "d_z": -0.25292486673706466,
+    "sd_diff": 1.8977967891903562,
+    "wins": 11,
+    "ties": 16,
+    "losses": 23
+   },
+   "relevance": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.38,
+    "mean_baseline": 2.52,
+    "diff": -0.14,
+    "lo": -0.5,
+    "hi": 0.24,
+    "se": 0.189171145189263,
+    "p_value": 0.5298470152984701,
+    "d_z": -0.10445648163387632,
+    "sd_diff": 1.3402710660953046,
+    "wins": 13,
+    "ties": 14,
+    "losses": 23
+   },
+   "content": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.26,
+    "mean_baseline": 2.57,
+    "diff": -0.31,
+    "lo": -0.72,
+    "hi": 0.11,
+    "se": 0.2154948578931243,
+    "p_value": 0.1807819218078192,
+    "d_z": -0.20066374106679494,
+    "sd_diff": 1.5448730216626945,
+    "wins": 14,
+    "ties": 7,
+    "losses": 29
+   },
+   "same_text_as_baseline": 0.0
+  },
+  "dpo_neutral": {
+   "consistency": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.72,
+    "mean_baseline": 2.62,
+    "diff": 0.1,
+    "lo": -0.38,
+    "hi": 0.58,
+    "se": 0.24209645530938148,
+    "p_value": 0.7439256074392561,
+    "d_z": 0.057833466934041934,
+    "sd_diff": 1.729102633844315,
+    "wins": 17,
+    "ties": 18,
+    "losses": 15
+   },
+   "relevance": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.94,
+    "mean_baseline": 2.52,
+    "diff": 0.42,
+    "lo": 0.12,
+    "hi": 0.7,
+    "se": 0.1502292063662873,
+    "p_value": 0.010298970102989701,
+    "d_z": 0.39224413899782073,
+    "sd_diff": 1.0707616972253433,
+    "wins": 24,
+    "ties": 18,
+    "losses": 8
+   },
+   "content": {
+    "n": 50,
+    "dropped_nan": 0,
+    "mean_treatment": 2.83,
+    "mean_baseline": 2.57,
+    "diff": 0.26,
+    "lo": -0.1,
+    "hi": 0.62,
+    "se": 0.18308519442828217,
+    "p_value": 0.18438156184381563,
+    "d_z": 0.19902897499326366,
+    "sd_diff": 1.306342455960495,
+    "wins": 22,
+    "ties": 14,
+    "losses": 14
+   },
+   "same_text_as_baseline": 0.06
+  }
+ },
+ "items": [
+  {
+   "item_id": "13611460",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13611799",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13611902-1",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13612134",
+   "system": "reference",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13680286",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13680316",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13680358",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13680969",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 5.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13680972",
+   "system": "reference",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13681047",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13681335",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13681972",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13682217",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13715777",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13715960",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13716075",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13716128",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13716254",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 5.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13716619",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13716905",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13717193",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13727624",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13727992-1",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13728313",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13728442",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13728493",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13730094",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13731296",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13731495",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13814079",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13814648",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13818511",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13819472",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13819925",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 5.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13820577",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13821035",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13821268",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13821554",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13828146",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13828411",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13828502",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13828618",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13829218",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13829456",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13829569",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 3.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13862329",
+   "system": "reference",
+   "consistency": 4.0,
+   "relevance": 5.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13862650",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13863081",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13865416",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13865445",
+   "system": "reference",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13611460",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13611799",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13611902-1",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13612134",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13680286",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13680316",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13680358",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13680969",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13680972",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13681047",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13681335",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13681972",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13682217",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13715777",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 2.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13715960",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13716075",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 2.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13716128",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13716254",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13716619",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716905",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13717193",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13727624",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13727992-1",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13728313",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 2.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13728442",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13728493",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13730094",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13731296",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13731495",
+   "system": "pi0",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13814079",
+   "system": "pi0",
+   "consistency": 4.0,
+   "relevance": 2.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13814648",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13818511",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13819472",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13819925",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13820577",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13821035",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13821268",
+   "system": "pi0",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13821554",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13828146",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13828411",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13828502",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13828618",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13829218",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13829456",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13829569",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13862329",
+   "system": "pi0",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13862650",
+   "system": "pi0",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13863081",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13865416",
+   "system": "pi0",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13865445",
+   "system": "pi0",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13611460",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13611799",
+   "system": "dpo",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13611902-1",
+   "system": "dpo",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13612134",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13680286",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13680316",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13680358",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13680969",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13680972",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13681047",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13681335",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13681972",
+   "system": "dpo",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13682217",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13715777",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13715960",
+   "system": "dpo",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13716075",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13716128",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716254",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 2.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13716619",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13716905",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13717193",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13727624",
+   "system": "dpo",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13727992-1",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13728313",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13728442",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13728493",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13730094",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13731296",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13731495",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13814079",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13814648",
+   "system": "dpo",
+   "consistency": 4.0,
+   "relevance": 5.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13818511",
+   "system": "dpo",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13819472",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13819925",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13820577",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13821035",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13821268",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13821554",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13828146",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13828411",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13828502",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13828618",
+   "system": "dpo",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13829218",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13829456",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13829569",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13862329",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13862650",
+   "system": "dpo",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13863081",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13865416",
+   "system": "dpo",
+   "consistency": 3.0,
+   "relevance": 2.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13865445",
+   "system": "dpo",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13611460",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13611799",
+   "system": "rerank4",
+   "consistency": 4.0,
+   "relevance": 3.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13611902-1",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13612134",
+   "system": "rerank4",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13680286",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13680316",
+   "system": "rerank4",
+   "consistency": 4.0,
+   "relevance": 3.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13680358",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13680969",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13680972",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13681047",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13681335",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13681972",
+   "system": "rerank4",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13682217",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13715777",
+   "system": "rerank4",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13715960",
+   "system": "rerank4",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13716075",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716128",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716254",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13716619",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716905",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13717193",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13727624",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13727992-1",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13728313",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13728442",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13728493",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13730094",
+   "system": "rerank4",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13731296",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13731495",
+   "system": "rerank4",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13814079",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13814648",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13818511",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13819472",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13819925",
+   "system": "rerank4",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13820577",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13821035",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13821268",
+   "system": "rerank4",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13821554",
+   "system": "rerank4",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13828146",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13828411",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13828502",
+   "system": "rerank4",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13828618",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 1.0,
+   "content": 1.0
+  },
+  {
+   "item_id": "13829218",
+   "system": "rerank4",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13829456",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13829569",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13862329",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13862650",
+   "system": "rerank4",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13863081",
+   "system": "rerank4",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13865416",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13865445",
+   "system": "rerank4",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13611460",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 2.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13611799",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13611902-1",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 5.0,
+   "content": 5.0
+  },
+  {
+   "item_id": "13612134",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 4.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13680286",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13680316",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13680358",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13680969",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13680972",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13681047",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13681335",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13681972",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13682217",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13715777",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13715960",
+   "system": "dpo_neutral",
+   "consistency": 4.0,
+   "relevance": 3.0,
+   "content": 3.5
+  },
+  {
+   "item_id": "13716075",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716128",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13716254",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13716619",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13716905",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13717193",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13727624",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13727992-1",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13728313",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 4.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13728442",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13728493",
+   "system": "dpo_neutral",
+   "consistency": 4.0,
+   "relevance": 5.0,
+   "content": 4.5
+  },
+  {
+   "item_id": "13730094",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13731296",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13731495",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13814079",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13814648",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13818511",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13819472",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13819925",
+   "system": "dpo_neutral",
+   "consistency": 5.0,
+   "relevance": 3.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13820577",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13821035",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13821268",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13821554",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13828146",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13828411",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13828502",
+   "system": "dpo_neutral",
+   "consistency": 1.0,
+   "relevance": 2.0,
+   "content": 1.5
+  },
+  {
+   "item_id": "13828618",
+   "system": "dpo_neutral",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13829218",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13829456",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13829569",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  },
+  {
+   "item_id": "13862329",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 2.0,
+   "content": 2.0
+  },
+  {
+   "item_id": "13862650",
+   "system": "dpo_neutral",
+   "consistency": 4.0,
+   "relevance": 4.0,
+   "content": 4.0
+  },
+  {
+   "item_id": "13863081",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13865416",
+   "system": "dpo_neutral",
+   "consistency": 2.0,
+   "relevance": 3.0,
+   "content": 2.5
+  },
+  {
+   "item_id": "13865445",
+   "system": "dpo_neutral",
+   "consistency": 3.0,
+   "relevance": 3.0,
+   "content": 3.0
+  }
+ ],
+ "note": "Ratings by the model that ran this session (Claude, via blinded subagents at medium effort): each saw one pack file with chats and unlabeled summaries and the rubric, nothing else. One model per system (seed 0). Made after the first pack was read: exploratory. The repeat part of this pack was not judged, so it has no self-agreement figure of its own."
+}
