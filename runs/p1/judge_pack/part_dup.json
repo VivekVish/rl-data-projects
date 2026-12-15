@@ -1,0 +1,516 @@
+{
+ "context": "Each chat is followed by nine summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"d07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "r00",
+   "chat": "Monica: How are you doing?\nGaia: I'm fine, mum.\nMonica: All good at the university?\nGaia: A lot of work, but all good.\nMonica: I guess you'll have a lot of exams this term\nGaia: 6\nGaia: But only one is really hard",
+   "summaries": [
+    {
+     "id": "r00-1",
+     "text": "Gaia has 6 exams this term at the university. Only one is hard."
+    },
+    {
+     "id": "r00-2",
+     "text": "Gaia has a lot of work at the university, she will have 6 exams this term."
+    },
+    {
+     "id": "r00-3",
+     "text": "Gaia has 6 exams this term. Only one of them is hard."
+    },
+    {
+     "id": "r00-4",
+     "text": "Gaia has 6 exams this term at the university. Only one of them is really hard."
+    },
+    {
+     "id": "r00-5",
+     "text": "Gaia is doing a lot of work at the university. She has 6 exams this term."
+    },
+    {
+     "id": "r00-6",
+     "text": "Gaia has 6 exams this term."
+    },
+    {
+     "id": "r00-7",
+     "text": "Gaia is doing fine at the university. She has 6 exams this term, but only one is hard."
+    },
+    {
+     "id": "r00-8",
+     "text": "Gaia has 6 exams this term at the university. Only one is hard."
+    },
+    {
+     "id": "r00-9",
+     "text": "Gaia has a lot of work at the university this term. She has 6 exams this term, one of them hard."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r01",
+   "chat": "Joanna: They are sending emails about Lewandowska.\nMerve: What happened?\nJoanna: <file_photo>\nMerve: Wooow!\nJoanna: She is hospitalized because she has measles.\nMerve: She had what?\nJoanna: Anyone who had contact with her within the last couple of days must get vaccinated.\nMerve: Luckily I didn't see her since the last semester...\nJoanna: I did, she is my thesis mentor :(\nMerve: What will you do?\nJoanna: They are organizing vaccinations in the main building from 17th until 19th.\nMerve: You have to go!\nJoanna: I know... And I just started working so I really don't have a lot of time.\nMerve: Come on, this is really important.\nJoanna: I will try to do it before work on 18th, hopefully I won't lose the entire day...",
+   "summaries": [
+    {
+     "id": "r01-1",
+     "text": "Lewandowska is hospitalized because she has measles. She has contact with her within the last couple of days. Joanna will try to do the vaccinations before work on 18th."
+    },
+    {
+     "id": "r01-2",
+     "text": "Lewandowska is hospitalized with measles. She is Joanna's thesis mentor. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to get vaccinated before work on 18th."
+    },
+    {
+     "id": "r01-3",
+     "text": "Joanna's thesis mentor is in hospital with measles. Anyone who had contact with her within the last couple of days must get vaccinated. Joanna will go to the vaccination clinic on the 18th before work."
+    },
+    {
+     "id": "r01-4",
+     "text": "Lewandowska is hospitalized because she has measles. Joanna is going to get vaccinations before work on the 18th."
+    },
+    {
+     "id": "r01-5",
+     "text": "Lewandowska is hospitalized because she has measles. Anyone who had contact with her within the last couple of days must get vaccinated. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to do it before work on 18th."
+    },
+    {
+     "id": "r01-6",
+     "text": "Lewandowska is hospitalized with measles. She is Joanna's thesis mentor. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to get vaccinated before work on 18th."
+    },
+    {
+     "id": "r01-7",
+     "text": "Lewandowska is in hospital with measles. Joanna will try to do it before work on 18th."
+    },
+    {
+     "id": "r01-8",
+     "text": "Lewandowska has measles. She is Joanna's thesis mentor. They are organizing vaccinations in the main building from 17th until 19th. Joanna will try to do it before work on 18th."
+    },
+    {
+     "id": "r01-9",
+     "text": "Lewandowska is hospitalized with measles. Anyone who had contact with her within the last couple of days must get vaccinated. Joanna's thesis mentor is her thesis mentor. They are organizing vaccinations in the main building from 17th until 19th."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r02",
+   "chat": "Jules: What does it mean?\nJules: <file_gif>\nDerek: Sorry, I was never good at memes\nJules: what a shame...\nJules: by the way, do we have class tomorrow?\nDerek: surely, it's friday after all\nJules: oops, someone misled me\nDerek: that's not nice",
+   "summaries": [
+    {
+     "id": "r02-1",
+     "text": "Jules misled Derek about their class tomorrow."
+    },
+    {
+     "id": "r02-2",
+     "text": "Jules and Derek don't have class tomorrow because someone lied about it being Friday."
+    },
+    {
+     "id": "r02-3",
+     "text": "Jules and Derek have a class tomorrow."
+    },
+    {
+     "id": "r02-4",
+     "text": "Jules and Derek don't have class tomorrow as it's Friday."
+    },
+    {
+     "id": "r02-5",
+     "text": "Jules and Derek don't have class tomorrow as it's Friday."
+    },
+    {
+     "id": "r02-6",
+     "text": "Jules and Derek don't have class tomorrow."
+    },
+    {
+     "id": "r02-7",
+     "text": "Jules is not happy with the fact that she has a class tomorrow."
+    },
+    {
+     "id": "r02-8",
+     "text": "Jules and Derek don't have class tomorrow."
+    },
+    {
+     "id": "r02-9",
+     "text": "Jules and Derek have datememe datememe on Friday."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r03",
+   "chat": "Hannah: Are you watching the game?\nJames: No I am head to work : (\nHannah: Oh okay",
+   "summaries": [
+    {
+     "id": "r03-1",
+     "text": "James is not watching the game and is going to work."
+    },
+    {
+     "id": "r03-2",
+     "text": "James is not watching the game."
+    },
+    {
+     "id": "r03-3",
+     "text": "James is not watching the game and is heading to work."
+    },
+    {
+     "id": "r03-4",
+     "text": "James is going to work, so he's not watching the game."
+    },
+    {
+     "id": "r03-5",
+     "text": "James is not watching the game. He is going to work."
+    },
+    {
+     "id": "r03-6",
+     "text": "James is going to work."
+    },
+    {
+     "id": "r03-7",
+     "text": "James is going to work."
+    },
+    {
+     "id": "r03-8",
+     "text": "James is going to work and won't be watching the game."
+    },
+    {
+     "id": "r03-9",
+     "text": "James is not watching the game. He is going to work."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r04",
+   "chat": "Rita: I need some info on you client.\nHelen: Which one?\nRita: Salvage Industries.\nHelen: Yeah? What do you need?\nRita: What's their major business.\nHelen: They are into waste disposal.\nRita: I thought so.\nRita: You think they are legit.\nHelen: What do you mean?!\nHelen: Of course, they are legit.\nRita: Got a favor to ask. Can you double check if they have no PR problems?\nHelen: I don't think so. But I'll check it for you.\nRita: You are a dear, Helen.\nHelen: I sure am:)",
+   "summaries": [
+    {
+     "id": "r04-1",
+     "text": "Rita needs some info on Helen's client Salvage Industries. They are into waste disposal."
+    },
+    {
+     "id": "r04-2",
+     "text": "Rita is looking for info on Helen's client, Salvage Industries. They are into waste disposal. Helen will check if they have no PR problems."
+    },
+    {
+     "id": "r04-3",
+     "text": "Rita needs some info on Helen's client Salvage Industries."
+    },
+    {
+     "id": "r04-4",
+     "text": "Helen will double check if Rita's client Salvage Industries is legit."
+    },
+    {
+     "id": "r04-5",
+     "text": "Helen will double check if Salvage Industries are legit and have no PR problems."
+    },
+    {
+     "id": "r04-6",
+     "text": "Rita wants to know more about Helen's client. Helen will double check if the company has no pr problems."
+    },
+    {
+     "id": "r04-7",
+     "text": "Rita needs information from Helen about Salvage Industries and their major business. Helen will double check if they have no PR problems."
+    },
+    {
+     "id": "r04-8",
+     "text": "Helen will check Salvage Industries' major business."
+    },
+    {
+     "id": "r04-9",
+     "text": "Rita wants to double check Salvage Industries' PR problems. Helen will check it for her."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r05",
+   "chat": "Peter: Did you hear what happened at school today?\nJack: No?\nPeter: There’s been kind of an emergency, gas leak or something.\nJack: Oh, I hope it’s nothing serious. Did they called fire units?\nPeter: Yep, three engines and ambulance. It turned out to be a drill.\nJack: It’s better this way than the other.",
+   "summaries": [
+    {
+     "id": "r05-1",
+     "text": "There was an emergency at school today, but it turned out to be a drill."
+    },
+    {
+     "id": "r05-2",
+     "text": "There was an emergency at school today. Three engines and ambulance came to help."
+    },
+    {
+     "id": "r05-3",
+     "text": "There was an emergency at school today, but it turned out to be a drill."
+    },
+    {
+     "id": "r05-4",
+     "text": "There was an emergency at school today. Three engines and ambulance came, but it was a drill."
+    },
+    {
+     "id": "r05-5",
+     "text": "There was an emergency at school today. Three engines and ambulance came. It turned out to be a drill."
+    },
+    {
+     "id": "r05-6",
+     "text": "There was an emergency at school today, but it was a drill. There were three engines and an ambulance."
+    },
+    {
+     "id": "r05-7",
+     "text": "There was an emergency at school today. Three engines and ambulance were called to the school."
+    },
+    {
+     "id": "r05-8",
+     "text": "There was an emergency at school today. Three engines and ambulance came, but it was a drill."
+    },
+    {
+     "id": "r05-9",
+     "text": "There was an emergency at school today. Three engines and ambulance came, but it was a drill."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r06",
+   "chat": "Priscilla: You're in a lot of trouble, Stuart\nStu: OMG, what did I do this time?\nPriscilla: I told you I needed the Microsoft Office software for my new laptop\nStu: Right, so? That's what I gave you on that disc\nPriscilla: No, you silly boy, your IT friend is and idiot\nStu: What did Alex do wrong?\nPriscilla: He just downloaded Open Office and some other programs and put them on a CD\nStu: Whaaaaatttt?\nPriscilla: That's what he did, maybe you should have checked\nStu: Damn\nPriscilla: Yeah, damn\nStu: I'll tell him\nPriscilla: No way, I just bought the software online\nStu: Oh\nPriscilla: If I ever tell you to make your friend Alex get me something, please shoot me in the foot\nStu: Ok... damn :(",
+   "summaries": [
+    {
+     "id": "r06-1",
+     "text": "Stu is in trouble because Alex downloaded Open Office and some other programs and put them on a CD. Priscilla bought the software online."
+    },
+    {
+     "id": "r06-2",
+     "text": "Priscilla needs the Microsoft Office software for her new laptop. Stu is not impressed with the software."
+    },
+    {
+     "id": "r06-3",
+     "text": "Priscilla told Stu that she needed the Microsoft Office software for her new laptop. Alex downloaded Open Office and some other programs and put them on a CD. Priscilla bought the software online."
+    },
+    {
+     "id": "r06-4",
+     "text": "Priscilla bought the Microsoft Office software for her new laptop online. Stu's IT friend Alex downloaded it and put it on a CD."
+    },
+    {
+     "id": "r06-5",
+     "text": "Alex downloaded open office and some other programs and put them on a cd."
+    },
+    {
+     "id": "r06-6",
+     "text": "Priscilla told Stu to get the Microsoft Office software for her new laptop. Stu used his IT friend Alex to download Open Office and some other programs and put them on a CD. Priscilla bought the software online."
+    },
+    {
+     "id": "r06-7",
+     "text": "Stu's IT friend Alex downloaded Open Office and some other programs and put them on a CD for Priscilla's new laptop. Stu didn't check. She bought the software online."
+    },
+    {
+     "id": "r06-8",
+     "text": "Stu gave Priscilla the Microsoft Office software for her new laptop, but Alex put it on a CD."
+    },
+    {
+     "id": "r06-9",
+     "text": "Priscilla bought MS Office software for her new laptop but Stu is not happy with it."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r07",
+   "chat": "Tom: Who's around?\nJack: Your dick!\nTom: Go fuck yourself Jack\nRobert: I'm not in town, sorry mate!",
+   "summaries": [
+    {
+     "id": "r07-1",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "r07-2",
+     "text": "Tom doesn't like Jack's dick. Robert is not in town."
+    },
+    {
+     "id": "r07-3",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "r07-4",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "r07-5",
+     "text": "Robert is not in town."
+    },
+    {
+     "id": "r07-6",
+     "text": "Robert is not in town, so he can't help Jack."
+    },
+    {
+     "id": "r07-7",
+     "text": "Robert is not in town, so Tom can't talk to Jack."
+    },
+    {
+     "id": "r07-8",
+     "text": "Robert is not in town, so he can't help Tom."
+    },
+    {
+     "id": "r07-9",
+     "text": "Robert is not in town."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r08",
+   "chat": "Josh: Stephen, I think you've accidentaly taken my notebook home\nStephen: wait lemme check\nStephen: nope, I don't see it anywhere\nJack: oh shit, I've got it xDDD I don't even know why\nJosh: xDDD ok, no problem, cool I know where it is\nJack: I'll bring it tomorow",
+   "summaries": [
+    {
+     "id": "r08-1",
+     "text": "Stephen took Josh's notebook. Jack will bring it to Stephen tomorrow."
+    },
+    {
+     "id": "r08-2",
+     "text": "Jack took Josh's notebook. Jack will bring it tomorrow."
+    },
+    {
+     "id": "r08-3",
+     "text": "Stephen didn't take Josh's notebook home. Jack found it and will bring it tomorrow."
+    },
+    {
+     "id": "r08-4",
+     "text": "Stephen took Josh's notebook home."
+    },
+    {
+     "id": "r08-5",
+     "text": "Stephen has taken Josh's notebook home. He will bring it tomorrow."
+    },
+    {
+     "id": "r08-6",
+     "text": "Josh thinks Stephen took his notebook home. Jack has it. He will bring it tomorrow."
+    },
+    {
+     "id": "r08-7",
+     "text": "Josh thinks Stephen has taken his notebook. Jack will bring it to Stephen tomorrow."
+    },
+    {
+     "id": "r08-8",
+     "text": "Stephen has taken Josh's notebook. Jack will bring it tomorrow."
+    },
+    {
+     "id": "r08-9",
+     "text": "Josh thinks Stephen took his notebook home. Jack will bring it tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r09",
+   "chat": "Kamden: Hey!\nMckinley: Hi!\nKamden: I haven't seen you in a while - i've mostly been off social media. Maybe you'll let me have a little peek?\nMckinley: You aren't on fb anymore?\nKamden: I use chat on fb. I'm not big on social media use\nMckinley: Hmm...\nKamden: It helps me keep up with good friends\nMckinley: But you always can open it and check my photos lol\nMckinley: Yeah I use fb mostly to keep contact with people\nKamden: It's true. But I guess it would be more enticing to get it from you. 😏 Yeah it's my main reason. But I spend zero time therecc\nMckinley: Lol I'm not a phone selfie person\nKamden: Thats a shame. Lol\nMckinley: Lol",
+   "summaries": [
+    {
+     "id": "r09-1",
+     "text": "Kamden doesn't use social media as much as he used to."
+    },
+    {
+     "id": "r09-2",
+     "text": "Kamden hasn't seen Mckinley in a while because he's been off social media. Kamden uses chat on Facebook to keep in touch with his friends. He doesn't spend much time on Facebook."
+    },
+    {
+     "id": "r09-3",
+     "text": "Kamden hasn't seen Mckinley in a while. Kamden uses chat on Facebook to keep up with good friends. Mck inley uses Facebook mostly to keep in touch with people."
+    },
+    {
+     "id": "r09-4",
+     "text": "Kamden uses chat on Facebook to keep up with his friends. Mckinley uses Facebook mostly to keep in contact with people."
+    },
+    {
+     "id": "r09-5",
+     "text": "Kamden is not a great fan of social media. He uses chat to keep up with good friends. Mckinley doesn't like to take selfies."
+    },
+    {
+     "id": "r09-6",
+     "text": "Kamden and Mckinley haven't seen each other for a while. Mckinley uses Facebook to keep in touch with friends."
+    },
+    {
+     "id": "r09-7",
+     "text": "Kamden uses chat on Facebook to keep up with good friends. Mckinley uses Facebook mostly to keep in touch with people."
+    },
+    {
+     "id": "r09-8",
+     "text": "Kamden uses chat on Facebook to keep up with good friends. Mckinley is not a phone selfie person."
+    },
+    {
+     "id": "r09-9",
+     "text": "Kamden uses chat on fb to keep up with good friends. Mckinley uses Facebook too, which helps to keep contact with friends."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r10",
+   "chat": "Oli: Theres a car accident\nKatie: Where?\nOli: On circle drive\nOli: I tried to get to the Circle Mall\nKatie: Oh no\nPavel: Its on the news now\nPavel: Theres no deaths\nKatie: Thank god 👼",
+   "summaries": [
+    {
+     "id": "r10-1",
+     "text": "There was a car accident on circle drive. There were no deaths."
+    },
+    {
+     "id": "r10-2",
+     "text": "There was a car accident on circle drive, Oli tried to get to the Circle Mall. There are no casualties."
+    },
+    {
+     "id": "r10-3",
+     "text": "There was a car accident on Circle Drive. There were no deaths."
+    },
+    {
+     "id": "r10-4",
+     "text": "There were no deaths in a car accident on Circle Drive."
+    },
+    {
+     "id": "r10-5",
+     "text": "There was a car accident on circle drive. There were no deaths."
+    },
+    {
+     "id": "r10-6",
+     "text": "Oli tried to get to the Circle Mall, but there was a car accident on Circle Drive."
+    },
+    {
+     "id": "r10-7",
+     "text": "There was a car accident on Circle Drive. There were no deaths."
+    },
+    {
+     "id": "r10-8",
+     "text": "There is a car accident on Circle Drive."
+    },
+    {
+     "id": "r10-9",
+     "text": "There was a car accident at Circle Mall. There were no deaths."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r11",
+   "chat": "Dave: Hey, is Nicky still at your place? Her phone is off\nSam: She just left\nDave: Thanks!",
+   "summaries": [
+    {
+     "id": "r11-1",
+     "text": "Nicky is at Sam's place. Her phone is off."
+    },
+    {
+     "id": "r11-2",
+     "text": "Nicky has just left Sam's place."
+    },
+    {
+     "id": "r11-3",
+     "text": "Nicky has just left Dave's place."
+    },
+    {
+     "id": "r11-4",
+     "text": "Nicky has just left Sam's place."
+    },
+    {
+     "id": "r11-5",
+     "text": "Nicky has just left Dave's place."
+    },
+    {
+     "id": "r11-6",
+     "text": "Nicky just left her phone at Dave's place."
+    },
+    {
+     "id": "r11-7",
+     "text": "Nicky just left Dave's place. Her phone is off."
+    },
+    {
+     "id": "r11-8",
+     "text": "Nicky's phone is off."
+    },
+    {
+     "id": "r11-9",
+     "text": "Nicky has just left Sam's place. Nicky is not at Dave's place."
+    }
+   ]
+  }
+ ]
+}

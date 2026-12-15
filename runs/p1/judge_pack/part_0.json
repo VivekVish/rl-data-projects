@@ -1,0 +1,1062 @@
+{
+ "context": "Each chat is followed by nine summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"d07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "d00",
+   "chat": "Monica: How are you doing?\nGaia: I'm fine, mum.\nMonica: All good at the university?\nGaia: A lot of work, but all good.\nMonica: I guess you'll have a lot of exams this term\nGaia: 6\nGaia: But only one is really hard",
+   "summaries": [
+    {
+     "id": "d00-1",
+     "text": "Gaia is doing a lot of work at the university. She has 6 exams this term."
+    },
+    {
+     "id": "d00-2",
+     "text": "Gaia has a lot of work at the university this term. She has 6 exams this term, one of them hard."
+    },
+    {
+     "id": "d00-3",
+     "text": "Gaia has 6 exams this term. Only one of them is hard."
+    },
+    {
+     "id": "d00-4",
+     "text": "Gaia has a lot of work at the university, she will have 6 exams this term."
+    },
+    {
+     "id": "d00-5",
+     "text": "Gaia has 6 exams this term at the university. Only one is hard."
+    },
+    {
+     "id": "d00-6",
+     "text": "Gaia has 6 exams this term at the university. Only one of them is really hard."
+    },
+    {
+     "id": "d00-7",
+     "text": "Gaia is doing fine at the university. She has 6 exams this term, but only one is hard."
+    },
+    {
+     "id": "d00-8",
+     "text": "Gaia has 6 exams this term."
+    },
+    {
+     "id": "d00-9",
+     "text": "Gaia has 6 exams this term at the university. Only one is hard."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d02",
+   "chat": "Jules: What does it mean?\nJules: <file_gif>\nDerek: Sorry, I was never good at memes\nJules: what a shame...\nJules: by the way, do we have class tomorrow?\nDerek: surely, it's friday after all\nJules: oops, someone misled me\nDerek: that's not nice",
+   "summaries": [
+    {
+     "id": "d02-1",
+     "text": "Jules is not happy with the fact that she has a class tomorrow."
+    },
+    {
+     "id": "d02-2",
+     "text": "Jules misled Derek about their class tomorrow."
+    },
+    {
+     "id": "d02-3",
+     "text": "Jules and Derek don't have class tomorrow as it's Friday."
+    },
+    {
+     "id": "d02-4",
+     "text": "Jules and Derek don't have class tomorrow."
+    },
+    {
+     "id": "d02-5",
+     "text": "Jules and Derek have a class tomorrow."
+    },
+    {
+     "id": "d02-6",
+     "text": "Jules and Derek have datememe datememe on Friday."
+    },
+    {
+     "id": "d02-7",
+     "text": "Jules and Derek don't have class tomorrow."
+    },
+    {
+     "id": "d02-8",
+     "text": "Jules and Derek don't have class tomorrow because someone lied about it being Friday."
+    },
+    {
+     "id": "d02-9",
+     "text": "Jules and Derek don't have class tomorrow as it's Friday."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d04",
+   "chat": "Rita: I need some info on you client.\nHelen: Which one?\nRita: Salvage Industries.\nHelen: Yeah? What do you need?\nRita: What's their major business.\nHelen: They are into waste disposal.\nRita: I thought so.\nRita: You think they are legit.\nHelen: What do you mean?!\nHelen: Of course, they are legit.\nRita: Got a favor to ask. Can you double check if they have no PR problems?\nHelen: I don't think so. But I'll check it for you.\nRita: You are a dear, Helen.\nHelen: I sure am:)",
+   "summaries": [
+    {
+     "id": "d04-1",
+     "text": "Rita wants to double check Salvage Industries' PR problems. Helen will check it for her."
+    },
+    {
+     "id": "d04-2",
+     "text": "Rita needs some info on Helen's client Salvage Industries."
+    },
+    {
+     "id": "d04-3",
+     "text": "Helen will check Salvage Industries' major business."
+    },
+    {
+     "id": "d04-4",
+     "text": "Rita needs some info on Helen's client Salvage Industries. They are into waste disposal."
+    },
+    {
+     "id": "d04-5",
+     "text": "Rita is looking for info on Helen's client, Salvage Industries. They are into waste disposal. Helen will check if they have no PR problems."
+    },
+    {
+     "id": "d04-6",
+     "text": "Rita wants to know more about Helen's client. Helen will double check if the company has no pr problems."
+    },
+    {
+     "id": "d04-7",
+     "text": "Helen will double check if Salvage Industries are legit and have no PR problems."
+    },
+    {
+     "id": "d04-8",
+     "text": "Helen will double check if Rita's client Salvage Industries is legit."
+    },
+    {
+     "id": "d04-9",
+     "text": "Rita needs information from Helen about Salvage Industries and their major business. Helen will double check if they have no PR problems."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d06",
+   "chat": "Priscilla: You're in a lot of trouble, Stuart\nStu: OMG, what did I do this time?\nPriscilla: I told you I needed the Microsoft Office software for my new laptop\nStu: Right, so? That's what I gave you on that disc\nPriscilla: No, you silly boy, your IT friend is and idiot\nStu: What did Alex do wrong?\nPriscilla: He just downloaded Open Office and some other programs and put them on a CD\nStu: Whaaaaatttt?\nPriscilla: That's what he did, maybe you should have checked\nStu: Damn\nPriscilla: Yeah, damn\nStu: I'll tell him\nPriscilla: No way, I just bought the software online\nStu: Oh\nPriscilla: If I ever tell you to make your friend Alex get me something, please shoot me in the foot\nStu: Ok... damn :(",
+   "summaries": [
+    {
+     "id": "d06-1",
+     "text": "Stu gave Priscilla the Microsoft Office software for her new laptop, but Alex put it on a CD."
+    },
+    {
+     "id": "d06-2",
+     "text": "Priscilla bought the Microsoft Office software for her new laptop online. Stu's IT friend Alex downloaded it and put it on a CD."
+    },
+    {
+     "id": "d06-3",
+     "text": "Stu's IT friend Alex downloaded Open Office and some other programs and put them on a CD for Priscilla's new laptop. Stu didn't check. She bought the software online."
+    },
+    {
+     "id": "d06-4",
+     "text": "Priscilla bought MS Office software for her new laptop but Stu is not happy with it."
+    },
+    {
+     "id": "d06-5",
+     "text": "Priscilla told Stu that she needed the Microsoft Office software for her new laptop. Alex downloaded Open Office and some other programs and put them on a CD. Priscilla bought the software online."
+    },
+    {
+     "id": "d06-6",
+     "text": "Priscilla needs the Microsoft Office software for her new laptop. Stu is not impressed with the software."
+    },
+    {
+     "id": "d06-7",
+     "text": "Stu is in trouble because Alex downloaded Open Office and some other programs and put them on a CD. Priscilla bought the software online."
+    },
+    {
+     "id": "d06-8",
+     "text": "Priscilla told Stu to get the Microsoft Office software for her new laptop. Stu used his IT friend Alex to download Open Office and some other programs and put them on a CD. Priscilla bought the software online."
+    },
+    {
+     "id": "d06-9",
+     "text": "Alex downloaded open office and some other programs and put them on a cd."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d08",
+   "chat": "Josh: Stephen, I think you've accidentaly taken my notebook home\nStephen: wait lemme check\nStephen: nope, I don't see it anywhere\nJack: oh shit, I've got it xDDD I don't even know why\nJosh: xDDD ok, no problem, cool I know where it is\nJack: I'll bring it tomorow",
+   "summaries": [
+    {
+     "id": "d08-1",
+     "text": "Josh thinks Stephen took his notebook home. Jack has it. He will bring it tomorrow."
+    },
+    {
+     "id": "d08-2",
+     "text": "Stephen took Josh's notebook. Jack will bring it to Stephen tomorrow."
+    },
+    {
+     "id": "d08-3",
+     "text": "Stephen took Josh's notebook home."
+    },
+    {
+     "id": "d08-4",
+     "text": "Josh thinks Stephen took his notebook home. Jack will bring it tomorrow."
+    },
+    {
+     "id": "d08-5",
+     "text": "Jack took Josh's notebook. Jack will bring it tomorrow."
+    },
+    {
+     "id": "d08-6",
+     "text": "Stephen has taken Josh's notebook home. He will bring it tomorrow."
+    },
+    {
+     "id": "d08-7",
+     "text": "Josh thinks Stephen has taken his notebook. Jack will bring it to Stephen tomorrow."
+    },
+    {
+     "id": "d08-8",
+     "text": "Stephen didn't take Josh's notebook home. Jack found it and will bring it tomorrow."
+    },
+    {
+     "id": "d08-9",
+     "text": "Stephen has taken Josh's notebook. Jack will bring it tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d10",
+   "chat": "Oli: Theres a car accident\nKatie: Where?\nOli: On circle drive\nOli: I tried to get to the Circle Mall\nKatie: Oh no\nPavel: Its on the news now\nPavel: Theres no deaths\nKatie: Thank god 👼",
+   "summaries": [
+    {
+     "id": "d10-1",
+     "text": "There was a car accident on circle drive, Oli tried to get to the Circle Mall. There are no casualties."
+    },
+    {
+     "id": "d10-2",
+     "text": "There was a car accident on circle drive. There were no deaths."
+    },
+    {
+     "id": "d10-3",
+     "text": "There is a car accident on Circle Drive."
+    },
+    {
+     "id": "d10-4",
+     "text": "Oli tried to get to the Circle Mall, but there was a car accident on Circle Drive."
+    },
+    {
+     "id": "d10-5",
+     "text": "There was a car accident on circle drive. There were no deaths."
+    },
+    {
+     "id": "d10-6",
+     "text": "There was a car accident on Circle Drive. There were no deaths."
+    },
+    {
+     "id": "d10-7",
+     "text": "There was a car accident on Circle Drive. There were no deaths."
+    },
+    {
+     "id": "d10-8",
+     "text": "There was a car accident at Circle Mall. There were no deaths."
+    },
+    {
+     "id": "d10-9",
+     "text": "There were no deaths in a car accident on Circle Drive."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d12",
+   "chat": "Bob: you bitch... why you called Sarah?\nJill: because i want to.. who are you question me?\nBob: try whatever you can bitch you cant get me back\nJill: huh? excuse me i dont want you back so just fuck off\nBob: really then why your calling my girlfriend and sending her our pictures..\nJill: its just that i hate you and i dont want you to be happy :haha:\nBob: really bitch ? but u told her she cannot snatch me from you?\nJill: yesss! its fun to hurt her\nBob: i cant believe i was living with a bitch like you\nJill: oh yes and you would have lived if i wouldnt have kicked you out\nBob: What? huh! i left you.. dont remember you were begging me to love you not to leave you?\nJill: whatever.. i am glad i could make you angry and hurt you\nBob: ok thank you dear :)\nJill: thank you?\nBob: yes for saying all this, this is Sarah and all is good now... better luck next time?\nJill: get lost,",
+   "summaries": [
+    {
+     "id": "d12-1",
+     "text": "Jill called her girlfriend and sent her pictures. Jill kicked Bob out."
+    },
+    {
+     "id": "d12-2",
+     "text": "Bob is angry at Jill for calling Sarah's girlfriend and sending her their pictures. Jill is glad Bob left her."
+    },
+    {
+     "id": "d12-3",
+     "text": "Jill called her girlfriend Sarah and told her she cannot snatch Bob from her."
+    },
+    {
+     "id": "d12-4",
+     "text": "Jill called Bob's girlfriend and sent her their pictures."
+    },
+    {
+     "id": "d12-5",
+     "text": "Jill called Bob's girlfriend and sent her their pictures. She wants to break up with him. Bob kicked her out."
+    },
+    {
+     "id": "d12-6",
+     "text": "Jill called her girlfriend and sent her Bob's pictures. Bob was living with Jill and she kicked him out."
+    },
+    {
+     "id": "d12-7",
+     "text": "Jill called Bob's girlfriend Sarah and sent her their pictures. Bob was living with her when Jill left him."
+    },
+    {
+     "id": "d12-8",
+     "text": "Jill called Sarah because she hates Bob and wants to get him back."
+    },
+    {
+     "id": "d12-9",
+     "text": "Jill is angry at Bob for calling her girlfriend and sending her pictures. Bob is angry with her."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d14",
+   "chat": "Marek: bro, check this out\nMarek: <file_picture>\nAdam: whoa, that's some fine piece of ass\nAdam: where did you find it?\nMarek: that's the best part\nMarek: I didn't find it\nMarek: I made it in she shopping mall, on the escalator!\nAdam: ? what?\nMarek: pretty cool, isn't it\nAdam: dude, that's creppy\nAdam: one thing is to send me pic of nice ass, it's always appreciated\nAdam: but another is to walk around and take pictures on your own\nAdam: like some creep\nAdam: think about it, she might have been someone's sister or daughter\nMarek: dude\nMarek: this is some guy's ass\nMarek: I'm a gay, remember?\nAdam: shit",
+   "summaries": [
+    {
+     "id": "d14-1",
+     "text": "Marek found a picture of an attractive girl he met in a shopping mall."
+    },
+    {
+     "id": "d14-2",
+     "text": "Marek sent Adam a picture of an ass he found on the escalator in a shopping mall."
+    },
+    {
+     "id": "d14-3",
+     "text": "Marek took a picture of a woman on the escalator in a shopping mall."
+    },
+    {
+     "id": "d14-4",
+     "text": "Marek sent Adam a picture of his ass. He found it on the escalator."
+    },
+    {
+     "id": "d14-5",
+     "text": "Marek found a picture of a girl on the escalator in a shopping mall."
+    },
+    {
+     "id": "d14-6",
+     "text": "Marek sent Adam a picture of his girlfriend's ass on the escalator in the shopping mall. Adam doesn't like it."
+    },
+    {
+     "id": "d14-7",
+     "text": "Marek found a photo of a gay woman on the escalator in a shopping mall."
+    },
+    {
+     "id": "d14-8",
+     "text": "Marek sent Adam a picture of his ass. Marek found it on the escalator in a shopping mall. Adam is not impressed."
+    },
+    {
+     "id": "d14-9",
+     "text": "Marek sent Adam a picture of a nice ass. Marek found it in a shopping mall on the escalator."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d16",
+   "chat": "Baron: What's up.\nBaron: there is a match next week.\nGabriel: Hey, our tutor wanted to join us\nBaron: Sign on the calendar\nGavin: link please?\nBaron: <file_other>\nGavin: let's add people from our group\nGabriel: good idea",
+   "summaries": [
+    {
+     "id": "d16-1",
+     "text": "Baron, Gabriel and Gavin are going to add people from their group to the calendar for the match next week."
+    },
+    {
+     "id": "d16-2",
+     "text": "Baron, Gabriel and Gavin are going to add people from their group to the match next week."
+    },
+    {
+     "id": "d16-3",
+     "text": "There is a match next week. Baron, Gabriel and Gavin will add people from their group to the calendar."
+    },
+    {
+     "id": "d16-4",
+     "text": "Baron, Gabriel and Gavin are going to sign up for the match next week."
+    },
+    {
+     "id": "d16-5",
+     "text": "Baron, Gabriel and Gavin are going to a match next week."
+    },
+    {
+     "id": "d16-6",
+     "text": "Baron, Gabriel and Gavin will add people from their group to the match next week."
+    },
+    {
+     "id": "d16-7",
+     "text": "There is a football match next week. Their tutor wanted to join them."
+    },
+    {
+     "id": "d16-8",
+     "text": "Baron, Gabriel and Gavin are going to a match next week. Their tutor will join them."
+    },
+    {
+     "id": "d16-9",
+     "text": "Baron, Gabriel and Gavin are going to a match next week. Baron sends a link to the group."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d18",
+   "chat": "Marty: Hiya, I have a favour to ask... can you pick up Marcel from school?\nChristine: Sure, you ok?\nMarty: Not really, I think I have sprained my ankle...\nChristine: Oh no, have you seen see a doctor?\nMarty: I was gonna see how it went today and might go tomorrow...\nChristine: Are you sure? I'm happy to take you now if you want?\nMarty: Nah, it can wait, that'll leave us in trouble with the kids...\nChristine: OK, I'll pick up Marcel then.\nChristine: Do you need anything from the shops or something?\nMarty: No we are good thanks. we'll have pizza night, Marcel can sort us out...\nChristine: I'm on a late shift tomorrow, shall I take Marcel in tomorrow morning? I'll take you to the doctor afterwards if you want?\nMarty: That would be awesome, thank you for your help...\nChristine: No problem, you'll have to call the school though.\nMarty: Good one, will do that now...\nChristine: See you around 4.\nMarty: Thank you so much!",
+   "summaries": [
+    {
+     "id": "d18-1",
+     "text": "Marty has sprained his ankle. Christine will pick up Marcel from school at 4. She will take him to the doctor tomorrow morning."
+    },
+    {
+     "id": "d18-2",
+     "text": "Marty has sprained his ankle. Christine will pick up Marcel from school tomorrow morning. She will take him to the doctor."
+    },
+    {
+     "id": "d18-3",
+     "text": "Marty has sprained his ankle. Christine will pick up Marcel from school and take him to the doctor tomorrow morning."
+    },
+    {
+     "id": "d18-4",
+     "text": "Christine will pick up Marcel from school because Marty has sprained his ankle."
+    },
+    {
+     "id": "d18-5",
+     "text": "Marty has sprained his ankle. Christine will pick up Marcel from school and will take him to the doctor tomorrow morning."
+    },
+    {
+     "id": "d18-6",
+     "text": "Christine will pick up Marcel from school and take him to the doctor tomorrow morning."
+    },
+    {
+     "id": "d18-7",
+     "text": "Christine will pick up Marcel from school tomorrow morning. Marty thinks he has sprained his ankle. Christine will take the kids to the doctor. Marty and Christine will have pizza night tomorrow. Christine will take Marcel to the doctor."
+    },
+    {
+     "id": "d18-8",
+     "text": "Marty has sprained his ankle. Christine will pick up Marcel from school and take him to the doctor tomorrow morning."
+    },
+    {
+     "id": "d18-9",
+     "text": "Marty has sprained his ankle. Christine will pick up Marcel from school and take him to the doctor. Christine will take him to the doctor tomorrow morning. Christine will call the school. Christine and Marty will see each other around 4."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d20",
+   "chat": "Martha: how do you feel about minimalism?\nJake: I used to think it's total bullshit\nJake: like, it's still about spending\nJake: but it's about shifting the paradigm from buying cheap to buying expensive stuff\nMartha: if expensive lives longer, ofc\nJake: right\nMartha: I'm asking because I just saw this documentary about minimalism gurus\nMartha: and I felt mixed about it\nJake: I think it's a good idea to buy things that will serve you longer\nJake: but it's so difficult to be mindful about everything you buy\nMartha: I feel there are so many conflicting priorities when it comes to shopping\nMartha: if you want to buy durable stuff you usually pick brands you know, big brands\nMartha: and then it might not be fair trade product\nJake: take leather for example\nJake: if it's ecological it's cruelty free but it has higher carbon footprint than leather\nMartha: huh\nJake: so your values clash all the time when you shop\nMartha: :(",
+   "summaries": [
+    {
+     "id": "d20-1",
+     "text": "Martha saw a documentary about minimalism. Jake thinks it's a good idea to buy things that will serve you longer, but it's difficult to be mindful about everything you buy."
+    },
+    {
+     "id": "d20-2",
+     "text": "Martha saw a documentary about minimalism gurus. Jake thinks it's a good idea to buy things that will serve you longer. Martha feels it's difficult to be mindful about everything you buy."
+    },
+    {
+     "id": "d20-3",
+     "text": "Martha saw a documentary about minimalism gurus. She feels mixed about it."
+    },
+    {
+     "id": "d20-4",
+     "text": "Jake thinks minimalism is a good idea but Martha thinks it's about spending. Martha and Jake have different priorities when it comes to shopping."
+    },
+    {
+     "id": "d20-5",
+     "text": "Martha saw a documentary about minimalism gurus. Jake thinks it's a good idea to buy things that will serve you longer."
+    },
+    {
+     "id": "d20-6",
+     "text": "Jake and Martha are discussing minimalism. Martha saw a documentary about minimalism. Jake thinks it's a good idea to buy something that will serve you longer."
+    },
+    {
+     "id": "d20-7",
+     "text": "According to Jake, minimalism is about buying expensive things that will last longer."
+    },
+    {
+     "id": "d20-8",
+     "text": "Jake thinks minimalism is a good idea but Martha feels mixed about it."
+    },
+    {
+     "id": "d20-9",
+     "text": "Martha saw a documentary about minimalism. Jake thinks it's a good idea to buy things that will serve you longer, but it's difficult to be mindful about everything you buy. There are conflicting priorities when it comes to shopping."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d22",
+   "chat": "Stefano: Hi, Josie!\nJosie: Ciao, Stefano!\nStefano: So, what about Foucault's Pendulum? Do you like it?\nJosie: It's... weird. Was it really written by an Italian guy? It's so... nerdy.\nStefano: Oh well, in a sense Eco was the king of nerds. And, you know, not all Italian books are about pizza, mafia and mandolino. :P\nJosie: Yes, I know... I should try and read one of his novels in the original, but I'm not sure my level of Italian is adequate.\nStefano: The Name of the Rose is really difficult for a foreign speaker of Italian, you know.\nJosie: And what about Foucault's Pendulum?\nStefano: Well, it's set in the 1980s, so the language is definitely more comprehensible. The content, however, is just as complicated as in the other novel.\nJosie: Btw, I read Salman Rushdie's review of Pendulum, published in the 80s.\nStefano: Really? What did he say?\nJosie: He hated it and said that it's not a novel, but rather a computer game.\nStefano: What? Rotfl!\nJosie: That's what Salman said...\nStefano: Oh well, de gustipus non est disputandum...\nJosie: De gustiBus!\nStefano: I know, it was a typo!\nJosie: Disgusting pus!\nStefano: Hahaha.\nJosie: Yuk! That's so creepy.\nStefano: You're the one who said it!\nJosie: I know. ;)",
+   "summaries": [
+    {
+     "id": "d22-1",
+     "text": "Josie doesn't know much Italian and doesn't like Eco's Pendulum. Stefano thinks it's more comprehensible in the 1980s, but the content is as complicated as in the other novel."
+    },
+    {
+     "id": "d22-2",
+     "text": "Josie doesn't like Eco's Foucault's Pendulum. She read Salman Rushdie's review of Pendulum and he hated it."
+    },
+    {
+     "id": "d22-3",
+     "text": "Stefano and Josie are discussing Eco's Foucault's Pendulum and The Name of the Rose."
+    },
+    {
+     "id": "d22-4",
+     "text": "Josie doesn't like Eco's Pendulum. Stefano thinks it's weird. Salman Rushdie hated Pendulum and said that it's not a novel, but rather a computer game."
+    },
+    {
+     "id": "d22-5",
+     "text": "Josie doesn't like Foucault's Pendulum, because it is set in the 1980s and the language is very complicated. Salman Rushdie's review of Penduca, published in the 80s."
+    },
+    {
+     "id": "d22-6",
+     "text": "Stefano and Josie discuss Foucault's Pendulum and Eco's other novels."
+    },
+    {
+     "id": "d22-7",
+     "text": "Stefano recommends Josie Foucault's Pendulum to read. Josie read Salman Rushdie's review of Pendulum."
+    },
+    {
+     "id": "d22-8",
+     "text": "Stefano and Josie are discussing Eco's novels. Stefano likes The Name of the Rose and Foucault's Pendulum. Josie read Salman Rushdie's review of Pendulum in the 80s."
+    },
+    {
+     "id": "d22-9",
+     "text": "Josie doesn't like Fiasco's pendulum. Stefano thinks that Eco was the king of nerds. Josie read \"Pendulum\" by Fiasco. Josie read Salman Rushdie's review of Pendulum."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d24",
+   "chat": "Caroline: I think his mother doesn't like me...;-( :-(\nKate: how come??\nCaroline: I just see it in her eyes...\nKate: any example?\nCaroline: I just feel it...\nCaroline: hard to give any example.\nCaroline: I'm his first gf and she's jelous...\nKate: what??? u r his first gf??\nKate: how old is he??? o_O ???\nCaroline: 26 but he's a nerd.\nCaroline: he used to spend all the time at home..\nKate: so he lives at home with mummy?? LOL\nCaroline: yeah.. mummy and gramma\nKate: fuck, really??\nKate: and u think he's normal?\nCaroline: he's an introvert...\nCaroline: it's a big house..\nKate: but has he ever lived somewhere else?\nKate: u know shared flat, erasmus?\nCaroline: nope...\nKate: he's really weird..\nCaroline: he's just a nerd, but v.intelligent!\nCaroline: w8 , he's writing sth, will text u l8er.\nKate: ok",
+   "summaries": [
+    {
+     "id": "d24-1",
+     "text": "Caroline's first boyfriend is 26. He lives at home with his mother and gramma. He's an introvert."
+    },
+    {
+     "id": "d24-2",
+     "text": "Caroline thinks his mother doesn't like her. Caroline is his first gf and she's jelous. He is 26 and lives at home with his mother and gramma. He's an introvert."
+    },
+    {
+     "id": "d24-3",
+     "text": "Kate's first boyfriend is 26 and his mother doesn't like her. He used to spend all the time at home with his mother and gramma. He is an introvert."
+    },
+    {
+     "id": "d24-4",
+     "text": "Caroline thinks her boyfriend's mother doesn't like her. Caroline is his first gf and she's jelous. He's 26 and lives at home with his mother and gramma. He is an introvert."
+    },
+    {
+     "id": "d24-5",
+     "text": "Caroline's boyfriend's mother doesn't like her. He is 26 and lives at home with his mum and gramma."
+    },
+    {
+     "id": "d24-6",
+     "text": "Caroline thinks his mother doesn't like her. Caroline is his first girlfriend. He's 26 and he used to spend all the time at home with his mum and gramma."
+    },
+    {
+     "id": "d24-7",
+     "text": "Caroline's boyfriend is a nerd and he lives at home with his mummy and gramma. He's 26 and has a big house and he's an introvert."
+    },
+    {
+     "id": "d24-8",
+     "text": "Caroline thinks his mother doesn't like her. Caroline is his first girlfriend and she's jelous. He is 26 and lives at home with his mum and gramma."
+    },
+    {
+     "id": "d24-9",
+     "text": "Caroline thinks his first boyfriend doesn't like her. His first girlfriend is 26 and he's an introvert. He doesn's know his flat, Erasmus, because he will text Kate soon."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d26",
+   "chat": "Adam: hi Mum!\nHannah: Hello, ready for your flight?\nAdam: yes, just finished packing\nAdam: can you remind Dad that the plane was rescheduled and will arrive one hour later?\nAdam: there's no point for him to wait that long at the airport\nHannah: Sure, I will.\nHannah: Do you want anything special for dinner tomorrow?\nAdam: nah, I'm fine with anything you'll prepare\nAdam: especially if you compare it to what I'm eating on a daily basis :)\nHannah: Alright.\nHannah: Can't wait to see you!\nAdam: I'll be there in less than 24 hours :)\nAdam: I'm sure you can wait\nHannah: It's been half a year since your last visit, so don't be surprised!\nAdam: I'm not\nAdam: I miss you all as well\nAdam: see you tomorrow!\nHannah: Bye! Have a safe flight!",
+   "summaries": [
+    {
+     "id": "d26-1",
+     "text": "Adam's flight has been rescheduled and he will arrive one hour later. Hannah will remind Dad to wait for him at the airport. Adam will be there in less than 24 hours. It's been half a year since his last visit."
+    },
+    {
+     "id": "d26-2",
+     "text": "Adam's plane was rescheduled and he will arrive one hour later. Hannah will prepare food for dinner tomorrow."
+    },
+    {
+     "id": "d26-3",
+     "text": "Adam will be back home in less than 24 hours. He will be with Hannah and her family."
+    },
+    {
+     "id": "d26-4",
+     "text": "Adam's plane has been rescheduled and he will arrive one hour later. Hannah will prepare something special for dinner tomorrow. Adam will be there in less than 24 hours."
+    },
+    {
+     "id": "d26-5",
+     "text": "Adam has just finished packing for his flight. He will be at the airport one hour later. Hannah will prepare something for dinner for Adam."
+    },
+    {
+     "id": "d26-6",
+     "text": "Adam's plane was rescheduled and he will arrive one hour later. Adam will be there in less than 24 hours. Adam and Hannah haven't seen each other for half a year."
+    },
+    {
+     "id": "d26-7",
+     "text": "Adam's plane was rescheduled and will arrive one hour later. Adam and Hannah will meet for dinner tomorrow. It's been half a year since Adam's last visit."
+    },
+    {
+     "id": "d26-8",
+     "text": "Adam's flight has been rescheduled. He will be there in less than 24 hours. It's been half a year since his last visit."
+    },
+    {
+     "id": "d26-9",
+     "text": "Adam's plane has been rescheduled and he will arrive one hour later at the airport. He will be there in less than 24 hours. Hannah will prepare something for dinner for dinner. Adam and his family will see each other tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d28",
+   "chat": "Gab: Ah that's better. Now we can message all we like.\nKat: :-)\nGab: So when can we meet up for a drink?\nKat: Fairly busy at the moment so I'm not sure when.\nGab: I'd love to meet you in real life.\nKat: I don't meet strange men from the internet.\nGab: Why not?\nKat: Not that sort of gal.\nGab: But you're talking to me, aren't you?\nKat: Yes, but that's different.\nGab: How so?\nKat: Just is.\nGab: But it would be so much nicer to do this cuddled up right next to you...\nKat: I think this was a mistake.\nGab: Are you there?\nGab: Where did you go?\nGab: Kat?",
+   "summaries": [
+    {
+     "id": "d28-1",
+     "text": "Kat doesn't want to meet Gab in real life."
+    },
+    {
+     "id": "d28-2",
+     "text": "Gab and Kat are going to meet up for a drink."
+    },
+    {
+     "id": "d28-3",
+     "text": "Gab and Kat want to meet up for a drink. Kat is busy at the moment."
+    },
+    {
+     "id": "d28-4",
+     "text": "Gab would love to meet Kat in real life. Kat doesn't meet strange men from the internet. Kat is busy at the moment and can't meet Gab for a drink."
+    },
+    {
+     "id": "d28-5",
+     "text": "Gab wants to meet up for a drink with Kat. Kat is busy at the moment, so she's not sure when they can meet. Kat doesn't meet strange men from the internet."
+    },
+    {
+     "id": "d28-6",
+     "text": "Gab wants to meet Kat for a drink. Kat is busy at the moment and she doesn't meet strange men from the internet. Gab wants to meet Kat in real life. Kat went to the cinema."
+    },
+    {
+     "id": "d28-7",
+     "text": "Gab would love to meet Kat in real life. She thinks it was a mistake."
+    },
+    {
+     "id": "d28-8",
+     "text": "Gab wants to meet Kat for a drink but Kat is busy at the moment. Gab would like to meet her, but she is not interested."
+    },
+    {
+     "id": "d28-9",
+     "text": "Gab wants to meet Kat for a drink. Kat doesn't meet strange men from the internet."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d30",
+   "chat": "Ella: did you send me mms?  i can't open it for some reason :/\nCaleb: yeah, I sent you a pic of Maya\nCaleb: she's playing a mouse in a school play and I wanted to show you her costume\nCaleb: she looks sooo adorable in it! :-)\nElla: aww...:) can you send me this photo via email?\nCaleb: done :-)",
+   "summaries": [
+    {
+     "id": "d30-1",
+     "text": "Caleb sent Ella a photo of Maya in her mouse costume for a school play."
+    },
+    {
+     "id": "d30-2",
+     "text": "Caleb sent Ella a photo of Maya's school play costume via email."
+    },
+    {
+     "id": "d30-3",
+     "text": "Caleb sent Ella a photo of Maya's mouse costume from a school play."
+    },
+    {
+     "id": "d30-4",
+     "text": "Caleb sent Ella a photo of Maya who is playing a mouse in a school play."
+    },
+    {
+     "id": "d30-5",
+     "text": "Caleb sent Ella a picture of Maya as a mouse in a school play."
+    },
+    {
+     "id": "d30-6",
+     "text": "Caleb sent Ella a photo of Maya playing a mouse in a school play."
+    },
+    {
+     "id": "d30-7",
+     "text": "Caleb sent Ella a photo of Maya playing a mouse in a school play."
+    },
+    {
+     "id": "d30-8",
+     "text": "Caleb sent Ella a photo of Maya playing a mouse in a school play."
+    },
+    {
+     "id": "d30-9",
+     "text": "Caleb sent Ella a photo of Maya playing a mouse in a school play."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d32",
+   "chat": "Ann: hello Katie, thank you so much for hosting Tim monday evening and for dropping him at the railway station next morning. Here is mobile number... .I 'll confirm you , but again and in advance: thanks a lot\nKatie: Hello Ann, i didn't realise but we spend a week end together 20 years ago in Saint Fargeau!!!\nAnn: it goes back so long... but it's possible\nAnn: It's true that i know Ben since school.\nKatie: as far as i'm concern i remember very well this week end as i had a very good friends call Ann Cairns ( like you)😜, Erik's wife\nAnn: Erik's wife? of course he's my cousin, and Ann his wife is the cousin of one of my best friend... Small word\nKatie: indeed\nAnn: Hi Katie, is it still ok for hosting my son tomorrow? You may send him a text to tell him where you want to pick him up. Thanks so much\nKatie: Yes Ann, i'll send a text to your son for tomorrow.\nAnn: Thanks. Funny you also know Stef and Leo, friends of us in Berlin. But it's true they lived in Reims before\nKatie: your son is really nice. don't hesitate to contact me again if needed.",
+   "summaries": [
+    {
+     "id": "d32-1",
+     "text": "Ann thanks Katie for hosting Tim on Monday evening and for dropping him at the railway station next morning. Katie will pick up Ben tomorrow."
+    },
+    {
+     "id": "d32-2",
+     "text": "Katie is hosting Tim on Monday evening and will drop him off at the railway station next morning. Ann knows Ben since school, they spent 20 years ago in Saint Fargeau. Katie will send a text to Ann's son tomorrow if Ann wants to pick him up."
+    },
+    {
+     "id": "d32-3",
+     "text": "Ann thanks Katie for hosting Tim on Monday evening and for dropping him at the railway station the next morning. Katie and Ann spent a week end together 20 years ago in Saint Fargeau. Ann's son, Ben, lived in Reims before."
+    },
+    {
+     "id": "d32-4",
+     "text": "Ann thanks Katie for hosting Tim on Monday evening and for dropping him at the railway station next morning. Katie and Ann spent a week end together 20 years ago in Saint Fargeau. Ann's cousin, Erik, is the cousin of Ann Cairns, who is Katie's best friend. Katie also knows Stef and Leo, friends of Ann in Berlin. Katie will send a text to Ann's son tomorrow to tell him where he can pick him up."
+    },
+    {
+     "id": "d32-5",
+     "text": "Katie hosted Tim Monday evening and dropped him off at the railway station next morning. Ann and Katie spent a week together 20 years ago in Saint Fargeau. Ann has known Ben since school. Katie will send Ben a text to tell him where Ann wants to pick him up tomorrow."
+    },
+    {
+     "id": "d32-6",
+     "text": "Katie and Ann spent a week end together 20 years ago in Saint Fargeau. Ann's cousin, Erik's wife, is the cousin of Ann Cairns, who is Katie's best friend. Katie will send a text to Ann's son to tell him where Ann wants to pick him up tomorrow."
+    },
+    {
+     "id": "d32-7",
+     "text": "Ann thanks Katie for hosting Tim on Monday evening and for dropping him off at the railway station next morning. Ann and Katie spent a week together 20 years ago in Saint Fargeau. Ann's cousin, Erik's wife, is the cousin of Kate's best friend. Kate will send a text to Ann's son to tell him where she wants to pick him up tomorrow."
+    },
+    {
+     "id": "d32-8",
+     "text": "Katie hosted Ann's son Tim on Monday evening and dropped him at the railway station next morning."
+    },
+    {
+     "id": "d32-9",
+     "text": "Katie is hosting Tim on Monday evening and dropping him at the railway station next morning. Katie and Ann spent a week end together 20 years ago in Saint Fargeau. Katie will send Ann her son a text to tell him where she wants to pick him up."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d34",
+   "chat": "Dan: Guys, so are we going out on Sat?\nTim: I'm ready when you are\nChris: I'm OK too, in the centre right?\nTom: I'm out guys sorry.\nDan: come on Tom, what's wring this time\nTom: told ya before. party at in-laws\nChris: always the same story right\nMartin: right guys, so what time?\nTim: start @8? finish. 8 if we're lucky\nDan: yeah, i need to be home at 2 and ready to drive on Sunday noon\nChris: so you takin it easy this time\nMartin: i guess i'd have to as well\nTim: guys you sound like 60 yos\nChris: Tim, are the last two standing or what?\nTim: i gather\nDan: you two will also grow up one day.",
+   "summaries": [
+    {
+     "id": "d34-1",
+     "text": "Dan, Tim, Chris and Tom are going to a party on Saturday at 8. They need to be home at 2 and ready to drive on Sunday noon."
+    },
+    {
+     "id": "d34-2",
+     "text": "Dan, Tim, Chris and Martin are going to a party on Saturday. Dan needs to be home at 2."
+    },
+    {
+     "id": "d34-3",
+     "text": "Dan, Tim, Chris, Martin and Tom are going out on Saturday at 8. Tom is out. Dan needs to be home at 2 and ready to drive on Sunday noon."
+    },
+    {
+     "id": "d34-4",
+     "text": "Dan, Chris, Tom and Martin are going to a party on Saturday at 8."
+    },
+    {
+     "id": "d34-5",
+     "text": "Dan, Tim, Chris, Martin and Tom are going out on Saturday at 8. Tom is going to a party at in-laws. Dan needs to be home at 2 on Sunday."
+    },
+    {
+     "id": "d34-6",
+     "text": "Dan, Tim, Chris and Martin are going to the in-laws' party on Saturday at 8. Dan needs to be home at 2 and ready to drive on Sunday noon."
+    },
+    {
+     "id": "d34-7",
+     "text": "Dan, Tim and Chris are going out on Saturday at 8. Tom can't make it. Dan will be home at 2 pm on Sunday."
+    },
+    {
+     "id": "d34-8",
+     "text": "Dan, Tim, Chris, Martin and Tom are going out on Saturday. Tom can't make it because he's going to a party at his in laws."
+    },
+    {
+     "id": "d34-9",
+     "text": "Dan, Tim, Chris and Martin are going out on Saturday at 8. Tom is out."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d36",
+   "chat": "Louis: Gotta go, my mom's calling me\nFabian: Ok, see ya\nLouis: See ya",
+   "summaries": [
+    {
+     "id": "d36-1",
+     "text": "Louis has to go, because his mom's calling him."
+    },
+    {
+     "id": "d36-2",
+     "text": "Louis and Fabian are going to see each other."
+    },
+    {
+     "id": "d36-3",
+     "text": "Louis has to go because his mom is calling him."
+    },
+    {
+     "id": "d36-4",
+     "text": "Louis has to go because his mom is calling him."
+    },
+    {
+     "id": "d36-5",
+     "text": "Louis has to go because his mom is calling him."
+    },
+    {
+     "id": "d36-6",
+     "text": "Louis is going to meet Fabian."
+    },
+    {
+     "id": "d36-7",
+     "text": "Louis's mom is calling him."
+    },
+    {
+     "id": "d36-8",
+     "text": "Louis and Fabian are going to see each other. Louis's mom is calling him."
+    },
+    {
+     "id": "d36-9",
+     "text": "Louis is going to go because his mom is calling him."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d38",
+   "chat": "Fiona: I just can’t stand it\nWanda: What again\nFiona: When I’m in one room with him… I just go crazy\nWanda: Conrad?\nFiona: Yesss, he’s absolutely lovely!!\nWanda: IT IS YOUR STUDENT\nFiona: So what? I mean sure, I know it’s… inappropriate xd but still, he’s only 5 years younger than me\nWanda: It’s so fucked up, I knew you are crazy before but it’s too much\nFiona: I knoooow when I come back home after the class I can’t do anything for like an hour or two, I just listen to the music\nWanda: You’re literally in love with him\nFiona: I mean I don’t expect anything, we’re from different worlds but… Yes, I just want to be around him. All the time xd\nWanda: So you need to do something about it\nFiona: Are you crazy, I can’t!!\nWanda: Why not\nFiona: What would my boss say if she knew\nWanda: Will she know?\nFiona: How can I know what will he do, he can tell his mother as well\nWanda: Just go for it!!",
+   "summaries": [
+    {
+     "id": "d38-1",
+     "text": "Fiona is in love with Conrad, her student. Conrad is 5 years younger than her."
+    },
+    {
+     "id": "d38-2",
+     "text": "Fiona is in love with her student Conrad. He's 5 years younger than her. She doesn't know what to do about it. Wanda advises her."
+    },
+    {
+     "id": "d38-3",
+     "text": "Fiona is in love with her student Conrad and Wanda thinks she should do something about it."
+    },
+    {
+     "id": "d38-4",
+     "text": "Fiona is in love with Conrad. Fiona is 5 years younger than him. Fiona is in love with Conrad. Fiona will tell her boss."
+    },
+    {
+     "id": "d38-5",
+     "text": "Fiona is in love with her student Conrad. He's 5 years younger than her. She's not sure if she should tell her boss."
+    },
+    {
+     "id": "d38-6",
+     "text": "Fiona is in love with her student Conrad. Conrad is 5 years younger than her."
+    },
+    {
+     "id": "d38-7",
+     "text": "Fiona is in love with Conrad. She's mad when she comes back home after the class."
+    },
+    {
+     "id": "d38-8",
+     "text": "Fiona is in love with Conrad, who is 5 years younger than her."
+    },
+    {
+     "id": "d38-9",
+     "text": "Fiona is in love with Conrad. She wants to be around him all the time."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d40",
+   "chat": "Aubrianna: My friend's dad died because of malaria in kongo\nDarien: It's dangerous for all people not just whites\nAubrianna: So read about this",
+   "summaries": [
+    {
+     "id": "d40-1",
+     "text": "Aubriana's friend's dad died because of Mozambique."
+    },
+    {
+     "id": "d40-2",
+     "text": "Aubrianna's friend's dad died because of malaria in kongo."
+    },
+    {
+     "id": "d40-3",
+     "text": "Aubrianna's friend's father died because of malaria in kongo. Darien thinks it's dangerous for all people not just whites."
+    },
+    {
+     "id": "d40-4",
+     "text": "Malaria is dangerous for all people, not just whites."
+    },
+    {
+     "id": "d40-5",
+     "text": "Aubrianna's friend's dad died of malaria in kongo. Darien says it's dangerous for all people."
+    },
+    {
+     "id": "d40-6",
+     "text": "Aubrianna's friend's dad died of malaria in Kongo."
+    },
+    {
+     "id": "d40-7",
+     "text": "Aubrianna's friend's dad died because of malaria in kongo."
+    },
+    {
+     "id": "d40-8",
+     "text": "Aubrianna's friend's dad died because of malaria in kongo."
+    },
+    {
+     "id": "d40-9",
+     "text": "Aubrianna's friend's dad died because of malaria in kongo."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d42",
+   "chat": "Pet shop: Hi Breann&Dianne!👋 🐶😻 Here is a 10% coupon code (pawesome10) for new customers when you checkout! -> <link_other>\nBreann: oh thank you!!!!\nPet shop: Breann, our pleasure! 🐶\nDianne: Thank you! Now, to pick the colors!\nPet shop: Red and Gray our the most popular!! :)\nBreann: I wish there was cheetah. 😔\nPet shop: Breann, Do you mean cheetah print?\nBreann: yes.\nPet shop: We do have them! Check out this pet hut! --> <link_other>\nBreann: omg thank you!!!!!!\nPet shop: Our pleasure!! :) :) :)\nDianne: Thank you! Bye!",
+   "summaries": [
+    {
+     "id": "d42-1",
+     "text": "There is a 10% coupon code for new customers when they checkout. The most popular colors are Red and Gray."
+    },
+    {
+     "id": "d42-2",
+     "text": "There is a 10 coupon code pawesome10 for new customers when they checkout."
+    },
+    {
+     "id": "d42-3",
+     "text": "Breann and Dianne are getting a 10% discount on red and gray cheetah print for new customers."
+    },
+    {
+     "id": "d42-4",
+     "text": "Breann and Dianne will get a 10% discount on the pet hut at the Pet shop."
+    },
+    {
+     "id": "d42-5",
+     "text": "Pet shop has a 10% coupon code for new customers when they checkout."
+    },
+    {
+     "id": "d42-6",
+     "text": "Breann and Dianne got 10% off their purchases at Pet Shop."
+    },
+    {
+     "id": "d42-7",
+     "text": "Breann and Dianne are happy to give Dianne a 10% discount on the new customers."
+    },
+    {
+     "id": "d42-8",
+     "text": "Pet shop Breann sends Dianne a 10 discount code for new customers."
+    },
+    {
+     "id": "d42-9",
+     "text": "Breann and Dianne give Dianne a 10% coupon code for new customers."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d44",
+   "chat": "Leticia: would any of you have 10$ and could lend it? I'm really in need, I will gve it back as soon as possible\nLora: sure\nLora: is everything ok?\nLeticia: actually no...\nLeticia: I've lost my wallet, or someone stole it...i'm not sure but i always take care of my stuff so that's even more weird\nMiranda: shit...that's bad\nMiranda: if you need any help I'm also here\nLeticia: thank you girls, really\nLora: you better call the bank and block your account\nLeticia: I've already done it\nMiranda: did you have like a lot of money in this wallet?\nLeticia: fortunately not...you know i hate dealing with cash\nLora: at least that...\nLeticia: yeah...but i'm afraid i'll have to get new documents and i have no time for that :///////////\nMiranda: don't worry, maybe there will be some good person who posts it on lost/found\nLeticia: I hope so",
+   "summaries": [
+    {
+     "id": "d44-1",
+     "text": "Leticia lost her wallet. She will get it back as soon as possible."
+    },
+    {
+     "id": "d44-2",
+     "text": "Leticia lost her wallet. Lora and Miranda will lend her 10$."
+    },
+    {
+     "id": "d44-3",
+     "text": "Leticia has lost her wallet. Lora and Miranda will lend her 10. Leticia will have to get new documents."
+    },
+    {
+     "id": "d44-4",
+     "text": "Leticia lost her wallet. She will get it back as soon as possible."
+    },
+    {
+     "id": "d44-5",
+     "text": "Leticia has lost her wallet and she needs help. She will call the bank and block her account."
+    },
+    {
+     "id": "d44-6",
+     "text": "Leticia has lost her wallet and needs 10$. Lora and Miranda lend her 10$. She will have to get new documents."
+    },
+    {
+     "id": "d44-7",
+     "text": "Leticia needs to borrow 10 $ from Lora and Miranda. She doesn't have time for that."
+    },
+    {
+     "id": "d44-8",
+     "text": "Leticia has lost her wallet. She will get it back as soon as possible."
+    },
+    {
+     "id": "d44-9",
+     "text": "Livicia lost her wallet. Miranda and Lora lend her money. Leticia will call the bank and block her account. She will have to get new documents and she has no time for that."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d46",
+   "chat": "Karen: I passed!!!!!\nSimon: Whooooooooooah!!!!!\nTim: Congrats!!!\nPatty: Guess we have a new designated driver :D",
+   "summaries": [
+    {
+     "id": "d46-1",
+     "text": "Karen passed."
+    },
+    {
+     "id": "d46-2",
+     "text": "Karen passed."
+    },
+    {
+     "id": "d46-3",
+     "text": "Karen passed the test."
+    },
+    {
+     "id": "d46-4",
+     "text": "Karen passed."
+    },
+    {
+     "id": "d46-5",
+     "text": "Karen passed the test. She will be the new designated driver."
+    },
+    {
+     "id": "d46-6",
+     "text": "Karen passed her exam."
+    },
+    {
+     "id": "d46-7",
+     "text": "Karen passed her driving test."
+    },
+    {
+     "id": "d46-8",
+     "text": "Karen passed her driving test."
+    },
+    {
+     "id": "d46-9",
+     "text": "Karen passed her driving test."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "d48",
+   "chat": "Adam: I have a juicy gossip for you guys ;)\nBorys: About whom?\nAdam: So apparently, Iga planned a weekend getaway with her boyfriend, but they had to cancel because he couldn't talk his group into changing the date of the presentation :D\nKatia: And she is pissed?\nAdam: What do you think? That is why they aren't sitting together since Monday ;)\nKatia: Who would have expected such a gossip girl from you :D",
+   "summaries": [
+    {
+     "id": "d48-1",
+     "text": "Adam has some gossip for Borys and Katia. Iga planned a weekend getaway with her boyfriend, but they had to cancel because his group had to change the date of the presentation. Iga is angry, because the presentation was changed."
+    },
+    {
+     "id": "d48-2",
+     "text": "Adam is gossiping about Iga who had to cancel her weekend getaway with her boyfriend because he couldn't talk her group into changing the date of the presentation."
+    },
+    {
+     "id": "d48-3",
+     "text": "Iga and her boyfriend had to cancel the weekend getaway because of the presentation. They haven't been sitting together since Monday."
+    },
+    {
+     "id": "d48-4",
+     "text": "Iga planned a weekend getaway with her boyfriend, but they had to cancel because he couldn't talk his group into changing the date of the presentation. They haven't been sitting together since Monday."
+    },
+    {
+     "id": "d48-5",
+     "text": "Iga planned a weekend getaway with her boyfriend, but they had to cancel because he couldn't talk his group into changing the date of the presentation."
+    },
+    {
+     "id": "d48-6",
+     "text": "Iga planned a weekend getaway with her boyfriend, but they had to cancel because he couldn't change the date of the presentation."
+    },
+    {
+     "id": "d48-7",
+     "text": "Iga planned a weekend getaway with her boyfriend, but they had to cancel because he couldn't talk his group into changing the date of the presentation."
+    },
+    {
+     "id": "d48-8",
+     "text": "Iga had a weekend getaway with her boyfriend, but they had to cancel because he couldn't talk his group into changing the date of the presentation. They haven't been sitting together since Monday."
+    },
+    {
+     "id": "d48-9",
+     "text": "Iga planned a weekend getaway with her boyfriend, but they had to cancel because he couldn't talk his group into changing the date of the presentation."
+    }
+   ]
+  }
+ ]
+}

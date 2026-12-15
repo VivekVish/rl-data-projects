@@ -46,7 +46,7 @@ GROUPS_ALL = [
 GROUPS_B = [
     ("Compare with a reference, or read only the chat", ["rouge_l", "nli_faith"]),
     ("Learned from the human ratings (scored on chats it never saw)", ["rm_A_overall"]),
-    ("Language model judges", ["judge_claude_content", "judge_qwen15_content", "judge_qwen05_content"]),
+    ("A language model as judge", ["judge_claude_content", "judge_qwen15_content", "judge_qwen05_content"]),
     ("Know nothing about content", ["base_words", "base_surface", "base_system_lookup"]),
 ]
 
@@ -84,14 +84,15 @@ def validity_panel(ax, table: list[dict], groups, target: str, title: str, *, le
             names.append(GRADER_LABEL.get(m, m))
             y += 1
     ax.set_yticks(ticks, names)
-    ax.set_ylim(y - 0.4, -0.75)
-    ax.set_xlim(-0.12, 0.75)
+    ax.set_ylim(y - 0.4, -1.05)
+    ax.set_xlim(-0.12, 0.8)
     ax.grid(axis="y", visible=False)
     fs.zero_line(ax)
-    if human is not None:
-        fs.reference_line(ax, human, f"one human rater, scored the same way: {human:.2f}", where=1.0 - 0.6 / max(y, 1), ha="right")
+    if human is not None:  # the label sits in the empty strip above the first group, left of its line
+        ax.axvline(human, color=fs.INK2, lw=1.2, ls=(0, (6, 4)), zorder=2)
+        ax.text(human, -0.62, f"one human rater, scored the same way: {human:.2f} ", ha="right", va="center", fontsize=8.5, color=fs.INK2)
     ax.set_title(title, pad=22 if legend else 8)
-    ax.text(1.02, -0.45, "as measured / length removed", transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left",
+    ax.text(1.02, -0.62, "as measured / length removed", transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left",
             fontweight="bold")
     if legend:
         ax.plot([], [], marker="o", ms=7, mfc=fs.SURFACE, mec=fs.MUTED, mew=1.6, lw=0, label="as measured")
@@ -112,7 +113,7 @@ def fig_validity() -> None:
     groups_b = [(g, ms) for g, ms in groups_b if ms]
     n_b = sum(len(m) for _, m in groups_b) + len(groups_b)
     if has_b:
-        fig, axes = plt.subplots(2, 1, figsize=(9.2, 0.42 * (n_all + n_b) + 2.4), gridspec_kw={"height_ratios": [n_all, n_b], "hspace": 0.42})
+        fig, axes = plt.subplots(2, 1, figsize=(9.2, 0.42 * (n_all + n_b) + 2.4), gridspec_kw={"height_ratios": [n_all + 0.6, n_b + 0.6], "hspace": 0.2})
         validity_panel(axes[0], v["table_all"], GROUPS_ALL, "content", "All 100 rated chats", legend=True)
         validity_panel(axes[1], v["table_half_b"], groups_b, "content", "The 50 held-out chats (where the judges were run)", legend=False)
         axes[1].set_xlabel("within-chat correlation with the human panel, nine pretrained summarizers")
@@ -135,22 +136,22 @@ def fig_raters() -> None:
     for name, s in systems.items():
         ax.plot([s["words"]], [s["content"]], marker="o", ms=8, mfc=fs.SERIES[0], mec=fs.SURFACE, mew=1.5, lw=0, zorder=3)
     labels = {
-        "Reference": ("human-written reference", (8, 8), "left"),
-        "LONGEST-3": ("copies the 3 longest turns", (-8, -3), "right"),
-        "LEAD-3": ("copies the first 3 turns", (9, -3), "left"),
-        "PGN": ("PGN (older, trained from scratch)", (9, -2), "left"),
-        "Transformer": ("Transformer (trained from scratch)", (9, -2), "left"),
+        "Reference": ("human-written reference", (0, 9), "center", "bottom"),
+        "LONGEST-3": ("copies the 3 longest turns", (6, 9), "right", "bottom"),
+        "LEAD-3": ("copies the first 3 turns", (9, -3), "left", "center"),
+        "PGN": ("PGN (older, trained from scratch)", (9, -2), "left", "center"),
+        "Transformer": ("Transformer (trained from scratch)", (9, -2), "left", "center"),
     }
-    for name, (text, off, ha) in labels.items():
+    for name, (text, off, ha, va) in labels.items():
         s = systems[name]
-        ax.annotate(text, (s["words"], s["content"]), xytext=off, textcoords="offset points", fontsize=8.8, color=fs.INK, ha=ha, va="center")
+        ax.annotate(text, (s["words"], s["content"]), xytext=off, textcoords="offset points", fontsize=8.8, color=fs.INK, ha=ha, va=va)
     cx = float(np.mean([systems[s]["words"] for s in cluster]))
     cy = float(np.min([systems[s]["content"] for s in cluster]))
-    ax.annotate("nine pretrained\nsummarizers", (cx, cy), xytext=(14, -22), textcoords="offset points", fontsize=8.8, color=fs.INK, ha="left", va="top")
+    ax.annotate("nine pretrained\nsummarizers", (cx, cy), xytext=(10, -12), textcoords="offset points", fontsize=8.8, color=fs.INK, ha="left", va="top")
     ax.set_xlabel("mean words per summary")
     ax.set_ylabel("mean human rating of content (1 to 5)")
     ax.set_xlim(5, 66)
-    ax.set_ylim(1.5, 4.7)
+    ax.set_ylim(1.5, 4.9)
     ax.set_title("Each system's mean rating against its length")
 
     ax = axes[1]
