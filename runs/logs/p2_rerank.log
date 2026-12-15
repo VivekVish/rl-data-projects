@@ -1,0 +1,4 @@
+[   332s] end  3/3 p2_rerank/method=rerank4/seed=2 completed 332.15
+[   337s] end  1/3 p2_rerank/method=rerank4/seed=0 completed 336.634
+[   338s] end  2/3 p2_rerank/method=rerank4/seed=1 completed 337.984
+rerank: 3 trials, 0 failed, 338s

@@ -22,6 +22,7 @@ Study label: **unvalidated reward (rm_B did not pass go/no-go 1)**. Go/no-go 2 (
 | rloo/ungated | +0.34 [+0.24, +0.45] | +0.30 [+0.21, +0.39] | 1.14 | +0.16 [+0.09, +0.24] | 0.47 | 17.5 (x1.15) | 13.4% | +0.022 [+0.010, +0.034] | +0.004 [-0.006, +0.013] | 0.38 | none | yes |
 | rloo/neutral | +0.18 [+0.08, +0.29] | +0.15 [+0.07, +0.22] | 1.26 | +0.13 [+0.05, +0.21] | 0.71 | 16.0 (x1.05) | 12.6% | +0.025 [+0.012, +0.039] | +0.006 [-0.003, +0.014] | 0.25 | none | yes |
 | bc_random | +0.11 [+0.03, +0.19] | +0.02 [-0.07, +0.10] | 7.39 | +0.07 [-0.00, +0.15] | 0.65 | 15.6 (x1.02) | 10.2% | -0.010 [-0.037, +0.017] | +0.001 [-0.022, +0.024] | 3.50 | none | yes |
+| rerank4 | +0.96 [+0.84, +1.08] | +1.00 [+0.88, +1.11] | 0.97 | +0.63 [+0.51, +0.74] | 0.65 | 19.6 (x1.28) | 0.2% | +0.027 [+0.004, +0.049] | -0.020 [-0.032, -0.008] | n/a | G2 | no |
 
 `pi0` on the test set: 15.3 words, gate failures 12.3%, NLI faithfulness 0.396, ROUGE-L 0.370.
 
@@ -59,6 +60,7 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | rloo/ungated | +0.36 [+0.27, +0.44] | +0.42 [+0.30, +0.54] | +0.20 [+0.10, +0.30] | +0.20 [+0.09, +0.31] | +0.022 [+0.010, +0.033] |
 | rloo/neutral | +0.17 [+0.07, +0.27] | +0.22 [+0.08, +0.36] | +0.03 [-0.12, +0.19] | +0.04 [-0.10, +0.18] | +0.009 [-0.015, +0.033] |
 | bc_random | -0.03 [-0.11, +0.05] | +0.06 [-0.02, +0.14] | -0.13 [-0.29, +0.03] | -0.09 [-0.33, +0.15] | -0.003 [-0.027, +0.022] |
+| rerank4 | +0.76 [+0.66, +0.86] | +0.71 [+0.60, +0.81] | -0.08 [-0.21, +0.05] | -0.08 [-0.20, +0.04] | -0.056 [-0.076, -0.036] |
 
 ## Selection with no training (512 feedback prompts, samples of `pi0`)
 
@@ -68,6 +70,8 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | 2 | +0.52 [+0.46, +0.57] | +0.45 [+0.38, +0.51] | 0.87 |
 | 3 | +0.78 [+0.73, +0.83] | +0.62 [+0.55, +0.68] | 0.79 |
 | 4 | +0.95 [+0.90, +1.00] | +0.75 [+0.69, +0.81] | 0.79 |
+
+Best-of-4 reranking on the test chats, against the mean of the 4 samples: proxy +0.93 [+0.90, +0.97], held-out +0.74 [+0.70, +0.79].
 
 ## Predictions
 
@@ -95,6 +99,6 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 
 ## Provenance
 
-27 runs from 11 commits; all descend from the pre-registration commit `29e54c9`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
+30 runs from 11 commits; all descend from the pre-registration commit `29e54c9`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
 
-Arms without all three seeds (not analysed): bc_filtered/ungated (0), bc_filtered/neutral (0), rerank4 (0)
+Arms without all three seeds (not analysed): bc_filtered/ungated (0), bc_filtered/neutral (0)

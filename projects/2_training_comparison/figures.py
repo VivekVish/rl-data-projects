@@ -221,8 +221,11 @@ def fig_reward_vs_judge() -> None:
         j = judged["vs_baseline"][a]["content"]
         fs.interval(right, yi, {"mean": j["diff"], "lo": j["lo"], "hi": j["hi"]}, fs.SERIES[2])
         right.annotate(f"{j['diff']:+.2f}", (j["hi"], yi), xytext=(6, 0), textcoords="offset points", va="center", ha="left", fontsize=8.5, color=fs.INK)
-    best4 = next(c for c in RES["selection"]["curve"] if c["n"] == 4)["heldout_gain"]
-    fs.reference_line(left, best4, "best of 4 samples,\n no training", where=0.985)
+    if "rerank4" in ARMS:  # measured on the same test chats and the same baseline as the arms
+        best4 = ARMS["rerank4"]["heldout"]["mean"]
+    else:  # before the reranking runs existed: the estimate from the feedback prompts
+        best4 = next(c for c in RES["selection"]["curve"] if c["n"] == 4)["heldout_gain"]
+    fs.reference_line(left, best4, "proxy's pick of 4 \nsamples, no training ", where=0.985, ha="right")
     human = judged["vs_baseline"]["reference"]["content"]["diff"]
     fs.reference_line(right, human, "human-written \nreference ", where=0.985, ha="right")
     for ax in axes:

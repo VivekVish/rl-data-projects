@@ -173,5 +173,30 @@
    "both_fail": 0.0,
    "mean_gain_within_both_pass": -0.024088176061997067
   }
+ },
+ "rerank4": {
+  "n_cells": 900,
+  "share_of_items": {
+   "fixed": 0.12111111111111111,
+   "broke": 0.0,
+   "both_pass": 0.8766666666666667,
+   "both_fail": 0.0022222222222222222
+  },
+  "r_heldout": {
+   "total": 0.9620539237149074,
+   "fixed": 0.3222667908911465,
+   "broke": 0.0,
+   "both_pass": 0.639787132823761,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.729795208544214
+  },
+  "r_proxy": {
+   "total": 0.9951891184697308,
+   "fixed": 0.337643491229425,
+   "broke": 0.0,
+   "both_pass": 0.6575456272403059,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.7500520462817176
+  }
  }
 }
