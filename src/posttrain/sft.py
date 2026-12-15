@@ -31,7 +31,7 @@ from openeval.data import Example, samsum_train_pool, samsum_val_set
 from openeval.paths import RUNS_DIR
 from openeval.task import spec_check
 
-from .methods import _pad, ce_step, make_batches
+from .methods import _pad, ce_backward, make_batches
 from .policy import Policy, seq_logprob, target_mask
 
 __all__ = ["SFTConfig", "PI0_DIR", "train_pi0", "load_pi0", "val_nll", "encode_references"]
@@ -105,12 +105,11 @@ def train_pi0(cfg: SFTConfig = SFTConfig(), out_dir: Path = PI0_DIR, *, log=prin
         for g in opt.param_groups:
             g["lr"] = cfg.lr * frac
         labels = _pad([train_ids[i] for i in idx], policy.pad_id)
-        loss, _ = ce_step(policy, [train[i].source for i in idx], labels)
         opt.zero_grad(set_to_none=True)
-        loss.backward()
+        loss, _ = ce_backward(policy, [train[i].source for i in idx], labels)
         torch.nn.utils.clip_grad_norm_(policy.model.parameters(), cfg.grad_clip)
         opt.step()
-        losses.append(float(loss.detach()))
+        losses.append(loss)
         if (step + 1) % cfg.eval_every == 0 or step + 1 == cfg.steps:
             point = {
                 "step": step + 1,

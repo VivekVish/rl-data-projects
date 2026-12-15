@@ -121,6 +121,11 @@ class Policy:
         )
         return {"input_ids": enc["input_ids"], "attention_mask": enc["attention_mask"]}
 
+    def prompt_lengths(self, sources: Sequence[str]) -> list[int]:
+        """Encoder input length in tokens for each source (after truncation)."""
+        enc = self.tok([seq2seq_prompt(s) for s in sources], truncation=True, max_length=self.max_input_tokens)
+        return [len(ids) for ids in enc["input_ids"]]
+
     def encode_targets(self, texts: Sequence[str]) -> tuple[torch.Tensor, torch.Tensor]:
         """Token ids (with EOS) and validity mask for given target texts."""
         enc = self.tok(list(texts), truncation=True, max_length=self.max_new_tokens, padding=True, return_tensors="pt")

@@ -1,0 +1,6 @@
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 2667.32it/s]
+[rm_B] step    0 loss 1.049 pair 0.617 huber 0.864 5s
+[rm_B] step   10 loss 0.924 pair 0.607 huber 0.633 52s
+[rm_B] step   20 loss 0.824 pair 0.597 huber 0.454 96s
