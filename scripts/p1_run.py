@@ -373,6 +373,15 @@ def stage_scorecard(args) -> None:
         systems.append((sy.HFSeq2SeqSystem(path, name, revision=revision or name), len(test)))
     for key in args.chat:
         systems.append((sy.HFChatSystem(MODELS[key], key), args.n_chat))
+    # Policies whose test outputs a training run already stored (same chats, greedy decoding): name=run_id.
+    stored = {}
+    for spec in args.from_run:
+        name, _, run_id = spec.partition("=")
+        by_id = store.get(run_id).samples_by_id()
+        missing = [ex.id for ex in test if ex.id not in by_id]
+        if missing:
+            raise SystemExit(f"{run_id}: no stored output for {len(missing)} of the {len(test)} test chats")
+        stored[name] = [{"output": by_id[ex.id]["output"], "finished": by_id[ex.id]["finished"]} for ex in test]
     graders = [RougeGrader(), HeuristicGrader(), NLIFaithfulnessGrader(), NLICoverageGrader(), EmbeddingSimilarityGrader(),
                RewardModelGrader(load_registered("rm_A"), "rm_A"), RewardModelGrader(load_registered("rm_B"), "rm_B")]
     outputs = {}
@@ -383,6 +392,7 @@ def stage_scorecard(args) -> None:
         system.close()
         timing[system.name] = round(time.time() - t0, 1)
         print(f"generated {system.name:26s} n={n} {timing[system.name]:.1f}s", flush=True)
+    outputs.update(stored)
     # Two independent human references for the same chat: the human ceiling of reference-based metrics.
     two = data.two_reference_set()
     second = [(ex, ref2) for ex, ref2 in two]
@@ -483,6 +493,7 @@ def main() -> None:
     ap.add_argument("--n-probe", type=int, default=150)
     ap.add_argument("--judge", default="", help="probes: also run this local judge (judge_qwen15) on the consistency probes")
     ap.add_argument("--checkpoint", nargs="*", default=[], help="scorecard: name=path[@revision] of fine-tuned policies")
+    ap.add_argument("--from-run", nargs="*", default=[], help="scorecard: name=run_id of training runs whose stored test outputs to score")
     ap.add_argument("--chat", nargs="*", default=["judge_small"], help="scorecard: chat models (keys of openeval.hf.MODELS)")
     ap.add_argument("--n-chat", type=int, default=100)
     args = ap.parse_args()
