@@ -38,7 +38,7 @@ from .methods import (
     dpo_backward,
     make_batches,
     pool_labels,
-    rloo_step,
+    rloo_backward,
     sample_and_reward,
     select_pairs,
 )
@@ -191,17 +191,13 @@ def run(config: dict, run) -> None:
         elif cfg.method == "rloo":
             srcs = [sources[i] for i in batch]
             labels, r, info = sample_and_reward(policy, srcs, reward, cfg, seed=cfg.seed * 1_000_003 + step)
-            loss_t, stats = rloo_step(policy, anchor, srcs, labels, r, cfg)
-            loss_t.backward()
-            loss = float(loss_t.detach())
+            loss, stats = rloo_backward(policy, anchor, srcs, labels, r, cfg)
             stats.update(info)
             n_seq = labels.shape[0]
         else:  # rloo_offline: the same objective on the stored samples of pi0
             srcs = [sources[i] for i in batch]
             labels = pool_labels(policy, data, [i for i in batch for _ in range(k)], [j for _ in batch for j in range(k)])
-            loss_t, stats = rloo_step(policy, anchor, srcs, labels, data.reward[batch], cfg)
-            loss_t.backward()
-            loss = float(loss_t.detach())
+            loss, stats = rloo_backward(policy, anchor, srcs, labels, data.reward[batch], cfg)
             n_seq = labels.shape[0]
         grad_norm = float(torch.nn.utils.clip_grad_norm_(policy.model.parameters(), cfg.grad_clip))
         opt.step()

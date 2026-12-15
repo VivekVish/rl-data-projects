@@ -13,6 +13,7 @@ from posttrain.methods import (
     dpo_backward,
     dpo_step,
     make_batches,
+    rloo_backward,
     rloo_step,
     select_pairs,
 )
@@ -285,6 +286,26 @@ def test_chunked_dpo_gives_the_same_gradient_as_one_batch(tok):
     value, info = dpo_backward(pol, sources, w, lo, lp0[:, 0], lp0[:, 1], 0.5, max_cost=1)
     assert info["chunks"] == 3
     assert value == pytest.approx(float(loss), abs=1e-5) and info["margin"] == pytest.approx(stats["margin"], abs=1e-5)
+    assert torch.allclose(_grads(pol), whole, atol=1e-5)
+
+
+def test_chunked_rloo_gives_the_same_gradient_as_one_batch(tok):
+    sources = ["A: hi\nB: hello there", "A: are you coming?\nB: yes, at five", "A: lunch?\nB: sure"]
+    pol = _clamped(tiny_policy(tok))
+    anchor = _clamped(tiny_policy(tok, seed=1))  # a different policy, so the KL term has a gradient
+    cfg = TrainConfig(method="rloo", kl_coef=0.7, temperature=0.7)
+    k = 4
+    gen = pol.generate(pol.encode_prompts(sources), num_samples=k, temperature=0.7, seed=2)
+    reward = np.random.default_rng(0).normal(size=(len(sources), k))
+    loss, stats = rloo_step(pol, anchor, sources, gen.labels, reward, cfg)
+    loss.backward()
+    whole = _grads(pol).clone()
+    pol.model.zero_grad(set_to_none=True)
+    value, info = rloo_backward(pol, anchor, sources, gen.labels, reward, cfg, max_cost=1)
+    assert info["chunks"] == 3
+    assert value == pytest.approx(float(loss), abs=1e-5)
+    for key in ("pg_loss", "kl", "adv_abs", "reward"):
+        assert info[key] == pytest.approx(stats[key], abs=1e-5)
     assert torch.allclose(_grads(pol), whole, atol=1e-5)
 
 
