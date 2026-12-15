@@ -73,21 +73,105 @@ p2_pilot/method=dpo/config=near/seed=3          completed  11.0m           0.239
 
 ### 3. Compare arms with the right statistics
 
-<!-- COMPARE -->
+```text
+$ runlab compare --group p2_main --by method --baseline sft_more --metrics r_heldout,len_words,spec_ok,nli_faith
+arm          metric     n_seeds  n_items  mean_a  mean_b    diff      lo      hi  p_holm    mde  change
+-----------  ---------  -------  -------  ------  ------  ------  ------  ------  ------  -----  ------
+bc_filtered  r_heldout        3      300  -0.372  -0.476   0.104  -0.096   0.304   0.238  0.271
+bc_filtered  len_words        3      300  18.082  16.779   1.303  -0.022   2.629   0.105  1.785
+bc_filtered  spec_ok          3      300   0.891   0.952  -0.061  -0.085  -0.037   0.000  0.034  down
+bc_filtered  nli_faith        3      300   0.410   0.376   0.034   0.012   0.056   0.013  0.031  up
+dpo          r_heldout        3      300   0.343  -0.476   0.819   0.590   1.048   0.000  0.316  up
+dpo          len_words        3      300  23.724  16.779   6.946   3.143  10.748   0.013  4.870  up
+dpo          spec_ok          3      300   0.876   0.952  -0.077  -0.105  -0.049   0.000  0.040  down
+dpo          nli_faith        3      300   0.446   0.376   0.070   0.048   0.092   0.000  0.032  up
+rloo         r_heldout        3      300  -0.544  -0.476  -0.068  -0.200   0.064   0.598  0.187
+rloo         len_words        3      300  16.733  16.779  -0.046  -0.915   0.824   0.911  1.218
+rloo         spec_ok          3      300   0.881   0.952  -0.071  -0.101  -0.042   0.000  0.042  down
+rloo         nli_faith        3      300   0.419   0.376   0.042   0.023   0.062   0.000  0.028  up
+```
+
+Runs are grouped into arms by a tag, paired with the baseline's runs by seed, and joined on the item id. For each metric the tool builds the matrix of paired differences (seed by chat) and reports:
+
+- `diff`, `lo`, `hi`: the mean difference and a 95% interval that treats seeds and chats as crossed. Three seeds scored on the same 300 chats are not 900 independent observations, and a bootstrap over chats alone ignores that a different seed would have given a different model. The table below is a simulation of that situation (`coverage_sim.py`, 3 seeds by 300 items, 2,000 draws per row, true difference zero): the share of nominal 95% intervals that contain the truth.
+
+  | Where the variance is | `runlab` (crossed) | Bootstrap over items | t-interval over seed means | All cells as independent |
+  |---|---|---|---|---|
+  | Mostly between seeds | 95.6% | 29.8% | 95.5% | 31.0% |
+  | Both | 92.7% | 73.9% | 94.4% | 67.6% |
+  | Mostly between items | 95.1% | 93.8% | 83.9% | 82.8% |
+  | Neither (noise only) | 98.3% | 95.5% | 95.2% | 95.5% |
+
+  Each shortcut is fine in one regime and badly overconfident in another, and which regime a comparison is in is not known in advance. The crossed interval is the only column that stays between 92 and 99%. In the real grid above, the share of the variance of the mean that comes from seeds runs from 24% (`rloo`, held-out reward) to 90% (`dpo`, word count), so no single shortcut would have been right for the whole table.
+- `p_holm`: the p-value corrected over the metrics shown for that arm, so asking for more metrics costs power.
+- `mde`: the smallest true difference this design would detect with 80% power. It turns "no significant difference" into a statement with content: `bc_filtered` is not distinguishable from `sft_more` on the held-out reward, and the comparison could only have seen a difference of 0.27 or more.
+- `change`: filled in only when the interval excludes zero.
+
+The table reads in a minute: `dpo` is far ahead on the held-out reward and writes 7 more words per summary; `rloo` and `bc_filtered` are level with the baseline; all three reward-driven arms break the format rule more often than `sft_more` does. (Why none of this settles which model is better is the subject of Project 2.)
 
 ### 4. Find out why: the rows that moved
 
-<!-- DIFF -->
+```text
+$ runlab diff p2_main_method_dpo_seed_0-fae322a8 p2_main_method_sft_more_seed_0-dac74eee \
+      --metrics r_heldout,len_words,spec_ok,nli_faith --movers r_heldout -k 2
+p2_main_method_dpo_seed_0-fae322a8 minus p2_main_method_sft_more_seed_0-dac74eee: 300 joined items (only in A 0, only in B 0)
+metric       n  mean_a  mean_b    diff      lo      hi  p_value  p_holm  wins  ties  losses
+---------  ---  ------  ------  ------  ------  ------  -------  ------  ----  ----  ------
+r_heldout  300   0.290  -0.460   0.750   0.576   0.925    0.000   0.000   221    10      69
+len_words  300  23.253  17.240   6.013   5.187   6.860    0.000   0.000   239    19      42
+spec_ok    300   0.870   0.943  -0.073  -0.117  -0.033    0.001   0.001    10   258      32
+nli_faith  300   0.439   0.374   0.065   0.040   0.091    0.000   0.000   185     1     114
+
+improved on r_heldout:
+  13829438  delta +4.096  (A 1.691, B -2.405)
+    A: Rachel's aunt was in an accident. Some jackass was speeding and didn't see the red light. Some jackass is going to pay for rehabilitation. Jessica will give her aunt a hug.
+    B: Rachel's aunt was in an accident. Some jackass was speeding and didn't see the red light. Some jackass is gonna pay for rehabilitation. Jessica will hug Rachel.
+  13680873  delta +3.913  (A 1.508, B -2.405)
+    A: Darcy has never been to Egypt. Adam has only been to a few countries. Aaron has a connecting flight in Cairo. Darcy thinks he should be worthwhile.
+    B: Aaron has a connecting flight in Cairo and should be worthwhile for Darcy.
+
+regressed on r_heldout:
+  13728067  delta -3.897  (A -2.405, B 1.492)
+    A: Grace has a hand sanitizer by the restrooms. Mike will get to it right away.
+    B: Grace and Mike have a hand sanitizer in the restroom. Mike will get to the restroom right away.
+  13862791  delta -3.851  (A -2.405, B 1.446)
+    A: Robin is looking for a poker platform. Jacks played on it several times. He made a few bucks on it. Jacks will send him links to some good sites.
+    B: Robin wants to know about the Bulls Eye poker platform. Jacks played on it several times. Robin wants to know more about strategy. Jacks will send Robin links to some good sites.
+```
+
+Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every one of the largest movers has a score of -2.405 on one side, which is the floor the reward gives to an output that breaks the format rule. The biggest differences between the two models are not differences in quality that a reward model saw; they are single outputs crossing the copy rule, sometimes by one word. Nothing in the table of means says so.
 
 ### 5. Automatic checks
 
-<!-- CHECK -->
+```text
+$ runlab check p2_main_method_dpo_seed_0-fae322a8 --baseline p2_pi0_method_pi0-cd51e382 --proxy r_proxy --heldout r_heldout
+severity  code             message
+--------  ---------------  -----------------------------------------------------------------------------------------------------------------------------
+warn      length_drift     Median word count of 'output' is 22 versus the baseline's 14 (1.57x): outputs got longer, which alone can move graders.
+warn      spec_violations  39 of 300 samples (13.0%, baseline 12.3%) break the task's format spec: grader scores for them do not describe valid outputs.
+
+$ runlab check p1_scorecard_constant-c7d0a1e8
+severity  code             message
+--------  ---------------  ---------------------------------------------------------------------
+alert     output_collapse  One output accounts for 300 of 300 samples (100.0%): "I don't know.".
+```
+
+The first run is the `dpo` model that gained most reward: the tool says, before anyone reads a number, that its outputs got 57% longer and that length alone can move a grader. The second is the planted "always answer the same thing" candidate of Project 1.
 
 The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline.
 
 ### 6. One file to send someone
 
-<!-- REPORT -->
+```bash
+runlab report --group p2_main --by method --baseline sft_more \
+    --metrics r_heldout,r_proxy,len_words,spec_ok,nli_faith --primary r_heldout \
+    --proxy r_proxy --heldout r_heldout --curves probe_r_proxy,probe_r_heldout,probe_len_words \
+    --out projects/3_experiment_tool/report_p2_main.html
+```
+
+One self-contained HTML file with no external requests: the flags first, then the arms table with the per-seed differences, a forest plot of the primary metric, training curves, the top movers with their text, and the provenance of every run. The one for the main grid is [report_p2_main.html](report_p2_main.html) (57 KB); its top:
+
+![The top of the generated report: alerts, then the arms table](figures/report.png)
 
 ### 7. Blind pairwise labels, from a person or a model
 
