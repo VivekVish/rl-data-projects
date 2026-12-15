@@ -102,7 +102,7 @@ runlab ls --group p2_main
 runlab report --group p2_main --by method --baseline sft_more --metrics r_heldout,r_proxy,len_words --out report.html
 ```
 
-SAMSum and the models are downloaded from the Hugging Face Hub on first use; the DialSummEval and SummEval ratings and the fixed splits are committed under `data/`. The stored results under `runs/` are committed, so tables and figures can be regenerated without training anything.
+SAMSum and the models are downloaded from the Hugging Face Hub on first use; the DialSummEval and SummEval ratings and the fixed splits are committed under `data/`. The stored results under `runs/` are committed, so tables and figures can be regenerated without training anything. The datasets keep their own licenses, listed in [DATA_LICENSES.md](DATA_LICENSES.md); SAMSum, whose chats the stored results quote, is for non-commercial use only.
 
 ## Repository map
 
@@ -112,6 +112,7 @@ src/posttrain/    the policy, sampling, reward designs, four training methods, e
 src/runlab/       cache, run store, sweeps, statistics, comparisons, checks, report, labeling
 scripts/          the pipeline stages of Projects 1 and 2
 data/             DialSummEval ratings (with their license), SummEval annotations, the fixed splits
+DATA_LICENSES.md  where each third-party dataset comes from and its license
 projects/         one folder per project: write-up, result tables, figures
 runs/             stored runs and results (small JSON files; model checkpoints stay local)
 tests/            356 tests
