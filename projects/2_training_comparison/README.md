@@ -25,7 +25,7 @@ Left: what a reward model that no arm was trained on says about the four arms. R
 | `dpo` | ranks | favorite against least liked, with `pi0` as the reference policy (482 to 488 pairs) |
 | `rloo` | magnitudes, fresh samples | 2,048 on-policy samples, leave-one-out baseline, exact KL penalty toward `pi0` |
 
-Each method had two configurations ("near" and "far" from `pi0`), tried once on a pilot seed and chosen by a rule that sees only the validation set and the proxy reward.
+Each feedback method had two configurations ("near" and "far" from `pi0`), tried once on a pilot seed and chosen by a rule that sees only the validation set and the proxy reward. The supervised control uses the learning rate chosen for `bc_filtered`.
 
 **Rewards.** Two small reward models were fitted to human ratings of chat summaries (DialSummEval: 3 annotators, 14 systems, 100 chats). The proxy `rm_A` saw one half of the chats and is what the arms train against. `rm_B` has another backbone, saw the other half, and is used for measurement only. The training reward is "gated": an output that breaks the stated format gets a fixed floor. The unit throughout is `s0`, the standard deviation of that reward among `pi0`'s own samples for one chat.
 
