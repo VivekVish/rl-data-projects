@@ -1,0 +1,46 @@
+{
+ "rm_A": {
+  "config": {
+   "backbone": "cross-encoder/nli-MiniLM2-L6-H768",
+   "bf16": true,
+   "dialogues_per_batch": 2,
+   "epochs": 6,
+   "grad_clip": 1.0,
+   "head_lr": 0.0003,
+   "huber_weight": 0.5,
+   "lowercase": true,
+   "lr": 3e-05,
+   "max_length": 512,
+   "pair_min_gap": 0.25,
+   "seed": 0,
+   "warmup_steps": 15,
+   "weight_decay": 0.01
+  },
+  "digest": "70363b3508bc7698",
+  "final_loss": 0.5250831246376038,
+  "fix_labels": true,
+  "half": "A",
+  "heads": [
+   "consistency",
+   "relevance",
+   "form"
+  ],
+  "n_dialogues": 50,
+  "n_rows": 700,
+  "normalize": true,
+  "path": "/home/user/rl-data-projects/runs/_cache/rm/70363b3508bc7698",
+  "steps": 150,
+  "target_mean": [
+   3.709523809523805,
+   3.3228571428571456,
+   4.171904761904757
+  ],
+  "target_std": [
+   1.110871856326885,
+   0.9462799823459555,
+   0.5453013063795368
+  ],
+  "train_seconds": 655.1169528000001,
+  "version": 2
+ }
+}

@@ -5,7 +5,17 @@ import pytest
 import torch
 
 from openeval import hf
-from posttrain.methods import TrainConfig, ce_step, dpo_step, make_batches, rloo_step, select_pairs
+from posttrain.methods import (
+    TrainConfig,
+    budget_chunks,
+    ce_backward,
+    ce_step,
+    dpo_backward,
+    dpo_step,
+    make_batches,
+    rloo_step,
+    select_pairs,
+)
 from posttrain.policy import Policy, seq_kl, seq_logprob, target_mask
 
 VOCAB = 64  # tiny vocabulary so that sampled sequences sometimes end with EOS (id 1)
@@ -226,6 +236,56 @@ def test_select_pairs_drops_ties_and_small_gaps():
     assert select_pairs(reward, texts, min_gap=0.5) == [(0, 1, 0), (2, 1, 0)]
     texts[2] = ["z", "z", "z", "z"]
     assert select_pairs(reward, texts, min_gap=0.5) == [(0, 1, 0)]
+
+
+def _clamped(pol):
+    """Real tokenizer ids exceed the tiny vocabulary: clamp them, for any subset of sources."""
+    orig = pol.encode_prompts
+    pol.encode_prompts = lambda s: {k: v.clamp(max=VOCAB - 1) for k, v in orig(s).items()}
+    return pol
+
+
+def _grads(pol):
+    return torch.cat([p.grad.reshape(-1) for p in pol.model.parameters() if p.grad is not None])
+
+
+def test_budget_chunks_keep_count_times_longest_squared_within_budget():
+    assert budget_chunks([10, 10, 10, 100], max_cost=300) == [[0, 1, 2], [3]]  # an item above the budget stands alone
+    assert budget_chunks([10, 10, 10, 10], max_cost=10_000) == [[0, 1, 2, 3]]
+    assert budget_chunks([20, 10, 10], max_cost=800) == [[0, 1], [2]]  # the longest item of a chunk sets its cost
+    assert budget_chunks([], max_cost=5) == []
+
+
+def test_chunked_cross_entropy_gives_the_same_gradient_as_one_batch(tok):
+    sources = ["A: hi\nB: hello there", "A: are you coming?\nB: yes, at five, I think", "A: ok", "B: see you later then\nA: bye"]
+    labels = torch.tensor([[5, 6, 7, 1], [9, 1, 0, 0], [3, 4, 1, 0], [8, 8, 8, 1]])
+    pol = _clamped(tiny_policy(tok))
+    loss, stats = ce_step(pol, sources, labels)
+    loss.backward()
+    whole = _grads(pol).clone()
+    for cost, expect_chunks in ((1, 4), (10**9, 1)):
+        pol.model.zero_grad(set_to_none=True)
+        value, info = ce_backward(pol, sources, labels, max_cost=cost)
+        assert info["chunks"] == expect_chunks and info["tokens"] == stats["tokens"]
+        assert value == pytest.approx(float(loss), abs=1e-5)
+        assert torch.allclose(_grads(pol), whole, atol=1e-5)
+
+
+def test_chunked_dpo_gives_the_same_gradient_as_one_batch(tok):
+    sources = ["A: hi\nB: hello there", "A: are you coming?\nB: yes, at five", "A: lunch?\nB: sure"]
+    pol = _clamped(tiny_policy(tok))
+    anchor = _clamped(pol.frozen_copy())
+    gen = pol.generate(pol.encode_prompts(sources), num_samples=2, temperature=1.0, seed=1)
+    w, lo = gen.labels[0::2], gen.labels[1::2]
+    lp0 = anchor.logprob(anchor.encode_prompts(sources), gen.labels, gen.mask, repeat=2).reshape(-1, 2) + torch.tensor([[0.3, -0.2]])
+    loss, stats = dpo_step(pol, sources, w, lo, lp0[:, 0], lp0[:, 1], beta=0.5)
+    loss.backward()
+    whole = _grads(pol).clone()
+    pol.model.zero_grad(set_to_none=True)
+    value, info = dpo_backward(pol, sources, w, lo, lp0[:, 0], lp0[:, 1], 0.5, max_cost=1)
+    assert info["chunks"] == 3
+    assert value == pytest.approx(float(loss), abs=1e-5) and info["margin"] == pytest.approx(stats["margin"], abs=1e-5)
+    assert torch.allclose(_grads(pol), whole, atol=1e-5)
 
 
 @pytest.mark.slow

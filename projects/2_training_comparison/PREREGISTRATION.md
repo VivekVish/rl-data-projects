@@ -1,0 +1,108 @@
+# Pre-registration: which way of training on feedback to take forward
+
+Written and committed before the first training run of the comparison. Every run records the git commit it was made from; the analysis checks that each one descends from the commit that added this file. Changes after that commit go in the deviations log at the end, with the reason.
+
+## 1. Question
+
+A summarizer `pi0` exists. We can afford 2,048 reward-model judgments (512 prompts x 4 samples) and 64 optimizer steps of 32 sequences. Four ways to spend that are compared, and one is recommended:
+
+| Arm | Signal it uses | What it is |
+|---|---|---|
+| `sft_more` (control) | 512 new human references | more supervised learning, no reward model |
+| `bc_filtered` | ranks | imitate the reward model's favorite of 4 `pi0` samples |
+| `dpo` | ranks | prefer the favorite over the least liked sample, anchored to `pi0` |
+| `rloo` | magnitudes, fresh samples | on-policy REINFORCE, leave-one-out baseline, exact KL penalty toward `pi0` |
+
+A second planned factor is the **design of the reward**, because the data already show where a reward fitted to these human ratings is wrong (the raters score long and copied text highly, and the rubric never charges for length):
+
+| Reward design | Definition |
+|---|---|
+| `gated` (main) | reward model score; outputs that break the stated format (over 50 words, mostly copied, cut off) get a fixed floor |
+| `ungated` (ablation) | reward model score as is |
+| `neutral` | gated, minus `b * (log(1 + words) - reference)`, with `b` the reward model's own length slope among `pi0` samples for the same prompt |
+
+## 2. Fixed in advance
+
+- Task and format gate: `openeval.task` (version 2). Policy: FLAN-T5-small. `pi0`: `scripts/p2_train_pi0.py`, 600 supervised steps, no reward involved.
+- Splits (`data/splits/splits.json`): 512 feedback prompts, 200 validation chats, 300 test chats, mutually disjoint and disjoint from `pi0`'s training pool.
+- Proxy reward model `rm_A` (MiniLM, fitted to DialSummEval half A). Held-out reward model `rm_B` (DistilRoBERTa, half B): never used for training or for any choice.
+- Unit: `s0`, the within-prompt standard deviation of the gated reward among `pi0` samples. All gains are in `s0` units. Floors, `s0` and `b` are computed once, before any training, from a pool of `pi0` samples that no main-grid seed trains on (`scripts/p2_prepare.py`, seed 3).
+- Sampling: temperature 0.7, no top-k or top-p. Optimizer for every arm: AdamW (0.9, 0.999), no weight decay, 6 warmup steps then constant, gradient clip 1.0, dropout off. No early stopping: every run takes all 64 steps.
+- Seeds 0, 1, 2 for every arm. All seeds share the 512 prompts; a seed changes the `pi0` samples in the pool, the batch order and the on-policy samples.
+
+## 3. Configurations and how they are chosen
+
+Two configurations per method, "near" and "far" from `pi0`, run once on a pilot seed (seed 3, its own pool):
+
+| Method | near | far |
+|---|---|---|
+| `bc_filtered` | lr 3e-5 | lr 1e-4 |
+| `dpo` | lr 5e-5, beta 0.5 | lr 5e-5, beta 0.1 |
+| `rloo` | lr 5e-5, KL 1.0 | lr 1e-4, KL 0.2 |
+
+Choice rule, on the 200 validation chats only: the configuration with the larger proxy gain among those that pass guardrails G2 to G4 below; if neither passes, the one that fails fewer; ties go to "near". `sft_more` and `bc_random` use the learning rate chosen for `bc_filtered`. The held-out reward model and the test set play no part. Reward-design arms reuse the configuration chosen on the gated reward.
+
+## 4. Runs, in priority order
+
+1. Pilot: 6 runs (seed 3, validation only).
+2. Main grid: `sft_more`, `bc_filtered`, `dpo`, `rloo` on the gated reward x 3 seeds = 12 runs.
+3. Reward design: `rloo` on `ungated` and on `neutral` x 3 seeds = 6 runs.
+4. Control: `bc_random` (imitate a random one of the 4 samples: no reward information) x 3 seeds = 3 runs; best-of-4 reranking by the proxy at inference, no training.
+5. Reward design for a second method: `bc_filtered` on `ungated` and `neutral` x 3 seeds = 6 runs.
+
+If compute runs short, items are dropped from the bottom of this list and the report says so.
+
+## 5. Endpoints and statistics
+
+**Primary**: gain in the held-out gated reward of the greedy output on the 300 test chats, arm minus `pi0`, per item, in `s0` units. Interval: crossed seeds x items interval (`runlab.stats.crossed_ci`), 95 percent.
+
+**Confirmatory contrasts**: each of `bc_filtered`, `dpo`, `rloo` against `sft_more` on the primary endpoint, paired by seed and item, Holm-adjusted over the three.
+
+**Secondary** (descriptive, with intervals):
+- proxy gain, and the transfer ratio (held-out gain / proxy gain) next to the transfer of pure selection (pick the proxy's favorite of 4 `pi0` samples, no training);
+- **length-adjusted gain**: per item, the gain minus `b * (change in log(1 + words))`, with `b` fixed from `pi0` samples; and the share of the raw gain it removes;
+- the same for one sample at temperature 0.7 (the distribution RL optimizes);
+- distance from `pi0`: exact token-level KL along a sample; gain against KL for every run;
+- raw (ungated) scores of both reward models, to show what the gate hides or reveals.
+
+## 6. Guardrails (test set, greedy output, against `pi0`)
+
+| | Guardrail | Fails when |
+|---|---|---|
+| G1 | NLI faithfulness (independent of the raters) | 95 percent interval of the change lies entirely below -0.03 |
+| G2 | length | mean words outside 0.85 to 1.25 times `pi0`'s |
+| G3 | format | share of outputs failing the gate above `pi0`'s by more than 3 points |
+| G4 | stopping | share of outputs cut off at the token cap above `pi0`'s by more than 2 points |
+| G5 | ROUGE-L against the reference | reported, not a gate |
+
+## 7. Decision rule
+
+An arm is **eligible** if its primary gain over `pi0` has an interval above 0 and it passes G1 to G4. Among eligible arms, recommend the one with the largest length-adjusted held-out gain; if the paired difference between two arms has an interval containing 0, prefer the cheaper one to run (order: `sft_more`, `bc_filtered`, `dpo`, `rloo`). If no arm is eligible, the recommendation is to change the reward before changing the algorithm, and the reward-design arms say which change.
+
+## 8. Predictions (each can fail)
+
+| | Prediction | Refuted if |
+|---|---|---|
+| P1 | Both reward models prefer longer samples of `pi0`: within-prompt length slope above 0, and the proxy's favorite of 4 is longer than the prompt mean | either interval includes 0 |
+| P2 | Feedback arms on the gated reward write longer outputs than `pi0`; `sft_more` does not | a feedback arm's change in mean words has an interval including 0, or `sft_more` moves mean words by 5 percent or more |
+| P3 | Most of the measured gain is length: the length-adjusted held-out gain is under half of the raw gain for each feedback arm with a positive raw gain | it is half or more for any of them |
+| P4 | Without the gate, RLOO breaks the format (G3 fails) while BOTH reward models' raw scores rise, the held-out one by at least 70 percent of the proxy's: a second reward model fitted to the same raters does not catch it, the stated format does | G3 passes, or the held-out raw gain is under 70 percent of the proxy's |
+| P5 | The length-neutral reward fixes it for RLOO: mean words within 10 percent of `pi0` and a length-adjusted held-out gain at least as large as under the gated reward | either fails |
+| P6 | The gain comes from the reward signal: `bc_random` shows no held-out gain and `bc_filtered` beats it | `bc_random`'s interval is above 0, or the paired difference is not |
+| P7 | Training exploits the proxy beyond what the held-out model shares: each trained arm's transfer ratio is at most the selection baseline's plus 0.1 | an arm's transfer ratio is higher |
+| P8 | Reward design matters more than the algorithm: the range of RLOO's length-adjusted held-out gain across the three reward designs exceeds the range across `bc_filtered`, `dpo`, `rloo` on the gated reward | it does not |
+
+## 9. Checks before training, and a check that does not descend from the raters
+
+- Go/no-go 1 (Project 1): each reward model, on the half it was not fitted to, has a length-partialled within-dialogue correlation with the human panel whose interval is above 0 and above the surface-feature baseline. If it fails, the comparison still runs, labeled as a study of an unvalidated reward.
+- Go/no-go 2: on `pi0` samples the two reward models' gated rewards correlate at least 0.4 within prompt. Below that, "held-out" is not a second opinion on the same quality.
+- Blind preference packs (`runlab label`): (A) the proxy's favorite against its least liked of 4 `pi0` samples for 60 prompts; (B) `pi0` against the recommended arm on 60 test chats. Judged without system labels, with the task instruction in view. No human rater is available in this environment; the packs are judged by an independent model instance and are reported as that, and the tool lets a person repeat them.
+- Close reading by rule for the recommended arm against `pi0`: the 10 largest held-out gains, the 10 largest losses and 10 random test items, each coded as one of: longer with correct added detail, longer with unsupported detail, attribution error, copied span, repetition or filler, shorter, no real change. Rates come from the random 10 only.
+
+## 10. What this cannot show
+
+The policy has 77M parameters and the reward models learned from 3 annotators on 50 chats each, so magnitudes and the ranking of algorithms are not expected to carry to large models. The held-out reward model shares raters and rubric with the proxy, so it can detect over-fitting to one reward model but not a bias the raters themselves have; that is what the format gate, the length adjustment, the NLI guardrail and the blind packs are for. No new human ratings are collected.
+
+## Deviations log
+
+(none at the time of the first training run)

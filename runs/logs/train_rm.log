@@ -1,0 +1,24 @@
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3866.87it/s]
+[rm_A] step    0 loss 0.908 pair 0.531 huber 0.753 9s
+[rm_A] step   10 loss 0.897 pair 0.671 huber 0.452 49s
+[rm_A] step   20 loss 0.941 pair 0.662 huber 0.559 85s
+[rm_A] step   30 loss 0.567 pair 0.405 huber 0.325 118s
+[rm_A] step   40 loss 0.691 pair 0.509 huber 0.364 163s
+[rm_A] step   50 loss 0.709 pair 0.498 huber 0.421 212s
+[rm_A] step   60 loss 0.501 pair 0.334 huber 0.333 252s
+[rm_A] step   70 loss 0.674 pair 0.454 huber 0.440 314s
+[rm_A] step   80 loss 0.518 pair 0.292 huber 0.450 364s
+[rm_A] step   90 loss 0.415 pair 0.260 huber 0.311 395s
+[rm_A] step  100 loss 0.457 pair 0.283 huber 0.349 445s
+[rm_A] step  110 loss 0.466 pair 0.314 huber 0.305 491s
+[rm_A] step  120 loss 0.505 pair 0.329 huber 0.353 530s
+[rm_A] step  130 loss 0.331 pair 0.179 huber 0.304 566s
+[rm_A] step  140 loss 0.679 pair 0.512 huber 0.335 611s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  9.80it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  9.76it/s]
+[rm_A] ready at /home/user/rl-data-projects/runs/_cache/rm/70363b3508bc7698 (657s, 150 steps, final loss 0.525)
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights:   3%|▎         | 3/105 [00:00<00:09, 10.87it/s]Loading weights:   7%|▋         | 7/105 [00:00<00:06, 14.71it/s]Loading weights:   9%|▊         | 9/105 [00:00<00:09,  9.77it/s]Loading weights:  10%|█         | 11/105 [00:00<00:08, 11.53it/s]Loading weights:  12%|█▏        | 13/105 [00:01<00:09,  9.58it/s]Loading weights:  14%|█▍        | 15/105 [00:01<00:07, 11.35it/s]Loading weights:  25%|██▍       | 26/105 [00:01<00:04, 17.30it/s]Loading weights:  30%|███       | 32/105 [00:01<00:03, 21.57it/s]Loading weights:  42%|████▏     | 44/105 [00:02<00:01, 33.34it/s]Loading weights:  47%|████▋     | 49/105 [00:02<00:01, 30.26it/s]Loading weights:  50%|█████     | 53/105 [00:02<00:01, 28.17it/s]Loading weights:  54%|█████▍    | 57/105 [00:02<00:01, 26.56it/s]Loading weights:  57%|█████▋    | 60/105 [00:03<00:02, 19.13it/s]Loading weights:  62%|██████▏   | 65/105 [00:03<00:01, 22.25it/s]Loading weights:  65%|██████▍   | 68/105 [00:03<00:02, 13.76it/s]Loading weights:  69%|██████▊   | 72/105 [00:04<00:02, 13.67it/s]Loading weights: 100%|██████████| 105/105 [00:04<00:00, 25.98it/s]
+[rm_B] step    0 loss 1.049 pair 0.617 huber 0.864 15s
+[rm_B] step   10 loss 0.924 pair 0.607 huber 0.633 58s
+[rm_B] step   20 loss 0.824 pair 0.597 huber 0.454 161s

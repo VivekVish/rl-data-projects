@@ -6,6 +6,7 @@
     seed            pool samples, batch order and on-policy sampling all derive from it
     proxy           reward model trained against (rm_A); the other one is held out
     reward_design   gated (main) | ungated (ablation) | neutral (length-neutral arm)
+    eval_test       false for pilot runs: validation only, the test set is not touched
     lr, kl_coef, dpo_beta, steps, ...   see posttrain.methods.TrainConfig
 
 Budget parity is enforced here, not by convention: every method takes ``steps`` optimizer
@@ -33,8 +34,8 @@ from .methods import (
     OfflineData,
     TrainConfig,
     _pad,
-    ce_step,
-    dpo_step,
+    ce_backward,
+    dpo_backward,
     make_batches,
     pool_labels,
     rloo_step,
@@ -108,10 +109,13 @@ def run(config: dict, run) -> None:
     anchor = policy.frozen_copy()
     ctx = build_context(anchor, prep, proxy, temperature=cfg.temperature)
     reward = make_reward(proxy, prep, design, rm=ctx.rewards[proxy].rm)
-    prompts = feedback_prompts()
+    # n_prompts / n_val / n_test exist for smoke tests only; the comparison uses the full fixed splits.
+    prompts = feedback_prompts(int(config.get("n_prompts", 512)))
     pool = load_pool(cfg.seed)
+    if [p["id"] for p in pool] != [p.id for p in prompts]:
+        raise RuntimeError(f"pool for seed {cfg.seed} does not match the feedback prompts")
     data = OfflineData(prompts=prompts, pool=pool, reward=pool_reward(pool, proxy, prep, design))
-    val, test = samsum_val_set(), samsum_eval_set()
+    val, test = samsum_val_set(int(config.get("n_val", 200))), samsum_eval_set(int(config.get("n_test", 300)))
     probe_items = val[:n_probe]
 
     # Feedback training keeps dropout off: with it the policy differs from pi0 at step 0
@@ -167,40 +171,44 @@ def run(config: dict, run) -> None:
     for step, batch in enumerate(batches):
         for g in opt.param_groups:
             g["lr"] = _lr_at(step, cfg)
+        opt.zero_grad(set_to_none=True)
+        # Each branch leaves the gradient of its loss in .grad (long batches are backpropagated in chunks).
         if cfg.method == "sft_more":
             labels = _pad([ref_ids[i] for i in batch], policy.pad_id)
-            loss, stats = ce_step(policy, [ref_prompts[i].source for i in batch], labels)
+            loss, stats = ce_backward(policy, [ref_prompts[i].source for i in batch], labels)
             n_seq = len(batch)
         elif cfg.method in ("bc_filtered", "bc_random"):
             labels = pool_labels(policy, data, batch, [int(choice[i]) for i in batch])
-            loss, stats = ce_step(policy, [sources[i] for i in batch], labels)
+            loss, stats = ce_backward(policy, [sources[i] for i in batch], labels)
             n_seq = len(batch)
         elif cfg.method == "dpo":
             p_idx, w_idx, l_idx = zip(*batch, strict=True)
             winners, losers = pool_labels(policy, data, p_idx, w_idx), pool_labels(policy, data, p_idx, l_idx)
             lp0_w = torch.tensor([pool[p]["samples"][s]["logp0"] for p, s in zip(p_idx, w_idx, strict=True)])
             lp0_l = torch.tensor([pool[p]["samples"][s]["logp0"] for p, s in zip(p_idx, l_idx, strict=True)])
-            loss, stats = dpo_step(policy, [sources[p] for p in p_idx], winners, losers, lp0_w, lp0_l, cfg.dpo_beta)
+            loss, stats = dpo_backward(policy, [sources[p] for p in p_idx], winners, losers, lp0_w, lp0_l, cfg.dpo_beta)
             n_seq = 2 * len(batch)
         elif cfg.method == "rloo":
             srcs = [sources[i] for i in batch]
             labels, r, info = sample_and_reward(policy, srcs, reward, cfg, seed=cfg.seed * 1_000_003 + step)
-            loss, stats = rloo_step(policy, anchor, srcs, labels, r, cfg)
+            loss_t, stats = rloo_step(policy, anchor, srcs, labels, r, cfg)
+            loss_t.backward()
+            loss = float(loss_t.detach())
             stats.update(info)
             n_seq = labels.shape[0]
         else:  # rloo_offline: the same objective on the stored samples of pi0
             srcs = [sources[i] for i in batch]
             labels = pool_labels(policy, data, [i for i in batch for _ in range(k)], [j for _ in batch for j in range(k)])
-            loss, stats = rloo_step(policy, anchor, srcs, labels, data.reward[batch], cfg)
+            loss_t, stats = rloo_step(policy, anchor, srcs, labels, data.reward[batch], cfg)
+            loss_t.backward()
+            loss = float(loss_t.detach())
             n_seq = labels.shape[0]
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
         grad_norm = float(torch.nn.utils.clip_grad_norm_(policy.model.parameters(), cfg.grad_clip))
         opt.step()
         used["sequences"] += n_seq
-        if not np.isfinite(float(loss.detach())):
+        if not np.isfinite(loss):
             raise FloatingPointError(f"loss is not finite at step {step}")
-        run.log(step + 1, loss=float(loss.detach()), grad_norm=grad_norm, lr=_lr_at(step, cfg), n_seq=n_seq,
+        run.log(step + 1, loss=loss, grad_norm=grad_norm, lr=_lr_at(step, cfg), n_seq=n_seq,
                 seconds=time.perf_counter() - t0, **stats)
         if probe_every and (step + 1) % probe_every == 0 and step + 1 < len(batches):
             probe(step + 1)
@@ -209,9 +217,11 @@ def run(config: dict, run) -> None:
     # ------------------------------------------------------------------ evaluation
     t1 = time.perf_counter()
     val_rows = evaluate(policy, ctx, val, seed=cfg.seed, sample=False)
-    test_rows = evaluate(policy, ctx, test, seed=cfg.seed, sample=True)
     run.log_samples(val_rows, table="val")
-    run.log_samples(test_rows)
+    # Pilot runs choose a configuration and must not look at the test set.
+    test_rows = evaluate(policy, ctx, test, seed=cfg.seed, sample=True) if config.get("eval_test", True) else []
+    if test_rows:
+        run.log_samples(test_rows)
     if probe_every:
         s = summarize_rows(val_rows[:n_probe])
         run.log(len(batches), probe_r_proxy=s["r_proxy"], probe_r_heldout=s["r_heldout"], probe_len_words=s["len_words"],

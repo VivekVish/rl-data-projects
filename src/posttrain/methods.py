@@ -38,9 +38,28 @@ from openeval.data import Example
 from .policy import Policy, seq_kl, seq_logprob, target_mask
 from .reward import Reward
 
-__all__ = ["METHODS", "TrainConfig", "OfflineData", "make_batches", "ce_step", "dpo_step", "rloo_step", "select_pairs"]
+__all__ = [
+    "METHODS",
+    "TrainConfig",
+    "OfflineData",
+    "make_batches",
+    "budget_chunks",
+    "ce_step",
+    "ce_backward",
+    "dpo_step",
+    "dpo_backward",
+    "rloo_step",
+    "select_pairs",
+    "MAX_COST",
+]
 
 METHODS = ("sft_more", "bc_filtered", "bc_random", "dpo", "rloo", "rloo_offline")
+
+# Memory budget of one backward pass, in prompts x tokens^2: encoder attention maps kept for
+# the backward pass grow with it (32 prompts of 450 tokens need about 7 GB). A batch above
+# the budget is processed in chunks with gradients accumulated, which gives the same
+# gradient as the whole batch because every loss here is a sum over sequences.
+MAX_COST = 8 * 384 * 384
 
 
 @dataclass(frozen=True)
@@ -85,6 +104,20 @@ def make_batches(lengths: Sequence[int], batch_size: int, steps: int, seed: int)
     return out[:steps]
 
 
+def budget_chunks(lengths: Sequence[int], max_cost: int = MAX_COST) -> list[list[int]]:
+    """Consecutive index chunks whose ``count * longest^2`` stays within ``max_cost`` (at least one item each)."""
+    out: list[list[int]] = []
+    start, n = 0, len(lengths)
+    while start < n:
+        end, longest = start + 1, lengths[start]
+        while end < n and (end + 1 - start) * max(longest, lengths[end]) ** 2 <= max_cost:
+            longest = max(longest, lengths[end])
+            end += 1
+        out.append(list(range(start, end)))
+        start = end
+    return out
+
+
 def select_pairs(reward: np.ndarray, texts: Sequence[Sequence[str]], min_gap: float) -> list[tuple[int, int, int]]:
     """``(prompt, best, worst)`` for prompts whose best and worst samples differ enough.
 
@@ -120,6 +153,51 @@ def ce_step(policy: Policy, sources: Sequence[str], labels: torch.Tensor) -> tup
     n_tok = mask.sum()
     loss = -lp.sum() / n_tok
     return loss, {"nll_per_token": float(loss.detach()), "tokens": int(n_tok)}
+
+
+def ce_backward(policy: Policy, sources: Sequence[str], labels: torch.Tensor, max_cost: int = MAX_COST) -> tuple[float, dict]:
+    """Token-averaged cross-entropy over the batch, backpropagated chunk by chunk.
+
+    Gradients accumulate in ``.grad``; the caller zeroes them before and steps after. The
+    result equals one backward pass of :func:`ce_step` on the whole batch when dropout is off.
+    """
+    mask = target_mask(labels, policy.eos_id)
+    n_tok = int(mask.sum())
+    chunks = budget_chunks(policy.prompt_lengths(sources), max_cost)
+    total = 0.0
+    for idx in chunks:
+        m = mask[idx]
+        width = int(m.sum(dim=1).max())
+        lab, m = labels[idx][:, :width], m[:, :width]
+        enc = policy.encode_prompts([sources[i] for i in idx])
+        loss = -seq_logprob(policy.logits(enc, lab), lab, m, 1.0).sum() / n_tok
+        loss.backward()
+        total += float(loss.detach())
+    return total, {"nll_per_token": total, "tokens": n_tok, "chunks": len(chunks)}
+
+
+def dpo_backward(
+    policy: Policy,
+    sources: Sequence[str],
+    winners: torch.Tensor,
+    losers: torch.Tensor,
+    logp0_w: torch.Tensor,
+    logp0_l: torch.Tensor,
+    beta: float,
+    max_cost: int = MAX_COST,
+) -> tuple[float, dict]:
+    """:func:`dpo_step` on the whole batch, backpropagated chunk by chunk (gradients accumulate)."""
+    n = len(sources)
+    chunks = budget_chunks(policy.prompt_lengths(sources), max_cost)
+    total, agg = 0.0, {}
+    for idx in chunks:
+        loss, stats = dpo_step(policy, [sources[i] for i in idx], winners[idx], losers[idx], logp0_w[idx], logp0_l[idx], beta)
+        (loss * len(idx) / n).backward()
+        total += float(loss.detach()) * len(idx) / n
+        for key, value in stats.items():
+            agg[key] = agg.get(key, 0.0) + value * len(idx) / n
+    agg["chunks"] = len(chunks)
+    return total, agg
 
 
 def dpo_step(

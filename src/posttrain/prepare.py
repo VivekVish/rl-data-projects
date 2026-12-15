@@ -110,7 +110,7 @@ def _length_slope(raw: np.ndarray, loglen: np.ndarray, ok: np.ndarray) -> float:
 
 
 def calibrate(pools: Sequence[Sequence[dict]], rm_names: Sequence[str], *, floor_percentile: float = 5.0) -> dict:
-    """Reward calibration from samples of the starting policy (all seeds' pools together).
+    """Reward calibration from samples of the starting policy (the given pools together).
 
     Per reward model: ``floor`` (the given percentile of raw scores, what a gated output
     receives), ``len_coef`` and ``len_ref`` (for the length-neutral design), and ``scale``
