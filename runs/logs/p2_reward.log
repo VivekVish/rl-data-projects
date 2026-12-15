@@ -1,0 +1,7 @@
+[   785s] end  1/6 p2_reward/method=rloo/reward_design=ungated/seed=0 completed 784.995
+[   795s] end  2/6 p2_reward/method=rloo/reward_design=ungated/seed=1 completed 794.74
+[  1592s] end  4/6 p2_reward/method=rloo/reward_design=neutral/seed=0 completed 797.215
+[  1598s] end  3/6 p2_reward/method=rloo/reward_design=ungated/seed=2 completed 812.654
+[  2430s] end  5/6 p2_reward/method=rloo/reward_design=neutral/seed=1 completed 838.211
+[  2441s] end  6/6 p2_reward/method=rloo/reward_design=neutral/seed=2 completed 843.038
+reward: 6 trials, 0 failed, 2441s

@@ -19,6 +19,8 @@ Study label: **unvalidated reward (rm_B did not pass go/no-go 1)**. Go/no-go 2 (
 | bc_filtered | +0.44 [+0.30, +0.58] | +0.39 [+0.28, +0.50] | 1.13 | +0.20 [+0.07, +0.34] | 0.46 | 18.1 (x1.18) | 10.9% | +0.014 [-0.008, +0.037] | +0.008 [-0.010, +0.027] | 4.20 | none | yes |
 | dpo | +1.16 [+0.98, +1.33] | +1.02 [+0.87, +1.16] | 1.14 | +0.51 [+0.38, +0.63] | 0.44 | 23.7 (x1.55) | 12.4% | +0.050 [+0.028, +0.072] | -0.011 [-0.025, +0.004] | 7.17 | G2 | no |
 | rloo | +0.27 [+0.15, +0.39] | +0.25 [+0.17, +0.33] | 1.06 | +0.14 [+0.06, +0.23] | 0.54 | 16.7 (x1.10) | 11.9% | +0.023 [+0.011, +0.034] | +0.005 [-0.004, +0.014] | 0.28 | none | yes |
+| rloo/ungated | +0.34 [+0.24, +0.45] | +0.30 [+0.21, +0.39] | 1.14 | +0.16 [+0.09, +0.24] | 0.47 | 17.5 (x1.15) | 13.4% | +0.022 [+0.010, +0.034] | +0.004 [-0.006, +0.013] | 0.38 | none | yes |
+| rloo/neutral | +0.18 [+0.08, +0.29] | +0.15 [+0.07, +0.22] | 1.26 | +0.13 [+0.05, +0.21] | 0.71 | 16.0 (x1.05) | 12.6% | +0.025 [+0.012, +0.039] | +0.006 [-0.003, +0.014] | 0.25 | none | yes |
 
 `pi0` on the test set: 15.3 words, gate failures 12.3%, NLI faithfulness 0.396, ROUGE-L 0.370.
 
@@ -53,6 +55,8 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | bc_filtered | +0.42 [+0.33, +0.51] | +0.47 [+0.36, +0.58] | +0.19 [+0.06, +0.32] | +0.26 [+0.12, +0.40] | +0.017 [-0.003, +0.038] |
 | dpo | +1.21 [+1.08, +1.33] | +1.34 [+1.18, +1.50] | +1.04 [+0.79, +1.28] | +0.96 [+0.80, +1.13] | +0.056 [+0.034, +0.079] |
 | rloo | +0.27 [+0.20, +0.34] | +0.30 [+0.18, +0.42] | +0.15 [-0.01, +0.30] | +0.16 [+0.00, +0.31] | +0.012 [-0.001, +0.025] |
+| rloo/ungated | +0.36 [+0.27, +0.44] | +0.42 [+0.30, +0.54] | +0.20 [+0.10, +0.30] | +0.20 [+0.09, +0.31] | +0.022 [+0.010, +0.033] |
+| rloo/neutral | +0.17 [+0.07, +0.27] | +0.22 [+0.08, +0.36] | +0.03 [-0.12, +0.19] | +0.04 [-0.10, +0.18] | +0.009 [-0.015, +0.033] |
 
 ## Selection with no training (512 feedback prompts, samples of `pi0`)
 
@@ -70,11 +74,11 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | P1 | held | length slope rm_A 1.36 [1.20, 1.52], rm_B 1.40 [1.26, 1.55] raw units per unit log words; proxy's favorite is +0.49 SD longer [+0.43, +0.56] |
 | P2 | refuted | bc_filtered +2.8 [+2.2, +3.4] words; dpo +8.4 [+6.6, +10.2] words; rloo +1.5 [+0.7, +2.2] words; sft_more moves mean words by +9.8% |
 | P3 | refuted | bc_filtered: length-adjusted +0.20 of raw +0.44 (46%); dpo: length-adjusted +0.51 of raw +1.16 (44%); rloo: length-adjusted +0.14 of raw +0.27 (54%) |
-| P4 | not evaluable | rloo on the ungated reward did not run |
-| P5 | not evaluable | rloo on the neutral reward did not run |
+| P4 | refuted | gate failures 13.4% against 12.3% for pi0 (G3 passes); raw proxy score +0.36 SD, raw held-out score +0.42 SD (118% of the proxy's); mean words x1.15 |
+| P5 | refuted | mean words x1.05 of pi0; length-adjusted held-out gain +0.13 against +0.14 under the gated reward (paired difference -0.01 [-0.07, +0.04]) |
 | P6 | not evaluable | bc_random did not run |
 | P7 | refuted | selection transfer 0.79; bc_filtered 1.13; dpo 1.14; rloo 1.06 |
-| P8 | not evaluable | needs rloo under all three reward designs |
+| P8 | refuted | range across reward designs (rloo) 0.03; range across algorithms (gated) 0.37 |
 
 ## Pilot (seed 3, validation only) and the configuration chosen by rule
 
@@ -89,6 +93,6 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 
 ## Provenance
 
-18 runs from 7 commits; all descend from the pre-registration commit `29e54c9`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
+24 runs from 9 commits; all descend from the pre-registration commit `29e54c9`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
 
-Arms without all three seeds (not analysed): rloo/ungated (0), rloo/neutral (0), bc_filtered/ungated (0), bc_filtered/neutral (0), bc_random (0), rerank4 (0)
+Arms without all three seeds (not analysed): bc_filtered/ungated (0), bc_filtered/neutral (0), bc_random (0), rerank4 (0)
