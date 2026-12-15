@@ -65,8 +65,13 @@ def _git(args: list[str], cwd: Path) -> str | None:
         return None
 
 
-def capture_env(cwd: Path | None = None) -> dict:
-    """What is needed to interpret a result later: code version, library versions, machine."""
+def capture_env(cwd: Path | None = None, exclude: Path | None = None) -> dict:
+    """What is needed to interpret a result later: code version, library versions, machine.
+
+    ``git_dirty`` answers "does the code differ from the commit": ``exclude`` (the run store
+    itself, when it lives inside the repository) is left out, otherwise every run of a
+    sweep would look dirty because the runs before it wrote their results.
+    """
     cwd = cwd or Path.cwd()
     packages = {}
     for name in _TRACKED_PACKAGES:
@@ -74,7 +79,15 @@ def capture_env(cwd: Path | None = None) -> dict:
         if mod is not None:
             packages[name] = getattr(mod, "__version__", "?")
     sha = _git(["rev-parse", "HEAD"], cwd)
-    status = _git(["status", "--porcelain"], cwd)
+    args = ["status", "--porcelain"]
+    top = _git(["rev-parse", "--show-toplevel"], cwd)
+    if exclude is not None and top:
+        try:
+            inside = Path(exclude).resolve().relative_to(Path(top).resolve())
+            args += ["--", ".", f":(top,exclude){inside.as_posix()}"]
+        except ValueError:
+            pass  # the store is outside the repository: nothing to exclude
+    status = _git(args, top or cwd)
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
@@ -278,7 +291,7 @@ class RunStore:
             "created_at": _now(),
             "finished_at": None,
             "duration_s": None,
-            "env": capture_env(),
+            "env": capture_env(exclude=self.root),
             "summary": {},
             "error": None,
         }
