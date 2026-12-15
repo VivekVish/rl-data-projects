@@ -78,14 +78,15 @@ def detokenize(text: str) -> str:
     """Undo Penn-Treebank style tokenization ("late ." -> "late.", "they ' re" -> "they're").
 
     Punctuation is only re-attached when it ends a token run (followed by whitespace or the
-    end of the text), so emoticons such as ":)" inside quoted chat lines are left alone.
+    end of the text) and brackets only when they stand alone, so emoticons such as ":)" and
+    ":(" inside quoted chat lines are left alone.
     """
     t = text.replace("\u00a0", " ")
     t = _NT.sub(r"\1\2", t)
     t = _CONTRACTION.sub(r"\1\2", t)
     t = re.sub(r"\s+([.,!?;:%])(?=\s|$)", r"\1", t)
-    t = re.sub(r"([(\[])\s+", r"\1", t)
-    t = re.sub(r"\s+([)\]])", r"\1", t)
+    t = re.sub(r"(?<!\S)([(\[])\s+", r"\1", t)  # "( text" but not the emoticon in "late :( Tom"
+    t = re.sub(r"(?<![:;=])\s+([)\]])", r"\1", t)
     t = re.sub(r"\$\s+(\d)", r"$\1", t)
     return re.sub(r"\s+", " ", t).strip()
 
