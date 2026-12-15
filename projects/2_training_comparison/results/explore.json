@@ -1530,5 +1530,88 @@
     32
    ]
   }
+ },
+ "repetition_rewards": {
+  "dpo": {
+   "n": 6,
+   "by_seed": {
+    "0": 2,
+    "1": 2,
+    "2": 2
+   },
+   "words": 35.5,
+   "words_pi0": 22.666666666666668,
+   "d_heldout": 0.8085626406627485,
+   "d_proxy": 0.3382169263248294,
+   "heldout_higher": 0.8333333333333334,
+   "proxy_higher": 0.6666666666666666,
+   "example": {
+    "seed": 1,
+    "item_id": "13862818",
+    "output": "Corbin wants to report school violence in his high school. He wants to report school violence in his friend's school. Corbin wants to report school violence in his friend's school. Corbin will call Dimitri now.",
+    "pi0": "Corbin is in Jungang high school. He is in the school where the student is victim of the violence. He will call Dimitri now.",
+    "pi0_passes_gate": true,
+    "words": 35,
+    "words_pi0": 24,
+    "repeat3": 0.42424242424242425,
+    "repeat3_pi0": 0.0,
+    "d_heldout": -0.4539185108509276,
+    "d_proxy": -0.10969511007226837
+   }
+  },
+  "dpo/neutral": {
+   "n": 5,
+   "by_seed": {
+    "0": 3,
+    "1": 1,
+    "2": 1
+   },
+   "words": 23.4,
+   "words_pi0": 15.6,
+   "d_heldout": 0.8565033188652803,
+   "d_proxy": 0.6101413638248008,
+   "heldout_higher": 0.6,
+   "proxy_higher": 1.0,
+   "example": {
+    "seed": 1,
+    "item_id": "13682340",
+    "output": "Janette has mice in her kitchen. Janette has mice in her kitchen.",
+    "pi0": "Janette is very nice of Janette. She has mice in her kitchen.",
+    "pi0_passes_gate": true,
+    "words": 12,
+    "words_pi0": 12,
+    "repeat3": 0.4,
+    "repeat3_pi0": 0.0,
+    "d_heldout": -0.17143703414112288,
+    "d_proxy": 0.14842467324788955
+   }
+  },
+  "dpo_random": {
+   "n": 23,
+   "by_seed": {
+    "0": 2,
+    "1": 1,
+    "2": 20
+   },
+   "words": 34.34782608695652,
+   "words_pi0": 14.521739130434783,
+   "d_heldout": 1.1845513447248595,
+   "d_proxy": 1.2759545841149489,
+   "heldout_higher": 0.9130434782608695,
+   "proxy_higher": 0.9130434782608695,
+   "example": {
+    "seed": 1,
+    "item_id": "13821420",
+    "output": "James is looking for Hawaii. Chloe is looking for Hawaii. James is looking for Hawaii. Chloe is looking for Hawaii. James is looking for Hawaii. Chloe is looking for Hawaii.",
+    "pi0": "James and Chloe are going to Hawaii.",
+    "pi0_passes_gate": true,
+    "words": 30,
+    "words_pi0": 7,
+    "repeat3": 0.7142857142857143,
+    "repeat3_pi0": 0.0,
+    "d_heldout": 2.3557981083540094,
+    "d_proxy": 2.0092990140933042
+   }
+  }
  }
 }
