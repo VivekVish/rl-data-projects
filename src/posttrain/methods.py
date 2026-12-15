@@ -51,10 +51,11 @@ __all__ = [
     "rloo_step",
     "rloo_backward",
     "select_pairs",
+    "random_pairs",
     "MAX_COST",
 ]
 
-METHODS = ("sft_more", "bc_filtered", "bc_random", "dpo", "rloo", "rloo_offline")
+METHODS = ("sft_more", "bc_filtered", "bc_random", "dpo", "dpo_random", "rloo", "rloo_offline")
 
 # Memory budget of one backward pass, in prompts x tokens^2: encoder attention maps kept for
 # the backward pass grow with it (32 prompts of 450 tokens need about 7 GB). A batch above
@@ -133,6 +134,20 @@ def select_pairs(reward: np.ndarray, texts: Sequence[Sequence[str]], min_gap: fl
         best, worst = int(np.argmax(reward[p])), int(np.argmin(reward[p]))
         if texts[p][best] != texts[p][worst] and reward[p, best] - reward[p, worst] >= min_gap:
             out.append((p, best, worst))
+    return out
+
+
+def random_pairs(texts: Sequence[Sequence[str]], rng: np.random.Generator) -> list[tuple[int, int, int]]:
+    """``(prompt, a, b)`` with two samples in random order: the control for ``select_pairs``.
+
+    No reward is consulted, so "a is preferred to b" carries no information. A prompt is
+    dropped only when the two samples drawn are the same string.
+    """
+    out = []
+    for p, samples in enumerate(texts):
+        a, b = (int(x) for x in rng.choice(len(samples), size=2, replace=False))
+        if samples[a] != samples[b]:
+            out.append((p, a, b))
     return out
 
 

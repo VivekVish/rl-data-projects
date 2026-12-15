@@ -185,6 +185,26 @@ def test_report_sections_verdicts_and_safety(store):
     assert _report(store) == page  # reproducible
 
 
+def test_report_names_every_commit_and_fills_metrics_from_samples(store):
+    shas = {"base": "a" * 40, "treat": "b" * 40}
+    for run in store.list(group="g"):
+        meta = json.loads((run.dir / "run.json").read_text())
+        meta["env"] = {"git_sha": shas[meta["tags"]["method"]], "git_dirty": meta["tags"]["seed"] == 1,
+                       "git_dirty_files": ["README.md"] if meta["tags"]["seed"] == 1 else []}
+        meta["summary"].pop("score")  # the summary no longer has the metric; the samples still do
+        (run.dir / "run.json").write_text(json.dumps(meta))
+    page = _report(store)
+    header = page[:page.index('id="flags"')]
+    assert "2 commits (aaaaaaaaa: 2 runs, bbbbbbbbb: 2 runs)" in header
+    assert "2 of 4 runs started with uncommitted files" in header
+    runs = page[page.index('id="runs"'):]
+    assert "aaaaaaaaa (+1 uncommitted: README.md)" in runs and "bbbbbbbbb" in runs
+    first = store.list(group="g")[0]
+    mean = sum(r["score"] for r in first.samples()) / N_ITEMS
+    row = runs[runs.index(first.id):]
+    assert f"{mean:.3f}"[:5] in row[:row.index("</tr>")]
+
+
 def test_report_flags_grouped_per_arm(tmp_path):
     s = RunStore(tmp_path / "runs")
     for seed in (0, 1, 2):

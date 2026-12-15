@@ -13,6 +13,7 @@ from posttrain.methods import (
     dpo_backward,
     dpo_step,
     make_batches,
+    random_pairs,
     rloo_backward,
     rloo_step,
     select_pairs,
@@ -229,6 +230,15 @@ def test_batches_are_bucketed_seeded_and_cover_the_data():
     assert {frozenset(b) for b in batches} == {frozenset({0, 2, 4, 6}), frozenset({1, 3, 5, 7})}  # short with short
     assert batches == make_batches(lengths, batch_size=4, steps=5, seed=0)
     assert sorted(i for b in batches[:2] for i in b) == list(range(8))  # one pass covers everything once
+
+
+def test_random_pairs_use_no_reward_and_skip_identical_samples():
+    texts = [["a", "b", "c", "d"]] * 200 + [["same"] * 4]
+    pairs = random_pairs(texts, np.random.default_rng(0))
+    assert len(pairs) == 200 and all(p < 200 and a != b for p, a, b in pairs)  # the prompt with four identical samples is dropped
+    first_wins = np.mean([a < b for _, a, b in pairs])
+    assert 0.35 < first_wins < 0.65  # the order is random: neither position is preferred
+    assert pairs == random_pairs(texts, np.random.default_rng(0))
 
 
 def test_select_pairs_drops_ties_and_small_gaps():

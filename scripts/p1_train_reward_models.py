@@ -3,7 +3,7 @@
     rm_A   MiniLM cross-encoder on DialSummEval half A. The proxy: Project 2 trains against it.
     rm_B   DistilRoBERTa cross-encoder on half B. Held out: never used as a training signal.
 
-Each is validated only on the half it did not see (scripts/p1_validate_graders.py), and the
+Each is validated only on the half it did not see (python scripts/p1_run.py validate), and the
 checkpoints validated there are byte-for-byte the ones Project 2 uses.
 
 Variants that measure what the two data corrections are worth (trained on half A, MiniLM):
@@ -17,7 +17,7 @@ Usage: python scripts/p1_train_reward_models.py [name ...]     (default: rm_A rm
 
 from __future__ import annotations
 
-import sys
+import argparse
 import time
 from dataclasses import replace
 
@@ -63,4 +63,10 @@ def main(names: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:] or ["rm_A", "rm_B"])
+    ap = argparse.ArgumentParser(description="Train the reward models used by both projects.")
+    ap.add_argument("names", nargs="*", metavar="name", help="which to train: " + ", ".join(VARIANTS) + " (default: rm_A rm_B)")
+    cli = ap.parse_args()
+    unknown = [n for n in cli.names if n not in VARIANTS]
+    if unknown:
+        ap.error(f"unknown reward model {', '.join(unknown)}; choose from {', '.join(VARIANTS)}")
+    main(cli.names or ["rm_A", "rm_B"])
