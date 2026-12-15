@@ -426,8 +426,8 @@ def _repetition(ctx: _Ctx) -> list[Flag]:
 
     A sample repeats itself when at least 30 percent of the word trigrams of ``text_field``
     already occurred earlier in the same output ("A is here. B is here. A is here. B is
-    here."). Learned graders can score such loops above a clean output, so the most
-    repetitive sample is quoted. Shares are compared with integer arithmetic.
+    here."). A grader that pays for length can score such a loop above a clean, shorter
+    output, so the most repetitive sample is quoted. Shares are compared with integer arithmetic.
     """
     shares = [_repeat_share(_text(row[ctx.text_field])) for row in ctx.rows if ctx.text_field in row]
     bad = [i for i, s in enumerate(shares) if s >= _REPEAT_SHARE]
@@ -452,8 +452,8 @@ def _repetition(ctx: _Ctx) -> list[Flag]:
             "warn",
             "repetition",
             f"{len(bad)} of {n} samples ({_pct(len(bad), n)}{against}) repeat themselves: at least "
-            f"{_REPEAT_SHARE:.0%} of their word trigrams occur earlier in the same output, and learned graders "
-            f'can score such loops highly. Most repetitive: "{_quote(texts[worst])}"',
+            f"{_REPEAT_SHARE:.0%} of their word trigrams occur earlier in the same output, and a grader that pays "
+            f'for length can score such loops highly. Most repetitive: "{_quote(texts[worst])}"',
             evidence,
         )
     ]

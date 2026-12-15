@@ -10,10 +10,8 @@ requires-python = ">=3.10"
 dependencies = [
   "numpy",
   "scipy",
-  "pandas",
   "pyyaml",
   "click",
-  "jinja2",
 ]
 
 [project.optional-dependencies]

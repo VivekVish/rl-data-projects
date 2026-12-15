@@ -10,12 +10,12 @@ This repository builds all three, end to end, as one small research program inst
 
 **The task.** "Summarize this chat for a teammate who missed it, in at most 50 words, in your own words." The chats are from SAMSum; the human feedback is the DialSummEval study, in which 3 annotators rated 1,400 summaries of 100 of those chats. It is a task with no single right answer, human ratings with real flaws, and outputs short enough that every claim can be checked by reading. Every model is a transformer: FLAN-T5 policies, cross-encoder reward models, an NLI grader, a Claude judge.
 
-**The scale.** 4 CPU cores, no GPU, 13.7 GiB of memory. The policy has 77M parameters and a training run is 64 gradient steps. The questions, the statistics and the failure modes are the ones that matter at full scale. The absolute quality of these models is not, and nothing here claims it.
+**The scale.** 4 CPU cores, no GPU, and a memory limit of 13,674 MiB (13.4 GiB) shared by all processes. The policy has 77M parameters and a training run is 64 gradient steps. The questions, the statistics and the failure modes are the ones that matter at full scale. The absolute quality of these models is not, and nothing here claims it.
 
 | | Project | The question | What came out | Read |
 |---|---|---|---|---|
 | 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric is clearly better than trivial baselines when checked against people (worth about 1.3 human raters). On the same 50 held-out chats, ROUGE-L, NLI and a reward model fitted to the ratings are worth 0.11, 0.06 and 0.22 of one rater; counting surface features is worth 0.20. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
-| 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | All four methods raised the reward, on the proxy and on a second reward model that none of them trained on. A blind judge saw no better summaries from any of them, and picking the reward model's favorite of four samples with no training gains about as much reward. The rule fixed in advance selects more supervised fine-tuning. The recommendation is to fix the reward before comparing optimizers again. | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
+| 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | All four methods raised the reward, on the proxy and on a second reward model that none of them trained on. A blind judge saw no better summaries from any of them, and picking the reward model's favorite of four samples, with no training, gains more reward than three of the four methods. The rule fixed in advance selects more supervised fine-tuning. The recommendation: take none of the reward-trained methods forward yet, and first find out whether the reward or the setting (this training budget and model size) is what failed. | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
 | 3 | A tool to run and understand experiments | What made this slow, and what removes it? | `runlab`: a row-level cache (a 30 minute scoring pass reruns in 3.4 s), resumable sweeps (two workers that died when memory ran out were recorded as failed and rerun alone), paired statistics with the right unit, automatic checks, row-level diffs, blind labeling packs, a one-file report. | [guide](projects/3_experiment_tool/README.md) |
 
 ## Three results
@@ -32,9 +32,9 @@ Six systems under four graders. The dashed line is a human-written summary. Only
 
 ![Left: gain of each arm on the held-out reward model. Right: change in the blind judge's rating for the same arms.](projects/2_training_comparison/figures/reward_vs_judge.png)
 
-Three ways of training on the same 2,048 reward judgments and a supervised control, three seeds each, analysed by a plan that was committed before any of them was trained. Left: every arm gains on a reward model it was not trained on, `dpo` by more than one standard deviation of the starting policy's own samples. Right: the judge that Project 1 validated against people, rating one model per arm on 50 of the test chats, cannot tell any arm from the starting policy, while it puts human-written summaries 2.2 points higher. The dashed line on the left is a control with no training at all: output the reward model's favorite of four samples. It collects +0.96, more than three of the four trained arms, and the judge prefers it in half of the blind pairs.
+Three ways of training on the same budget of 2,048 reward-model judgments and a supervised control, three seeds each, analysed by a plan that was committed before any of them was trained. Left: every arm gains on a reward model it was not trained on, `dpo` by more than one standard deviation of the starting policy's own samples. Right: the judge that Project 1 validated against people, rating one model per arm on 50 of the test chats, cannot tell any arm from the starting policy, while it puts human-written summaries 2.2 points higher. The dashed line on the left is a control with no training at all: output the reward model's favorite of four samples. It collects +0.96, more than three of the four trained arms, and the judge prefers it in half of the blind pairs.
 
-Seven of the eight predictions I registered failed. The one that mattered was the belief that a second reward model, fitted to the same raters on other chats, would catch a policy that games the first. Both reward models learned from the same raters, the raters' taste for longer output included, and training moved the policy along what the two share. What caught it was an instrument that does not descend from those ratings. Two blind tests that I wrote down before their packs existed, one for the arm that had shown a lean and one for the best-behaved reward-trained arm, both failed. A control trained on random preferences showed that the preference objective lengthens output with no reward at all, and both reward models paid for the loops it fell into.
+Seven of the eight predictions I registered failed. The one that taught most was the belief that a second reward model, fitted to the same raters on other chats, would catch a policy that games the first. It moved with the proxy in every arm: both learned from the same raters, their taste for longer output included. The judge, which does not descend from those ratings, saw no better summaries from any arm; at this budget it saw none from training on human references either, so whether the reward or the setting is what failed is still open. Two blind tests that I wrote down before their packs existed, one for the arm that had shown a lean and one for the best-behaved reward-trained arm, both failed. A control trained on random preferences showed that the preference objective lengthens output with no reward at all. In one seed it fell into loops. Where a loop passed the format gate, both reward models still scored it above the starting policy's summary almost every time (the held-out model in 19 of 20, the proxy in 18), because they pay for length.
 
 ### 3. The tool is why the first two could be trusted
 
@@ -82,6 +82,7 @@ More detail on packages, scripts and data flow: [docs/ARCHITECTURE.md](docs/ARCH
 ```bash
 pip install -e ".[ml,dev]"
 pytest -m "not slow"                                   # 356 tests in total (347 fast, 9 slow); the slow ones load real models
+# The core pipeline follows. The judge packs, the exploratory sweeps and the analysis scripts are in each project's Reproduce section.
 
 # Project 1 (its probes and scorecard need the starting policy of Project 2, so that is trained in between)
 python scripts/p1_train_reward_models.py               # rm_A, rm_B on halves of the rated chats
@@ -101,7 +102,7 @@ runlab ls --group p2_main
 runlab report --group p2_main --by method --baseline sft_more --metrics r_heldout,r_proxy,len_words --out report.html
 ```
 
-Datasets and models are downloaded from the Hugging Face Hub on first use. The stored results under `runs/` are committed, so tables and figures can be regenerated without training anything.
+SAMSum and the models are downloaded from the Hugging Face Hub on first use; the DialSummEval and SummEval ratings and the fixed splits are committed under `data/`. The stored results under `runs/` are committed, so tables and figures can be regenerated without training anything.
 
 ## Repository map
 
@@ -110,6 +111,7 @@ src/openeval/     the task, data loaders, graders (lexical, NLI, embedding, rewa
 src/posttrain/    the policy, sampling, reward designs, four training methods, evaluation, analysis
 src/runlab/       cache, run store, sweeps, statistics, comparisons, checks, report, labeling
 scripts/          the pipeline stages of Projects 1 and 2
+data/             DialSummEval ratings (with their license), SummEval annotations, the fixed splits
 projects/         one folder per project: write-up, result tables, figures
 runs/             stored runs and results (small JSON files; model checkpoints stay local)
 tests/            356 tests

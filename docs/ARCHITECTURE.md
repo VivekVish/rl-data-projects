@@ -4,7 +4,7 @@ Three Python packages, one per project, in one repository so that the evaluation
 
 | Package | Project | Role |
 |---|---|---|
-| `runlab` | 3 | Experiment tool: cache, run store, sweeps, statistics, compare and diff, checks, HTML report, blind labeling, CLI. Depends on numpy, scipy, pandas, pyyaml, click, jinja2. Never imports torch. |
+| `runlab` | 3 | Experiment tool: cache, run store, sweeps, statistics, compare and diff, checks, HTML report, blind labeling, CLI. Imports numpy, scipy, pyyaml and click, and never torch. |
 | `openeval` | 1 | The evaluation: data and splits, task definition and format gate, systems (things that write summaries), graders (things that score them), validation against human ratings, planted-error probes. |
 | `posttrain` | 2 | Training on feedback: policy wrapper, reward designs, the methods (`sft_more`, `bc_filtered`, `dpo`, `rloo`) and their controls (`bc_random`, `dpo_random`), evaluation hook, pre-registered analysis. |
 
@@ -16,9 +16,9 @@ scripts/p1_claude_pack.py    blind packs of human-rated summaries for a model ju
 scripts/judge_systems.py     blind packs of system outputs or planted errors for a judge
 scripts/p1_train_reward_models.py, p2_train_pi0.py, p2_prepare.py  reward models, starting policy, calibration and pools
 scripts/p2_run.py            pilot -> select -> main -> reward -> controls -> rerank -> reward2   (sweeps through runlab)
-scripts/p2_analyze.py        every table of the decision memo, from the run store
+scripts/p2_analyze.py        the registered analysis of Project 2 (results.json, tables.md), from the run store
 scripts/p2_blind.py          blind preference packs and the close-reading sheet
-projects/*/figures.py, tables.py                                   figures and tables from result files
+projects/1_open_ended_eval/figures.py, tables.py, projects/2_training_comparison/figures.py   figures and tables from result files
 projects/2_training_comparison/judge_tables.py, reward_vs_judge.py, gain_decomposition.py, explore_packs.py, explore_arms.py
                              judge evidence and exploratory analyses of Project 2 (added after the main grid)
 projects/3_experiment_tool/coverage_sim.py                         coverage of the crossed interval against common shortcuts
@@ -46,7 +46,7 @@ reward models fitted to the ratings (half A: proxy, half B: held out) -> reward 
 - `openeval.graders.base`: `Item(source, output, reference, item_id)` and `Grader` with `spec()`, `score_batch(items)`, `metrics`, `close()`; `score_all(graders, items, cache)`.
 - `openeval.task`: the instruction, `spec_check(source, output, finished)` (the format gate) and the rubric text shared by every judge.
 - `openeval.metaeval`: the confirmatory statistic, baselines, admission rule and the human-equivalent rater count.
-- `posttrain.train.run(config)`: one training run of any method, started by a sweep worker; `posttrain.analysis`: endpoints, guardrails, decision rule and predictions of the pre-registration as functions of stored runs.
+- `posttrain.train.run(config, run)`: one training run of any method, started by a sweep worker; `posttrain.analysis`: endpoints, guardrails, decision rule and predictions of the pre-registration as functions of stored runs.
 
 ## Conventions
 
@@ -56,7 +56,7 @@ reward models fitted to the ratings (half A: proxy, half B: held out) -> reward 
 - **Errors are not scores.** An infrastructure failure returns `{"_error": ...}` and is never cached.
 - **Determinism.** Everything is seeded, and anything whose order reaches a model or a result file is sorted.
 - **Models.** Only ids listed in `openeval.hf.MODELS`, loaded from the local cache with `HF_HUB_OFFLINE=1`. bf16 autocast for FLAN-T5 and the MiniLM and DistilRoBERTa cross-encoders; float32 for Qwen and DeBERTa.
-- **Provenance.** A run records the commit it was made from and any uncommitted file under `src/`, `scripts/` or `pyproject.toml`. The Project 2 analysis reports, for every run, whether its commit descends from the pre-registration commit and which code files were uncommitted when it started; it reports such runs and does not refuse them.
+- **Provenance.** A run records the commit it was made from and the files that differed from it when it started (up to 50, the run store excluded). The Project 2 analysis counts only those under `src/`, `scripts/` or `pyproject.toml` as uncommitted code, and reports, for every run, whether its commit descends from the pre-registration commit; it reports such runs and does not refuse them.
 
 ## Tests
 

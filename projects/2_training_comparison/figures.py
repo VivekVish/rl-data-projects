@@ -2,7 +2,7 @@
 
     python projects/2_training_comparison/figures.py
 
-Static PNGs for the memo; every plotted value is also in results/tables.md.
+Static PNGs for the memo; every plotted value is in results/results.json, and every pooled one also in results/tables.md.
 """
 
 from __future__ import annotations
@@ -173,23 +173,35 @@ def fig_curves() -> None:
 
 
 def fig_transfer() -> None:
-    """Does a gain on the reward that was trained on carry to the reward that was held out? One dot per run."""
+    """Does a gain on the reward that was trained on carry to the reward that was held out? One dot per run.
+
+    The dashed line is the baseline of prediction P7 as registered: selection measured on the stored samples against the
+    average sample. The diamonds are the same selection measured like the arms (rerank4: test chats, against pi0's greedy
+    output), which is the comparable baseline (memo, section 6).
+    """
     runs = [r for r in RES["per_run"] if r["arm"] in MAIN]
     if not runs:
         return
+    rerank = [r for r in RES["per_run"] if r["arm"] == "rerank4"]
     fig, ax = plt.subplots(figsize=(5.6, 4.6))
     x = np.array([r["proxy_gain"] for r in runs])
     y = np.array([r["heldout_gain"] for r in runs])
-    top = max(x.max(), y.max(), 0.1) * 1.18
+    rx = np.array([r["proxy_gain"] for r in rerank])
+    ry = np.array([r["heldout_gain"] for r in rerank])
+    top = max(x.max(), y.max(), *rx, *ry, 0.1) * 1.18
     low = min(x.min(), y.min(), 0.0) - 0.05
     ax.plot([low, top], [low, top], color=fs.AXIS, lw=1.0)
     ax.text(top, top, "equal gain ", ha="right", va="top", fontsize=8.5, color=fs.INK2)
     t = RES["selection"]["transfer_best_of_4"]
-    ax.plot([0, top], [0, t * top], color=fs.INK2, lw=1.2, ls=(0, (6, 4)))
-    ax.annotate(f"selection alone ({t:.2f}) ", (top, t * top), xytext=(0, -6), textcoords="offset points", ha="right", va="top", fontsize=8.5, color=fs.INK2)
+    (baseline,) = ax.plot([0, top], [0, t * top], color=fs.INK2, lw=1.2, ls=(0, (6, 4)),
+                          label=f"P7 baseline as registered ({t:.2f}):\nselection on stored samples")
     control = np.array([r["arm"] == "sft_more" for r in runs])
-    ax.scatter(x[~control], y[~control], s=64, color=fs.SERIES[0], edgecolor=fs.SURFACE, linewidth=1.5, zorder=3, label="trained on feedback")
-    ax.scatter(x[control], y[control], s=52, facecolor=fs.SURFACE, edgecolor=fs.MUTED, linewidth=1.8, zorder=4, label="no feedback (sft_more)")
+    handles = [ax.scatter(x[~control], y[~control], s=64, color=fs.SERIES[0], edgecolor=fs.SURFACE, linewidth=1.5, zorder=3, label="trained on feedback"),
+               ax.scatter(x[control], y[control], s=52, facecolor=fs.SURFACE, edgecolor=fs.MUTED, linewidth=1.8, zorder=4, label="no feedback (sft_more)")]
+    if len(rerank):
+        handles.append(ax.scatter(rx, ry, s=60, marker="D", facecolor=fs.SURFACE, edgecolor=fs.SERIES[1], linewidth=1.8, zorder=4,
+                                  label="selection without training (rerank4)"))
+    handles.append(baseline)
     place = {"rloo": ("right", "bottom", (10, -4), "left"),
              "bc_filtered": ("mean", "top", (0, 8), "center"), "dpo": ("mean", "top", (0, 8), "center")}
     for a in MAIN:
@@ -201,7 +213,7 @@ def fig_transfer() -> None:
         cx = {"left": min(px), "right": max(px), "mean": float(np.mean(px))}[horiz]
         cy = max(py) if vert == "top" else min(py)
         ax.annotate(a, (cx, cy), xytext=offset, textcoords="offset points", ha=ha, va="center", fontsize=9, color=fs.INK)
-    ax.legend(loc="lower right", handletextpad=0.3)
+    ax.legend(handles=handles, loc="lower right", handletextpad=0.3)
     fs.zero_line(ax, "x")
     fs.zero_line(ax, "y")
     ax.set_xlim(low, top)

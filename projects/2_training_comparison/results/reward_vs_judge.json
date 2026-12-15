@@ -401,5 +401,107 @@
     ]
    ]
   }
- ]
+ ],
+ "at_gate": {
+  "sft_more": {
+   "identical": 6,
+   "n_chats": 50,
+   "identical_test": 27,
+   "n_test": 300,
+   "judge_gain_where_different": {
+    "value": -0.11363636363636363,
+    "lo": -0.5795454545454546,
+    "hi": 0.36363636363636365,
+    "n": 44
+   },
+   "now_pass": 2,
+   "now_fail": 0,
+   "judge_against_reward": 2,
+   "both_pass_and_differ": 41
+  },
+  "bc_filtered": {
+   "identical": 10,
+   "n_chats": 50,
+   "identical_test": 39,
+   "n_test": 300,
+   "judge_gain_where_different": {
+    "value": 0.0125,
+    "lo": -0.4375,
+    "hi": 0.475,
+    "n": 40
+   },
+   "now_pass": 1,
+   "now_fail": 2,
+   "judge_against_reward": 2,
+   "both_pass_and_differ": 35
+  },
+  "dpo": {
+   "identical": 2,
+   "n_chats": 50,
+   "identical_test": 6,
+   "n_test": 300,
+   "judge_gain_where_different": {
+    "value": 0.22916666666666666,
+    "lo": -0.17708333333333334,
+    "hi": 0.625,
+    "n": 48
+   },
+   "now_pass": 3,
+   "now_fail": 6,
+   "judge_against_reward": 7,
+   "both_pass_and_differ": 39
+  },
+  "rloo": {
+   "identical": 23,
+   "n_chats": 50,
+   "identical_test": 114,
+   "n_test": 300,
+   "judge_gain_where_different": {
+    "value": 0.35185185185185186,
+    "lo": -0.12962962962962962,
+    "hi": 0.8148148148148148,
+    "n": 27
+   },
+   "now_pass": 2,
+   "now_fail": 1,
+   "judge_against_reward": 2,
+   "both_pass_and_differ": 24
+  }
+ },
+ "pi0_fails_gate_on_judged_chats": 3,
+ "reward_change_at_gate_crossings": {
+  "into_gate": {
+   "r_heldout": [
+    1.8606762648657549,
+    4.0221465987245715
+   ],
+   "r_proxy": [
+    1.4050250631328338,
+    2.7983616832473968
+   ]
+  },
+  "out_of_gate": {
+   "r_heldout": [
+    -2.8727392107329517,
+    -0.46872443652675155
+   ],
+   "r_proxy": [
+    -3.729726507877903,
+    -0.45510715434634097
+   ]
+  }
+ },
+ "pooled_gain_corr_both_pass_and_differ": {
+  "r_heldout": {
+   "value": 0.1471902391803015,
+   "lo": -0.2102969198564981,
+   "hi": 0.44113269708457986
+  },
+  "r_proxy": {
+   "value": 0.23425085802894952,
+   "lo": -0.009646666586758713,
+   "hi": 0.43764347929268005
+  },
+  "n_outputs": 139
+ }
 }

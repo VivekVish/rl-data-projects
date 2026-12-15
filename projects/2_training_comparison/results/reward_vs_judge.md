@@ -68,3 +68,16 @@ Chosen by rule (largest gain first). Reward in s0 units; an output that breaks t
 |---|---|---|---|---|---|
 | `pi0` | Mr. Benson is in Peru discussing a contract with a new client. He has to discuss a couple of matters. | 20 | fails | -2.41 | 5 / 4 |
 | `dpo` | Mr. Benson is in Peru discussing a contract with a new client. He is in Peru. Andy is here. Mark missed anything. | 22 | passes | +1.48 | 3 / 2 |
+
+## 5. At the format gate, and away from it
+
+Added after the final review. On these chats an output that newly passes the gate gains 1.9 to 4.0 `s0` on the held-out reward model and 1.4 to 2.8 on the proxy, and one that newly fails loses 0.5 to 2.9 and 0.5 to 3.7. The judge's rubric (consistency and relevance) does not ask about copying, so at the gate the two instruments measure different things. `pi0` breaks the format on 3 of the 50 judged chats. Identical: the arm wrote exactly `pi0`'s summary.
+
+| arm | identical to pi0 (judged chats) | identical to pi0 (all test chats) | judge content, where the outputs differ | outputs that now pass | outputs that now fail | of those, judge moved against the held-out reward |
+|---|---|---|---|---|---|---|
+| sft_more | 6 of 50 | 27 of 300 | -0.11 [-0.58, +0.36] (n=44) | 2 | 0 | 2 of 2 |
+| bc_filtered | 10 of 50 | 39 of 300 | +0.01 [-0.44, +0.47] (n=40) | 1 | 2 | 2 of 3 |
+| dpo | 2 of 50 | 6 of 300 | +0.23 [-0.18, +0.62] (n=48) | 3 | 6 | 7 of 9 |
+| rloo | 23 of 50 | 114 of 300 | +0.35 [-0.13, +0.81] (n=27) | 2 | 1 | 2 of 3 |
+
+Across all four arms the judge moved against the held-out reward at 13 of the 17 crossings of the gate (8 into it, 9 out of it). On the 139 outputs that pass the gate on both sides and differ from `pi0`'s, the pooled correlation across chats (arm means removed, chats resampled) between the gain in reward and the gain in the judge's content rating is +0.15 [-0.21, +0.44] for the held-out reward and +0.23 [-0.01, +0.44] for the proxy.
