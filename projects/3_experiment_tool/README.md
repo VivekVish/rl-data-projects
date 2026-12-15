@@ -235,3 +235,4 @@ Rows are appended as each batch finishes, so a crash loses at most one batch. A 
 - One machine. Workers are local processes, and the sweep does not know how much memory a trial needs: the incident above was mine to prevent, the tool only made it cheap.
 - The checks are heuristics with thresholds chosen for this task. They are meant to make a person look, not to decide.
 - The report is static. It answers the questions asked when it was generated.
+- The checks only know the metrics stored with a run. The failure that mattered most in Project 2, a reward rising while a validated judge saw no change, was invisible to them: both stored rewards rose together, so `proxy_heldout_divergence` stayed silent. It was found by joining judge labels to stored rows and by reading the largest movers. The tool made that quick; nothing automatic flagged it.

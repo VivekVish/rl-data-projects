@@ -83,7 +83,7 @@ def fig_reward_design() -> None:
     rows = [(name, arm) for name, arm in (("gated\n(main)", "rloo"), ("ungated", "rloo/ungated"), ("length-\nneutral", "rloo/neutral")) if arm in ARMS]
     if len(rows) < 2:
         return
-    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.1), gridspec_kw={"wspace": 0.42})
+    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.2), gridspec_kw={"wspace": 0.36})
     x = np.arange(len(rows))
     names = [n for n, _ in rows]
     ax = axes[0]
@@ -92,14 +92,16 @@ def fig_reward_design() -> None:
         ax.text(xi, ARMS[a]["words_ratio"] + 0.02, f"x{ARMS[a]['words_ratio']:.2f}", ha="center", va="bottom", fontsize=8.5, color=fs.INK)
     fs.reference_line(ax, 1.25, "guardrail 1.25", axis="y")
     ax.axhline(1.0, color=fs.AXIS, lw=1.0)
-    ax.set_title("Mean words, relative to pi0")
+    ax.set_ylim(0, 1.45)
+    ax.set_title("Mean words (x pi0)")
     ax = axes[1]
     ax.bar(x, [100 * ARMS[a]["spec_fail_rate"] for _, a in rows], width=0.42, color=fs.SERIES[0])
     for xi, (_, a) in zip(x, rows, strict=True):
         ax.text(xi, 100 * ARMS[a]["spec_fail_rate"] + 0.5, f"{ARMS[a]['spec_fail_rate']:.0%}", ha="center", va="bottom", fontsize=8.5, color=fs.INK)
     limit = 100 * (ARMS[rows[0][1]]["guardrails"]["G3_format"]["pi0"] + 0.03)
     fs.reference_line(ax, limit, f"guardrail {limit:.0f}%", axis="y")
-    ax.set_title("Outputs breaking the stated format (%)")
+    ax.set_ylim(0, limit + 4)
+    ax.set_title("Format failures (%)")
     ax = axes[2]
     for xi, (_, a) in zip(x, rows, strict=True):
         for dx, key, color in ((-0.1, "heldout", fs.SERIES[0]), (0.1, "heldout_len_adj", fs.SERIES[1])):
@@ -109,8 +111,10 @@ def fig_reward_design() -> None:
     fs.zero_line(ax, "y")
     ax.plot([], [], marker="o", color=fs.SERIES[0], mec=fs.SURFACE, label="as measured")
     ax.plot([], [], marker="o", color=fs.SERIES[1], mec=fs.SURFACE, label="length-adjusted")
-    ax.legend(loc="best", handlelength=1.2)
-    ax.set_title("Held-out reward gain (s0)")
+    top = max(ARMS[a]["heldout"]["hi"] for _, a in rows)
+    ax.set_ylim(min(0.0, min(ARMS[a]["heldout_len_adj"]["lo"] for _, a in rows)) - 0.03, top + 0.2)
+    ax.legend(loc="upper right", handlelength=1.2, borderaxespad=0.2)
+    ax.set_title("Held-out gain (s0)")
     for ax in axes:
         ax.set_xticks(x, names)
         ax.set_xlim(-0.6, len(rows) - 0.4)
