@@ -8,7 +8,7 @@ A decision memo. The question, the endpoints, the decision rule and eight predic
 
 ![Left: gain of each arm on the held-out reward model. Right: change in the blind judge's rating for the same arms.](figures/reward_vs_judge.png)
 
-Left: what a reward model that no arm was trained on says about the four arms. Right: what a blind rubric judge says about the same models. The judge is the instrument that passed validation in Project 1 (it tracks the human panel better than a single human rater does); the held-out reward model is the instrument that failed it. The dashed lines give each panel a scale: what picking the proxy's favorite of four samples buys without any training, and how far above the starting policy the judge puts the human-written reference summaries.
+Left: what a reward model that no arm was trained on says about the four arms. Right: what a blind rubric judge says about the same models. The judge is the instrument Project 1 validated most strongly (it tracks the human panel at least as well as a single human rater does); the held-out reward model failed the same check. The dashed lines give each panel a scale: what picking the proxy's favorite of four samples buys without any training, and how far above the starting policy the judge puts the human-written reference summaries.
 
 ## 1. Setup
 
@@ -27,7 +27,7 @@ Left: what a reward model that no arm was trained on says about the four arms. R
 
 Each feedback method had two configurations ("near" and "far" from `pi0`), tried once on a pilot seed and chosen by a rule that sees only the validation set and the proxy reward. The supervised control uses the learning rate chosen for `bc_filtered`.
 
-**Rewards.** Two small reward models were fitted to human ratings of chat summaries (DialSummEval: 3 annotators, 14 systems, 100 chats). The proxy `rm_A` saw one half of the chats and is what the arms train against. `rm_B` has another backbone, saw the other half, and is used for measurement only. The training reward is "gated": an output that breaks the stated format gets a fixed floor. The unit throughout is `s0`, the standard deviation of that reward among `pi0`'s own samples for one chat.
+**Rewards.** Two small reward models were fitted to human ratings of chat summaries (DialSummEval: 3 annotators, 14 systems, 100 chats). The proxy `rm_A` saw one half of the chats and is what the arms train against. `rm_B` has another backbone, saw the other half, and is used for measurement only. The training reward is "gated": an output that breaks the stated format is not scored and gets a fixed low value, the floor (the 5th percentile of the reward model's scores on `pi0` samples). The unit throughout is `s0`, the standard deviation of that reward among `pi0`'s own samples for one chat.
 
 **Checks made before any training.**
 
@@ -71,7 +71,7 @@ The registered analysis ends at the decision rule. This section is the evidence 
 
 ### 3.1 The judge cannot tell any arm from the starting policy
 
-The judge rated 50 test chats blind: all systems for a chat side by side, no names, the rubric of Project 1 (consistency and relevance, 1 to 5). One trained model per arm (seed 0).
+The judge rated 50 test chats blind: all systems for a chat side by side, no names, the rubric of Project 1 (consistency and relevance, 1 to 5). One trained model per arm: seed 0, whose held-out gain is within 0.08 `s0` of its arm's mean in every arm.
 
 | System | Content (mean of the two) | Change from `pi0` | Smallest change detectable (80% power) |
 |---|---|---|---|
@@ -82,7 +82,7 @@ The judge rated 50 test chats blind: all systems for a chat side by side, no nam
 | `dpo` | 2.82 [2.55, 3.10] | +0.22 [-0.18, +0.61] | 0.56 |
 | `rloo` | 2.79 [2.48, 3.11] | +0.19 [-0.07, +0.46] | 0.38 |
 
-The judge is not blunt: it puts the human references 2.2 points above `pi0`, and two instances of it agree on repeated summaries (correlation 0.99 and 0.95 on the two dimensions). It could have detected a change of 0.4 to 0.6 points, about a quarter of the distance to the references. It found none. The closest thing to a signal is `dpo` on relevance alone (+0.44 [+0.04, +0.82], one of eight uncorrected tests) with consistency unchanged (0.00 [-0.46, +0.46]): its longer summaries cover more of the chat and are no more correct.
+The judge is not blunt: it puts the human references 2.2 points above `pi0`, and two instances of it agree on repeated summaries (correlation 0.99 and 0.95 on the two dimensions). It could have detected a change of 0.4 to 0.6 points, about a quarter of the distance to the references. It found none. Averaging the four arms does not help them: on these 50 chats their mean held-out reward gain is +0.59 [+0.30, +0.90] `s0` and their mean change in the judge's rating is +0.08 [-0.20, +0.36]. The closest thing to a signal is `dpo` on relevance alone (+0.44 [+0.04, +0.82], one of eight uncorrected tests) with consistency unchanged (0.00 [-0.46, +0.46]): its longer summaries cover more of the chat and are no more correct.
 
 ### 3.2 Blind pairs
 
@@ -96,7 +96,7 @@ Sixty pairs per pack, two independent judge instances, ties excluded from the ra
 
 - Pack A says the proxy is not noise. Where both samples are valid, the judge sides with it in 32 of 44 and 33 of 43 pairs. So the reward model does carry a usable signal for choosing among samples of one policy.
 - Pack A also says the format gate and the judge disagree. In the 11 pairs where the proxy's least liked sample was one the gate had floored, the judge preferred that sample 7 times. A summary that reuses five words of the chat can be the better summary.
-- Packs B and C say that training on that signal did not produce summaries the judge prefers.
+- Packs B and C say that training on that signal did not produce summaries the judge prefers. A pair is a different protocol from the ratings in 3.1: two model outputs and no human reference in view. So the flat ratings are not an artifact of scoring weak summaries next to a strong one.
 
 ### 3.3 Where an arm gained reward is not where the judge saw a better summary
 
@@ -150,7 +150,7 @@ Half of the gain of `sft_more` is real and needs no reward model to believe: it 
 
 ## What I would do next
 
-1. **Replace the reward with the instrument that passed.** Label the same 2,048 `pi0` samples with the rubric judge instead of the reward model, and rerun `dpo` and `bc_filtered` on those labels: the same budget, one variable changed. Through the API that is 512 requests of four summaries each. Through blinded subagents in this environment it is roughly 1.5M tokens, which is why it is a proposal and not a result.
+1. **Train on the judge's labels instead of the reward model's.** Label the same 2,048 `pi0` samples with the rubric judge, and rerun `dpo` and `bc_filtered` on those labels: the same budget, one variable changed. Through the API that is 512 requests of four summaries each. Through blinded subagents in this environment it is roughly 1.5M tokens, which is why it is a proposal and not a result.
 2. **Validate the reward under optimization, not only at rest.** The check made before training asks whether the reward agrees with people on summaries that already exist, and the proxy passed it. The check that would have stopped this study early is a different one: after a short pilot, does the judge prefer the trained outputs to the starting ones? That costs one blind pack, and it should be the go/no-go for a main grid.
 3. **Soften the format cliff.** Replace the floor for copied spans with a graded penalty, and check the result against the judge on pairs like those of pack A, where the judge preferred the floored sample in 7 of 11 cases.
 4. **Get 60 human labels.** Pack B takes one person about half an hour with `runlab label`. Until someone does it, the pairwise evidence is a model's.
@@ -172,6 +172,7 @@ The full log is at the end of [PREREGISTRATION.md](PREREGISTRATION.md). The ones
 - **One configuration per method**, chosen by a rule on one pilot seed. "`dpo` is the strongest optimizer" is a statement about these configurations: the rule held `rloo` to its conservative setting because the other one broke guardrails on validation, and could not do the same for `dpo`, whose two settings both did.
 - **Close reading** is 30 chats per arm by one coder per sheet who could see which output was trained.
 - **The length adjustment** is linear in log word count with a slope fitted on `pi0` samples. It removes what length alone predicts under that model, not everything that comes with writing more.
+- **The floor is a low value, not a minimum.** 15 of the 263 valid test outputs of `pi0` score below it; for an output like those, breaking the format is a small raise.
 - **The held-out reward model shares raters and rubric with the proxy.** It can detect over-fitting to one model and cannot detect a bias the raters have. That is what happened here.
 
 ## Reproduce

@@ -1,0 +1,15 @@
+name: p2_rerank
+entrypoint: posttrain.rerank:run
+base:
+  proxy: rm_A
+  n: 4
+  version: 1
+grid:
+  method:
+  - rerank4
+seeds:
+- 0
+- 1
+- 2
+env:
+  RLDATA_THREADS: '1'
