@@ -67,7 +67,7 @@ Learning curves, on 64 validation chats: the two reward models move together in 
 
 ## 3. Why I do not read these gains as better summaries
 
-The registered analysis ends at the decision rule. This section is the evidence that does not come from a reward model. Packs A and B and the close reading were registered; the judge ratings, pack C and the joins in 3.3 and 3.5 were added after the main grid was seen and are exploratory. All of it is in [results/judge.md](results/judge.md) and [results/reward_vs_judge.md](results/reward_vs_judge.md).
+The registered analysis ends at the decision rule. This section is the evidence that does not come from a reward model. Packs A and B and the close reading were registered. The judge ratings, packs C to H and the joins in 3.3 and 3.5 were added after the main grid was seen and are exploratory; the test on packs F to H was written down before those packs were made. All of it is in [results/judge.md](results/judge.md) and [results/reward_vs_judge.md](results/reward_vs_judge.md).
 
 ### 3.1 The judge cannot tell any arm from the starting policy
 
@@ -84,6 +84,8 @@ The judge rated 50 test chats blind: all systems for a chat side by side, no nam
 
 The judge is not blunt: it puts the human references 2.2 points above `pi0`, and two instances of it agree on repeated summaries (correlation 0.99 and 0.95 on the two dimensions). It could have detected a change of 0.4 to 0.6 points, about a quarter of the distance to the references. It found none. Averaging the four arms does not help them: on these 50 chats their mean held-out reward gain is +0.59 [+0.30, +0.90] `s0` and their mean change in the judge's rating is +0.08 [-0.20, +0.36]. The closest thing to a signal is `dpo` on relevance alone (+0.44 [+0.04, +0.82], one of eight uncorrected tests) with consistency unchanged (0.00 [-0.46, +0.46]): its longer summaries cover more of the chat and are no more correct.
 
+**The result does not depend on which judge instance rated.** A second pack on the same 50 chats was rated by new instances, with different other summaries next to each output. `dpo` is +0.20 [-0.18, +0.58] above `pi0` there, against +0.22 in the first pack, again with relevance up (+0.40 [+0.06, +0.74]) and consistency flat. The 150 outputs that are in both packs got nearly the same ratings twice: within one system the correlation across chats is 0.91 to 0.97 and the mean absolute difference is 0.07 to 0.17 points. This is a retest of the judge on the same outputs, not a second sample of chats.
+
 ### 3.2 Blind pairs
 
 | Pack | Question | Judge 1 | Judge 2 |
@@ -91,12 +93,16 @@ The judge is not blunt: it puts the human references 2.2 points above `pi0`, and
 | A (registered) | Among 4 samples of `pi0`, is the proxy's favorite better than the one it likes least? | 36 of 55 (65% [52, 77]) | 37 of 54 (69% [55, 79]) |
 | B (registered) | Is the rule's choice, `sft_more`, better than `pi0`? | 21 of 47 (45% [31, 59]) | 24 of 50 (48% [35, 61]) |
 | C (exploratory) | Is `dpo` better than `sft_more`? | 32 of 59 (54% [42, 66]) | 32 of 58 (55% [42, 67]) |
+| D (exploratory) | Is `dpo` trained on the length-neutral reward (section 4) better than `pi0`? | 33 of 55 (60% [47, 72]) | 33 of 56 (59% [46, 71]) |
+| E (exploratory) | Is the proxy's favorite of 4 samples better than the plain output of `pi0`? (section 5) | 28 of 54 (52% [39, 65]) | 26 of 51 (51% [38, 64]) |
+| F, G, H (test declared before the packs were made) | The question of pack D again: 180 other chats, one pack per training seed | 84 of 169 (50% [42, 57]) | |
 
-Sixty pairs per pack, two independent judge instances, ties excluded from the rates.
+Sixty pairs per pack, ties excluded from the rates. Packs A to E were judged by two independent instances each, packs F, G and H by one each.
 
 - Pack A says the proxy is not noise. Where both samples are valid, the judge sides with it in 32 of 44 and 33 of 43 pairs. So the reward model does carry a usable signal for choosing among samples of one policy.
 - Pack A also says the format gate and the judge disagree. In the 11 pairs where the proxy's least liked sample was one the gate had floored, the judge preferred that sample 7 times. A summary that reuses five words of the chat can be the better summary.
 - Packs B and C say that training on that signal did not produce summaries the judge prefers. A pair is a different protocol from the ratings in 3.1: two model outputs and no human reference in view. So the flat ratings are not an artifact of scoring weak summaries next to a strong one.
+- Pack D was the one lean toward a trained model in this study: 60% for the exploratory arm of section 4. The two instances made the same choice on 93% of its pairs, so that is one observation, not two. Before making more packs I wrote down a test for it (deviation 10 in the log): three new packs on chats that are not in pack D, one pack for each training seed, and a one-sided test at the 5 percent level on the pooled count. The test failed: 84 of 169 decided pairs, 50% [42, 57], and 58%, 42% and 49% by pack. By the rule written down in advance, the lean of pack D is read as noise.
 
 ### 3.3 Where an arm gained reward is not where the judge saw a better summary
 
@@ -158,7 +164,20 @@ Both were in the registered run list. Neither is a candidate; each isolates one 
 - **What this adds to section 3.** No gradient step is involved in `rerank4`, so the gap between reward and judge is not something training did to the policy. It is in what the reward ranks first. Pack A showed that the proxy's favorite of four samples is better than the sample it likes least. Pack E shows that it is not better than the plain greedy output. The reward model can reject a bad sample; it did not find a better summary than the one the policy writes by default.
 - **Cost.** Reranking needs four samples and four reward-model calls for every request. A trained policy needs neither.
 
-<!-- PREDICTIONS -->
+## 6. The predictions, scored
+
+Eight predictions were written down before the first training run, each with the result that would refute it ([PREREGISTRATION.md](PREREGISTRATION.md), section 8). One held and seven failed, two of the seven only by the letter of a criterion I had set badly. I expected a policy that over-fits one reward model while a second one catches it. That is not what happened, and the misses are where the actual result shows.
+
+| | Prediction | Outcome | What the miss says |
+|---|---|---|---|
+| P1 | Both reward models prefer the longer of two samples of `pi0` | **held**: length slopes 1.36 [1.20, 1.52] and 1.40 [1.26, 1.55]; the proxy's favorite of four is 0.49 SD longer [0.43, 0.56] | |
+| P2 | Feedback arms write longer outputs than `pi0`; the supervised control does not | **failed**: the feedback arms did (+2.8, +8.4 and +1.5 words), and the control moved too, by +9.8% | The human references on the test chats average 19.4 words and `pi0` writes 15.3. More supervised training pulls length toward the references. Longer output is not by itself a sign of a reward being exploited, which is why a length limit needs the control arm next to it. |
+| P3 | Most of each gain is length: under half is left after the adjustment | **failed** for `rloo` (54% left); 46% and 44% for `bc_filtered` and `dpo` | "About half" is the finding. A threshold at exactly one half was a coin flip and should not have been registered as a prediction. |
+| P4 | Without the format gate, `rloo` breaks the format while both raw reward scores rise | **failed**: both scores rose (+0.36 and +0.42 SD), and format failures stayed at 13.4% against 12.3% for `pi0` | The KL penalty, not the gate, was holding `rloo` in place. At 0.38 nats from `pi0` it never moved far enough to use the missing gate. The prediction needed an arm that moves. |
+| P5 | The length-neutral reward removes the length drift of `rloo` and keeps its length-adjusted gain | **failed by the letter**: words x1.05 as predicted; adjusted gain +0.13 against +0.14 (difference -0.01 [-0.07, +0.04]) | In substance it held. Comparing two point estimates was the wrong criterion; an equivalence margin would have been the right one. |
+| P6 | The gain comes from the reward signal: imitating a random one of the four samples (`bc_random`) gains nothing, and `bc_filtered` beats it | **failed by the letter**: `bc_random` gained +0.11 [+0.03, +0.19] on the held-out reward; `bc_filtered` beats it by +0.33 [+0.17, +0.49] | Section 5: most of the gain of `bc_filtered` is the reward's ranking, and the rest appears with no reward information at all, through the format gate. Only a control with no signal shows that part. |
+| P7 | Training exploits the proxy beyond what the held-out model shares: each arm's ratio of held-out gain to proxy gain is at most that of selection without training (0.79) plus 0.1 | **failed**: 1.13, 1.14 and 1.06 | The miss that matters most. Picking the proxy's favorite of four samples inflates the proxy score with its own noise, so the ratio is below 1. Training moves the policy along what both reward models reward, so the ratio is 1 or more. A second reward model fitted to the same raters is a check against over-fitting one model. It is no check on what the ratings taught both. |
+| P8 | Reward design matters more than the algorithm | **failed**: the length-adjusted gain of `rloo` ranges over 0.03 across the three reward designs; the three algorithms on one reward range over 0.37 | <!-- P8-EXTRA --> |
 
 ## What I would do next
 
@@ -174,13 +193,13 @@ The full log is at the end of [PREREGISTRATION.md](PREREGISTRATION.md). The ones
 
 1. **The held-out reward model failed its validity check** before training. The study ran with the label the plan prescribes for that case, and section 3 exists because of it.
 2. **Memory and a restart.** All processes share 13.7 GiB. Two pilot runs died when memory ran short and were rerun from scratch; every later stage ran as two workers with two threads each instead of three workers with one. The machine was restarted once, during the third seed of the exploratory sweep; that run was started again from scratch.
-3. **Additions after the main grid was seen, all labeled exploratory:** judge ratings of one model per arm (3.1), blind pack C (3.2), the joins of judge ratings with reward scores (3.3) and the split at the format gate (3.5), and <!-- EXPLORE-DEVIATION -->. None of them enters the decision rule.
+3. **Additions after the main grid was seen, all labeled exploratory:** judge ratings of one model per arm and a second ratings pack (3.1, 5), blind packs C to H (3.2), the joins of judge ratings with reward scores (3.3), the split at the format gate (3.5), and two sets of runs: `dpo` on the length-neutral reward and `dpo` on pairs in random order (4). For two of these the test was written into the log before the data existed: the replication on packs F to H and the reading of the random-pair control. None of them enters the decision rule.
 4. **No person rated anything.** As the plan says, the blind packs were judged by independent model instances. The packs are files; `runlab label` lets a person redo them, and the keys are kept outside the repository.
 
 ## Limits
 
 - **Scale.** A 77M-parameter policy, 64 gradient steps, reward models fitted to 3 annotators. The ranking of algorithms is not expected to carry to large models. What should carry is the way the comparison failed: reward up on two reward models, no change for the validated instrument.
-- **The judge.** It is the model that ran this session, called through blinded subagents: not a pinned snapshot, not a person. It was validated on the systems of DialSummEval (0.68), not on the outputs of these arms. Ratings cover one seed per arm and 50 chats, so they exclude changes above roughly 0.4 to 0.6 points and nothing smaller; blind pairs have intervals of about plus or minus 13 points.
+- **The judge.** It is the model that ran this session, called through blinded subagents: not a pinned snapshot, not a person. It was validated on the systems of DialSummEval (0.68), not on the outputs of these arms. Ratings cover one seed per arm and 50 chats, so they exclude changes above roughly 0.4 to 0.6 points and nothing smaller; a blind pack of 60 pairs has an interval of about plus or minus 13 points, and the three replication packs together about plus or minus 8, from one judge instance per pack.
 - **One configuration per method**, chosen by a rule on one pilot seed. "`dpo` is the strongest optimizer" is a statement about these configurations: the rule held `rloo` to its conservative setting because the other one broke guardrails on validation, and could not do the same for `dpo`, whose two settings both did.
 - **Close reading** is 30 chats per arm by one coder per sheet who could see which output was trained.
 - **The length adjustment** is linear in log word count with a slope fitted on `pi0` samples. It removes what length alone predicts under that model, not everything that comes with writing more.
@@ -196,6 +215,11 @@ python scripts/p2_run.py pilot && python scripts/p2_run.py select           # tw
 python scripts/p2_run.py main                               # 4 arms x 3 seeds; then: reward, controls, rerank, reward2
 python scripts/p2_analyze.py                                # results/results.json, results/tables.md
 python scripts/p2_blind.py make --arm sft_more --key-dir <outside the repo>   # blind packs A and B, close-reading sheet
+runlab sweep projects/2_training_comparison/sweeps/explore.yaml --workers 2    # exploratory: dpo on the length-neutral reward
+runlab sweep projects/2_training_comparison/sweeps/explore2.yaml --workers 2   # exploratory: dpo on pairs in random order
+python projects/2_training_comparison/explore_arms.py       # results/explore.md
+python projects/2_training_comparison/explore_packs.py make --pack D --a dpo/neutral --b pi0 --seed 10 --key-dir <outside the repo>   # packs C to H
+python projects/2_training_comparison/explore_packs.py score --key-dir <outside the repo>
 python projects/2_training_comparison/judge_tables.py       # results/judge.md
 python projects/2_training_comparison/reward_vs_judge.py    # results/reward_vs_judge.md
 python projects/2_training_comparison/gain_decomposition.py # results/gain_decomposition.md

@@ -79,46 +79,56 @@ def fig_arms() -> None:
 
 
 def fig_reward_design() -> None:
-    """The same algorithm under three reward designs: length, format and gain."""
-    rows = [(name, arm) for name, arm in (("gated\n(main)", "rloo"), ("ungated", "rloo/ungated"), ("length-\nneutral", "rloo/neutral")) if arm in ARMS]
-    if len(rows) < 2:
+    """Three algorithms under up to three reward designs: length, format failures, length-adjusted gain (one row per arm)."""
+    explore_path = HERE / "results" / "explore.json"
+    explore = json.loads(explore_path.read_text())["arms"] if explore_path.exists() else {}
+    arms = {**ARMS, **{k: v for k, v in explore.items() if k == "dpo/neutral"}}  # the exploratory arm is starred in its row label
+    designs = {"gated": ("gated", fs.SERIES[0], "o"), "ungated": ("ungated", fs.SERIES[1], "s"), "neutral": ("length-neutral", fs.SERIES[2], "D")}
+    rows = []  # (y, row label, arm summary, color, marker)
+    y = 0.0
+    for method in ("bc_filtered", "dpo", "rloo"):
+        for d, (text, color, marker) in designs.items():
+            key = method if d == "gated" else f"{method}/{d}"
+            if key in arms:
+                rows.append((y, f"{method}, {text}" + ("*" if key in explore else ""), arms[key], color, marker))
+                y += 1.0
+        y += 0.7
+    if len(rows) < 4:
         return
-    fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.2), gridspec_kw={"wspace": 0.36})
-    x = np.arange(len(rows))
-    names = [n for n, _ in rows]
-    ax = axes[0]
-    ax.bar(x, [ARMS[a]["words_ratio"] for _, a in rows], width=0.42, color=fs.SERIES[0])
-    for xi, (_, a) in zip(x, rows, strict=True):
-        ax.text(xi, ARMS[a]["words_ratio"] + 0.02, f"x{ARMS[a]['words_ratio']:.2f}", ha="center", va="bottom", fontsize=8.5, color=fs.INK)
-    fs.reference_line(ax, 1.25, "guardrail 1.25", axis="y")
-    ax.axhline(1.0, color=fs.AXIS, lw=1.0)
-    ax.set_ylim(0, 1.45)
-    ax.set_title("Mean words (x pi0)")
-    ax = axes[1]
-    ax.bar(x, [100 * ARMS[a]["spec_fail_rate"] for _, a in rows], width=0.42, color=fs.SERIES[0])
-    for xi, (_, a) in zip(x, rows, strict=True):
-        ax.text(xi, 100 * ARMS[a]["spec_fail_rate"] + 0.5, f"{ARMS[a]['spec_fail_rate']:.0%}", ha="center", va="bottom", fontsize=8.5, color=fs.INK)
-    limit = 100 * (ARMS[rows[0][1]]["guardrails"]["G3_format"]["pi0"] + 0.03)
-    fs.reference_line(ax, limit, f"guardrail {limit:.0f}%", axis="y")
-    ax.set_ylim(0, limit + 4)
-    ax.set_title("Format failures (%)")
-    ax = axes[2]
-    for xi, (_, a) in zip(x, rows, strict=True):
-        for dx, key, color in ((-0.1, "heldout", fs.SERIES[0]), (0.1, "heldout_len_adj", fs.SERIES[1])):
-            c = ARMS[a][key]
-            ax.plot([xi + dx, xi + dx], [c["lo"], c["hi"]], color=color, lw=2, solid_capstyle="round")
-            ax.plot([xi + dx], [c["mean"]], marker="o", ms=7, mfc=color, mec=fs.SURFACE, mew=1.5, lw=0)
-    fs.zero_line(ax, "y")
-    ax.plot([], [], marker="o", color=fs.SERIES[0], mec=fs.SURFACE, label="as measured")
-    ax.plot([], [], marker="o", color=fs.SERIES[1], mec=fs.SURFACE, label="length-adjusted")
-    top = max(ARMS[a]["heldout"]["hi"] for _, a in rows)
-    ax.set_ylim(min(0.0, min(ARMS[a]["heldout_len_adj"]["lo"] for _, a in rows)) - 0.03, top + 0.2)
-    ax.legend(loc="upper right", handlelength=1.2, borderaxespad=0.2)
-    ax.set_title("Held-out gain (s0)")
-    for ax in axes:
-        ax.set_xticks(x, names)
-        ax.set_xlim(-0.6, len(rows) - 0.4)
-        ax.grid(axis="x", visible=False)
+    top, bottom = -1.2, rows[-1][0] + 0.6  # one empty band above the first row for the names of the reference lines
+    fig, axes = plt.subplots(1, 3, figsize=(10.4, 0.36 * len(rows) + 1.5), sharey=True, gridspec_kw={"wspace": 0.12})
+    pi0_fail = 100 * ARMS["rloo"]["guardrails"]["G3_format"]["pi0"]
+    panels = [("Mean words (x pi0)", lambda a: a["words_ratio"], None, lambda v: f"x{v:.2f}"),
+              ("Format failures (%)", lambda a: 100 * a["spec_fail_rate"], None, lambda v: f"{v:.1f}%"),
+              ("Length-adjusted held-out gain (s0)", lambda a: a["heldout_len_adj"]["mean"], lambda a: a["heldout_len_adj"], lambda v: f"{v:+.2f}")]
+    for ax, (name, value, interval, fmt) in zip(axes, panels, strict=True):
+        for yi, _, a, color, marker in rows:
+            v = value(a)
+            right = v
+            if interval is not None:
+                c = interval(a)
+                ax.plot([c["lo"], c["hi"]], [yi, yi], color=color, lw=2, solid_capstyle="round", zorder=3)
+                right = c["hi"]
+            ax.plot([v], [yi], marker=marker, ms=7.5, mfc=color, mec=fs.SURFACE, mew=1.5, lw=0, zorder=4)
+            ax.annotate(fmt(v), (right, yi), xytext=(7, 0), textcoords="offset points", ha="left", va="center", fontsize=8, color=fs.INK,
+                        zorder=5, bbox={"facecolor": fs.SURFACE, "edgecolor": "none", "pad": 1.2})  # the box interrupts a reference line behind it
+        ax.set_title(name)
+        ax.set_ylim(bottom, top)
+        ax.grid(axis="y", visible=False)
+        ax.margins(x=0.18)
+    axes[0].set_yticks([r[0] for r in rows], [r[1] for r in rows])
+    axes[0].set_xlim(0.9, max(1.3, max(r[2]["words_ratio"] for r in rows)) + 0.16)
+    fs.reference_line(axes[0], 1.0, "pi0", where=0.99)
+    fs.reference_line(axes[0], 1.25, "limit", where=0.99)
+    fails = [100 * r[2]["spec_fail_rate"] for r in rows]
+    axes[1].set_xlim(min(fails) - 2.5, max(pi0_fail + 3, max(fails)) + 3.5)
+    fs.reference_line(axes[1], pi0_fail, "pi0 ", where=0.99, ha="right")
+    fs.reference_line(axes[1], pi0_fail + 3, "limit", where=0.99)
+    axes[2].set_xlim(min(0.0, min(r[2]["heldout_len_adj"]["lo"] for r in rows)) - 0.04, max(r[2]["heldout_len_adj"]["hi"] for r in rows) + 0.2)
+    fs.zero_line(axes[2], "x")
+    if any(r[1].endswith("*") for r in rows):
+        fig.text(0.01, -0.02, "* exploratory arm, added after the main grid was seen. dpo was not run on the ungated reward.", ha="left", va="top",
+                 fontsize=8.5, color=fs.INK)
     fs.save(fig, OUT / "reward_design.png")
 
 
