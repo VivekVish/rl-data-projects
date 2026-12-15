@@ -1,0 +1,224 @@
+{
+ "context": "Each chat is followed by several summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"c07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "r00",
+   "chat": "Kaylin: <file_gif>\nKaylin: that's what appears when you type in Cynthia\nKaylin: 😂😂\nKaylin: <file_gif>\nKaylin: 😂😂\nAmir: hahahahaha\nAmir: you're killing me\nAmir: really looks like her with that crazy hair\nAmir: 😂😂😂\nKaylin: <file_gif>\nKaylin: Joel\nKaylin: hahahahaha\nAmir: hahahahaha\nAmir: I soooo don't feel like tomorrow\nKaylin: tomorrow be like\nKaylin: <file_gif>\nAmir: 😂😂\nAmir: and it's way to early..\nKaylin: I'v set three alarms just in case\nAmir: lol\nAmir: I guess I better do the same 😫",
+   "summaries": [
+    {
+     "id": "r00-1",
+     "text": "Kaylin is typing in Cynthia. Amir is angry with her. Kaylin is not feeling like tomorrow."
+    },
+    {
+     "id": "r00-2",
+     "text": "Kaylin is typing Cynthia in Cynthia. Kaylin is not feeling like tomorrow. Amir is setting three alarms."
+    },
+    {
+     "id": "r00-3",
+     "text": "Kaylin has set her alarm for tomorrow."
+    },
+    {
+     "id": "r00-4",
+     "text": "Kaylin is looking for a new girlfriend. She's looking for a new boyfriend."
+    },
+    {
+     "id": "r00-5",
+     "text": "Kaylin is looking for a new boyfriend. Amir suggests she should set three alarms."
+    },
+    {
+     "id": "r00-6",
+     "text": "Kaylin is typing in Cynthia. Amir is not feeling like tomorrow."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r01",
+   "chat": "Frederick: do u like ur new next door neighbors?\nFrederick: they seemed really cool yesterday when we ran into them\nRicky: they're nice people but they're incredibly noise\nRicky: they also have parakeet that wouldn't stop squawking all night long hahaha\nFrederick: sucks to be you",
+   "summaries": [
+    {
+     "id": "r01-1",
+     "text": "Frederick likes new neighbors. Ricky thinks they're noisy. They also have parakeet that wouldn't stop squawking all night long."
+    },
+    {
+     "id": "r01-2",
+     "text": "Ricky's new neighbours are nice but loud. They own a parakeet that makes a lot of noise throughout the night."
+    },
+    {
+     "id": "r01-3",
+     "text": "Frederick and Ricky are new neighbors. They are noisy."
+    },
+    {
+     "id": "r01-4",
+     "text": "Frederick and Ricky are new neighbors. They are noisy and they have parakeet."
+    },
+    {
+     "id": "r01-5",
+     "text": "Frederick and Ricky are new neighbors. They seem to be noisy yesterday."
+    },
+    {
+     "id": "r01-6",
+     "text": "Frederick and Ricky are new neighbors. They seem to be noisy."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r02",
+   "chat": "Angie: Hello. I'd like to make an appointment.\nMs. Quinn: Hello. Of course. What's your medical issue?\nAngie: It's kind of private...\nMs. Quinn: I understand. No chats are recorded. And I need to know what you're coming in with to direct you to the correct doctor.\nAngie: Well, fine. I have severe stomach pain.\nMs. Quinn: When did it start?\nAngie: Like an hour ago. I took some pills but to no avail.\nMs. Quinn: I understand. Do you have your doctor?\nAngie: Yes. Doctor Cartman.\nMs. Quinn: He's not in today. Doctor McCormick can see you in an hour. Will that be fine?\nAngie: Yes, thank you. I'm on my way.\nMs. Quinn: I've signed you up and I'll tell the doctor you're coming.",
+   "summaries": [
+    {
+     "id": "r02-1",
+     "text": "Angie's having an appointment with Doctor McCormick in an hour. She has strong abdominal pain."
+    },
+    {
+     "id": "r02-2",
+     "text": "Angie has severe stomach pain. She took some pills and she's not in today. Doctor McCormick can see her in an hour."
+    },
+    {
+     "id": "r02-3",
+     "text": "Angie has severe stomach pain. She took pills and she has no appointment. Doctor Cartman is not in today. Angie has his doctor. Doctor McCormick can see her in an hour."
+    },
+    {
+     "id": "r02-4",
+     "text": "Angie has severe stomach pain. She will be coming to the doctor in an hour."
+    },
+    {
+     "id": "r02-5",
+     "text": "Angie has severe stomach pain. She took some pills and to no avail. Doctor McCormick can see her in an hour. Angie is on her way."
+    },
+    {
+     "id": "r02-6",
+     "text": "Angie has severe stomach pain. She took some pills and she's not in today. Doctor McCormick can see Angie in an hour. Angie will tell the doctor she's coming."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r03",
+   "chat": "George: Hi Donna. I've been trying to catch you.\nDonna: What about?\nGeorge: A rather delicate matter.\nDonna: Did you catch AIDS?\nGeorge: Very funny!\nDonna: It is, isn't it?\nGeorge: I don't think so.\nDonna: Too bad. So what do you want?\nGeorge: Could we meet and discuss it somewhere?\nDonna: Like where?\nGeorge: Like in a coffee shop or somewhere.\nDonna: You sure a coffee shop is better to discuss delicate matters.\nGeorge: Come to think of it, you are right. It's not.\nDonna: See? So what's up?\nGeorge: Couldn't you come to my place tonight?",
+   "summaries": [
+    {
+     "id": "r03-1",
+     "text": "George and Donna are meeting for a coffee at George's place tonight."
+    },
+    {
+     "id": "r03-2",
+     "text": "George and Donna are meeting tonight to discuss AIDS."
+    },
+    {
+     "id": "r03-3",
+     "text": "Donna will pay George a visit tonight to discuss a personal matter."
+    },
+    {
+     "id": "r03-4",
+     "text": "George has been trying to catch Donna. She caught AIDS. She wants to meet with George in a coffee shop or somewhere. Donna is not going to come to George's place tonight."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r04",
+   "chat": "William: are you still angry?\nEmilia: YES\nWilliam: :(",
+   "summaries": [
+    {
+     "id": "r04-1",
+     "text": "Emilia is angry. William is angry."
+    },
+    {
+     "id": "r04-2",
+     "text": "Emilia is angry."
+    },
+    {
+     "id": "r04-3",
+     "text": "Emilia is still angry."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r05",
+   "chat": "Mary: Hi my friend :*\nAlice: U re not at school?\nMary: No i stayed at home today.\nAlice: Lucky u!",
+   "summaries": [
+    {
+     "id": "r05-1",
+     "text": "Today Mary didn't go to school, she stayed at home."
+    },
+    {
+     "id": "r05-2",
+     "text": "Mary's friend is not at school. Mary stayed at home today."
+    },
+    {
+     "id": "r05-3",
+     "text": "Mary's friend is not at school. Alice stayed at home today."
+    },
+    {
+     "id": "r05-4",
+     "text": "Mary's friend didn't stay at home today."
+    },
+    {
+     "id": "r05-5",
+     "text": "Mary is not at school. Alice is not at home today."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r06",
+   "chat": "Andrew: Have you got the paper from the office?\nPaula: Not yet, I'm going there tomorrow.\nAndrew: You'd better... The deadline for the application is Friday at noon.\nPaula: Ok, sure! I promise I won't forget it!",
+   "summaries": [
+    {
+     "id": "r06-1",
+     "text": "Paula hasn't got the paper from the office yet. The deadline for the application is Friday at noon."
+    },
+    {
+     "id": "r06-2",
+     "text": "Paula hasn't got the paper from the office yet. She's going to the office tomorrow. The deadline for the application is Friday at noon."
+    },
+    {
+     "id": "r06-3",
+     "text": "Paula needs the paper from the office to submit an application."
+    },
+    {
+     "id": "r06-4",
+     "text": "Paula hasn't got the paper from the office yet. She's going to the office tomorrow at noon."
+    },
+    {
+     "id": "r06-5",
+     "text": "Paula hasn't got the paper from the office yet, she's going to the office tomorrow. The deadline for the application is Friday at noon."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "r07",
+   "chat": "Terence: What the hell, Danny. You took my money, didn't you? :/\nDaniel: What, your money?? Why would I\nTerence: Don't play dumb\nDaniel: Are you calling me a liar, Terry??\nTerence: I'm not stupid, Danny\nDaniel: And I'm not a thief?? That's not cool, man :/\nTerence: ... Oh shit, I'm sorry, I've just found it. Forgot I'd placed it elsewhere last month\nDaniel: Good for you then\nTerence: Are you upset\nDaniel: What do you think?? Yeah, oh-fucking-course I am",
+   "summaries": [
+    {
+     "id": "r07-1",
+     "text": "Terence accused Daniel of taking his money. Terence finds the money later and apologizes to Daniel. Daniel is still upset."
+    },
+    {
+     "id": "r07-2",
+     "text": "Terence took Daniel's money because he didn't call him a liar. Terence didn't find it. Terence didn't put it elsewhere last month."
+    },
+    {
+     "id": "r07-3",
+     "text": "Terence's money was not worth it. Daniel found it elsewhere last month."
+    },
+    {
+     "id": "r07-4",
+     "text": "Terence has just found a money that Daniel didn't want to play dumb. Terence is upset."
+    },
+    {
+     "id": "r07-5",
+     "text": "Terence took his money. Daniel is not a thief. Terence is upset."
+    },
+    {
+     "id": "r07-6",
+     "text": "Terence's money was wrong. Daniel has just found it. Terence's not a thief. Terence is upset."
+    }
+   ]
+  }
+ ]
+}

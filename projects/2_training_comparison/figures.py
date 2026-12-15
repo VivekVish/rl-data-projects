@@ -50,13 +50,16 @@ def fig_arms() -> None:
     lo, hi = min(xs + [0.0]), max(xs + [0.0])
     pad = 0.06 * (hi - lo)
     for g, arms in groups:
-        ax.text(lo - pad, y, g, fontsize=9, fontweight="bold", color=fs.INK, va="center", ha="left")
+        ax.text(0.0, y, " " + g + " ", transform=ax.get_yaxis_transform(), fontsize=9, fontweight="bold", color=fs.INK, va="center", ha="left",
+                bbox={"facecolor": fs.SURFACE, "edgecolor": "none", "pad": 1.0}, zorder=5)
         y += 1
         for a in arms:
             s = ARMS[a]
             fs.interval(ax, y - 0.16, s["heldout"], fs.SERIES[0])
             fs.interval(ax, y + 0.16, s["heldout_len_adj"], fs.SERIES[1])
-            note = f"{s['heldout']['mean']:+.2f} / {s['heldout_len_adj']['mean']:+.2f}   words x{s['words_ratio']:.2f}   gate fails {s['spec_fail_rate']:.0%}"
+            failed = s["guardrails"]["failed"]
+            note = (f"{s['heldout']['mean']:+.2f} / {s['heldout_len_adj']['mean']:+.2f}   words x{s['words_ratio']:.2f}   gate fails {s['spec_fail_rate']:.0%}"
+                    + (f"   breaks {', '.join(failed)}" if failed else ""))
             ax.text(1.015, y, note, transform=ax.get_yaxis_transform(), fontsize=8.5, color=fs.INK2, va="center", ha="left")
             ticks.append(y)
             names.append(LABEL[a])
@@ -127,13 +130,17 @@ def fig_curves() -> None:
         c = RES["curves"][a]
         steps = np.array(c["step"])
         top, bottom = axes[0, j], axes[1, j]
+        ends = {}
         for key, color, name in (("probe_r_proxy", fs.SERIES[0], "proxy reward (trained on)"),
                                  ("probe_r_heldout", fs.SERIES[1], "held-out reward")):
             v = np.array(c[key]) - c[key][0]
             top.plot(steps, v, color=color, label=name if j == 0 else None)
             top.plot(steps[-1:], v[-1:], marker="o", ms=6, mfc=color, mec=fs.SURFACE, mew=1.2, lw=0)
-            top.annotate(f"{v[-1]:+.2f}", (steps[-1], v[-1]), xytext=(4, 0), textcoords="offset points", fontsize=8.5, color=fs.INK, va="center",
-                         annotation_clip=False)
+            ends[key] = float(v[-1])
+        upper = max(ends, key=ends.get)
+        for key, value in ends.items():  # the two end values are often close: put one label above its point and one below
+            top.annotate(f"{value:+.2f}", (steps[-1], value), xytext=(5, 6 if key == upper else -6), textcoords="offset points", fontsize=8.5,
+                         color=fs.INK, va="center")
         fs.zero_line(top, "y")
         top.set_title(SHORT[a])
         w = np.array(c["probe_len_words"])
@@ -144,7 +151,7 @@ def fig_curves() -> None:
         bottom.set_xlabel("optimizer steps")
         bottom.set_xticks([0, 16, 32, 48, 64])
         for ax in (top, bottom):
-            ax.set_xlim(0, 70)
+            ax.set_xlim(0, 88)
     axes[0, 0].set_ylabel("change from step 0 (s0)")
     axes[1, 0].set_ylabel("mean words")
     fig.legend(loc="lower center", bbox_to_anchor=(0.5, 0.955), ncol=2, handlelength=1.6)
@@ -166,11 +173,21 @@ def fig_transfer() -> None:
     t = RES["selection"]["transfer_best_of_4"]
     ax.plot([0, top], [0, t * top], color=fs.INK2, lw=1.2, ls=(0, (6, 4)))
     ax.text(top, t * top, f"selection alone ({t:.2f}) ", ha="right", va="bottom", fontsize=8.5, color=fs.INK2)
-    ax.scatter(x, y, s=64, color=fs.SERIES[0], edgecolor=fs.SURFACE, linewidth=1.5, zorder=3)
+    control = np.array([r["arm"] == "sft_more" for r in runs])
+    ax.scatter(x[~control], y[~control], s=64, color=fs.SERIES[0], edgecolor=fs.SURFACE, linewidth=1.5, zorder=3, label="trained on feedback")
+    ax.scatter(x[control], y[control], s=52, facecolor=fs.SURFACE, edgecolor=fs.MUTED, linewidth=1.8, zorder=4, label="no feedback (sft_more)")
+    place = {"rloo": ("right", "bottom", (10, -4), "left"),
+             "bc_filtered": ("mean", "top", (0, 8), "center"), "dpo": ("mean", "top", (0, 8), "center")}
     for a in MAIN:
+        if a == "sft_more":  # named in the legend
+            continue
         pts = [(r["proxy_gain"], r["heldout_gain"]) for r in runs if r["arm"] == a]
-        cx, cy = np.mean([p[0] for p in pts]), max(p[1] for p in pts)
-        ax.annotate(a, (cx, cy), xytext=(0, 8), textcoords="offset points", ha="center", fontsize=9, color=fs.INK)
+        px, py = [q[0] for q in pts], [q[1] for q in pts]
+        horiz, vert, offset, ha = place.get(a, ("mean", "top", (0, 8), "center"))
+        cx = {"left": min(px), "right": max(px), "mean": float(np.mean(px))}[horiz]
+        cy = max(py) if vert == "top" else min(py)
+        ax.annotate(a, (cx, cy), xytext=offset, textcoords="offset points", ha=ha, va="center", fontsize=9, color=fs.INK)
+    ax.legend(loc="lower right", handletextpad=0.3)
     fs.zero_line(ax, "x")
     fs.zero_line(ax, "y")
     ax.set_xlim(low, top)
