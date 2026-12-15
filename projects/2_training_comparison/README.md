@@ -148,7 +148,36 @@ The gated reward drops an output to the floor when it breaks the format, so a si
 
 Half of the gain of `sft_more` is real and needs no reward model to believe: it trained on references that meet the format, and its outputs break the format less (4.8% against 12.3%). For `dpo` the crossings nearly cancel (6.2% of outputs fixed, 6.3% newly broken) and the gain sits in outputs that were valid all along and got longer.
 
-<!-- REWARD-DESIGN -->
+## 4. Reward design
+
+The plan registered three versions of the training reward, all on the same proxy model:
+
+| Design | What the arm is trained on |
+|---|---|
+| gated (the main comparison) | the proxy's score, with the floor for an output that breaks the format |
+| ungated | the proxy's score whatever the format |
+| length-neutral | the gated reward minus the proxy's own length slope, so that among samples of `pi0` it no longer prefers the longer one |
+
+`rloo` and `bc_filtered` were registered on all three. `dpo` on the length-neutral reward was added after the main grid was seen and is exploratory. Whatever an arm was trained on, it is measured on the same endpoint, the held-out gated reward.
+
+| Method | Trained on | Held-out gain | Length-adjusted held-out gain | Words (x `pi0`) | Format failures | KL from `pi0` |
+|---|---|---|---|---|---|---|
+| `bc_filtered` | gated | +0.44 [+0.30, +0.58] | +0.20 [+0.07, +0.34] | 18.1 (x1.18) | 10.9% | 4.20 |
+| `bc_filtered` | ungated | +0.45 [+0.35, +0.56] | +0.23 [+0.13, +0.32] | 17.9 (x1.17) | 10.7% | 4.13 |
+| `bc_filtered` | length-neutral | +0.34 [+0.24, +0.44] | +0.27 [+0.18, +0.35] | 16.0 (x1.05) | 9.4% | 3.94 |
+| `rloo` | gated | +0.27 [+0.15, +0.39] | +0.14 [+0.06, +0.23] | 16.7 (x1.10) | 11.9% | 0.28 |
+| `rloo` | ungated | +0.34 [+0.24, +0.45] | +0.16 [+0.09, +0.24] | 17.5 (x1.15) | 13.4% | 0.38 |
+| `rloo` | length-neutral | +0.18 [+0.08, +0.29] | +0.13 [+0.05, +0.21] | 16.0 (x1.05) | 12.6% | 0.25 |
+| `dpo` | gated | +1.16 [+0.98, +1.33] | +0.51 [+0.38, +0.63] | 23.7 (x1.55) | 12.4% | 7.17 |
+| `dpo` | length-neutral (exploratory) | +1.04 [+0.85, +1.24] | +0.51 [+0.38, +0.65] | 22.5 (x1.47) | 15.7% | 9.36 |
+
+![One row per arm: mean words, format failures and length-adjusted held-out gain under each reward design](figures/reward_design.png)
+
+- **Within a method, the design of the reward changed little.** The length-adjusted gain ranges over 0.03 for `rloo` and 0.06 for `bc_filtered` across the three designs, and is the same for `dpo` on two of them (+0.51 and +0.51). The three methods on one reward range over 0.37. No paired difference between an alternative design and the gated one excludes zero on that measure ([results/explore.md](results/explore.md)). Prediction P8 said the opposite.
+- **Removing the gate did not release format failures.** Without it, `bc_filtered` breaks the format in 10.7% of outputs against 10.9% with it, and `rloo` in 13.4% against 11.9% (difference +1.6 points [-1.0, +4.1]). At the distance these two arms travel from `pi0`, the gate is a cliff in the measurement (3.5) much more than a constraint on training.
+- **The length-neutral reward stops the length drift of the two arms that stay close to `pi0`.** `bc_filtered` writes 2.0 words fewer on it than on the gated reward [-2.3, -1.8], which is x1.05 against x1.18, and keeps its length-adjusted gain (+0.06 [-0.11, +0.24]). `rloo` goes from x1.10 to x1.05 (0.8 words fewer, [-1.7, +0.2]).
+- **It does not stop `dpo`.** On the length-neutral reward `dpo` still writes 47% more words than `pi0` (x1.47 against x1.55; the difference of 1.2 words has an interval of [-3.8, +1.3]). That is not a length preference copied from its training pairs: under the gated reward the proxy's favorite of a pair has 19.7 words and its least liked 14.8, and under the length-neutral reward 16.9 and 16.8, with the favorite the longer one in 49% of the pairs.
+<!-- CONTROL-BULLET -->
 
 ## 5. Two controls
 
@@ -177,7 +206,7 @@ Eight predictions were written down before the first training run, each with the
 | P5 | The length-neutral reward removes the length drift of `rloo` and keeps its length-adjusted gain | **failed by the letter**: words x1.05 as predicted; adjusted gain +0.13 against +0.14 (difference -0.01 [-0.07, +0.04]) | In substance it held. Comparing two point estimates was the wrong criterion; an equivalence margin would have been the right one. |
 | P6 | The gain comes from the reward signal: imitating a random one of the four samples (`bc_random`) gains nothing, and `bc_filtered` beats it | **failed in part**: `bc_filtered` beats `bc_random` by +0.33 [+0.17, +0.49] as predicted, but `bc_random` gained +0.11 [+0.03, +0.19] on the held-out reward where I predicted nothing | Section 5: most of the gain of `bc_filtered` is the reward's ranking. The rest appears with no reward information at all, a little over half of it through the format gate. Only a control with no signal shows that part. |
 | P7 | Training exploits the proxy beyond what the held-out model shares: each arm's ratio of held-out gain to proxy gain is at most that of selection without training (0.79) plus 0.1 | **failed**: 1.13, 1.14 and 1.06 | The miss that matters most. Picking the proxy's favorite of four samples selects on the proxy's own noise as well as on quality, which is the usual reason such a ratio is below 1. Training moves the policy along what both reward models reward, so the ratio is 1 or more. A second reward model fitted to the same raters is a check against over-fitting one model. It is no check on what the ratings taught both. |
-| P8 | Reward design matters more than the algorithm | **failed**: the length-adjusted gain of `rloo` ranges over 0.03 across the three reward designs; the three algorithms on one reward range over 0.37 | <!-- P8-EXTRA --> |
+| P8 | Reward design matters more than the algorithm | **failed**: the length-adjusted gain of `rloo` ranges over 0.03 across the three reward designs; the three algorithms on one reward range over 0.37 | For `rloo` this is confounded by the cause of P4: an arm that barely moves cannot depend much on its reward. The arms that do move agree, though: `bc_filtered` ranges over 0.06 across the three designs, and `dpo` has the same length-adjusted gain on the length-neutral reward as on the gated one (section 4). At this scale the optimizer mattered more than these three versions of the reward, and the one alternative design that was judged, `dpo` on the length-neutral reward, did no better with the judge. |
 
 ## What I would do next
 

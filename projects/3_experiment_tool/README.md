@@ -181,7 +181,7 @@ runlab report --group p2_main --by method --baseline sft_more \
     --out projects/3_experiment_tool/report_p2_main.html
 ```
 
-One self-contained HTML file with no external requests: the flags first, then the arms table with the per-seed differences, a forest plot of the primary metric, training curves, the top movers with their text, and the provenance of every run. The one for the main grid is [report_p2_main.html](report_p2_main.html) (57 KB); its top:
+One self-contained HTML file with no external requests: the flags first, then the arms table with the per-seed differences, a forest plot of the primary metric, training curves, the top movers with their text, and for every run the commit it started from and the files that were uncommitted at that moment. The header names every commit behind the runs, not only the first run's. The one for the main grid is [report_p2_main.html](report_p2_main.html) (59 KB); its top:
 
 ![The top of the generated report: alerts, then the arms table](figures/report.png)
 
