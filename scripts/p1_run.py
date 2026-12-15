@@ -454,7 +454,7 @@ def stage_raters(args) -> None:
             "within_dialogue_all": float(metaeval.within_corr(y, w, g)),
             "within_dialogue_neural9": float(metaeval.within_corr(y[neural], w[neural], g[neural])),
         }
-    for system in data.DSE_SYSTEMS:
+    for system in data.DSE_SYSTEMS.values():  # the mapping goes from the file's letter to the system's name
         m = metaeval.subset_mask(rows, [system])
         card["systems"][system] = {
             **{t: float(metaeval.human_target(rows, t)[m].mean()) for t in data.TARGETS},
