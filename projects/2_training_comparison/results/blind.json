@@ -1,0 +1,131 @@
+{
+ "packs": {
+  "arm": "sft_more",
+  "arm_run": "p2_main_method_sft_more_seed_0-dac74eee",
+  "pi0_run": "p2_pi0_method_pi0-cd51e382",
+  "seed": 7,
+  "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+  "pack_A": {
+   "n_pairs": 60,
+   "n_dropped_identical": 0,
+   "candidates": 511,
+   "prompts": 512
+  },
+  "pack_B": {
+   "n_pairs": 60,
+   "n_dropped_identical": 0,
+   "test_items": 300,
+   "outputs_that_differ": 273
+  }
+ },
+ "judges": {
+  "A": {
+   "judge1": {
+    "n": 60,
+    "wins": 36,
+    "losses": 19,
+    "ties": 5,
+    "win_rate": 0.6545454545454545,
+    "tie_rate": 0.08333333333333333,
+    "lo": 0.5225390350756162,
+    "hi": 0.7663729045791027,
+    "p_value": 0.030028945411892487,
+    "n_unlabelled": 0,
+    "target": "proxy_best",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 49,
+      "wins": 32,
+      "losses": 12,
+      "ties": 5,
+      "win_rate": 0.7272727272727273
+     },
+     "one_gated": {
+      "n": 11,
+      "wins": 4,
+      "losses": 7,
+      "ties": 0,
+      "win_rate": 0.36363636363636365
+     }
+    },
+    "corr_with_reward_gap": 0.20410723536282827
+   },
+   "judge2": {
+    "n": 60,
+    "wins": 37,
+    "losses": 17,
+    "ties": 6,
+    "win_rate": 0.6851851851851852,
+    "tie_rate": 0.1,
+    "lo": 0.5525655517520491,
+    "hi": 0.7932071933994709,
+    "p_value": 0.009073340339587174,
+    "n_unlabelled": 0,
+    "target": "proxy_best",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 49,
+      "wins": 33,
+      "losses": 10,
+      "ties": 6,
+      "win_rate": 0.7674418604651163
+     },
+     "one_gated": {
+      "n": 11,
+      "wins": 4,
+      "losses": 7,
+      "ties": 0,
+      "win_rate": 0.36363636363636365
+     }
+    },
+    "corr_with_reward_gap": 0.17374844140057627
+   },
+   "agreement": {
+    "judges": [
+     "judge1",
+     "judge2"
+    ],
+    "n": 60,
+    "same_choice": 0.95
+   }
+  },
+  "B": {
+   "judge1": {
+    "n": 60,
+    "wins": 21,
+    "losses": 26,
+    "ties": 13,
+    "win_rate": 0.44680851063829785,
+    "tie_rate": 0.21666666666666667,
+    "lo": 0.31410966265495277,
+    "hi": 0.5875454016178127,
+    "p_value": 0.5600646295802106,
+    "n_unlabelled": 0,
+    "target": "trained",
+    "corr_with_reward_gap": 0.0663440298741749
+   },
+   "judge2": {
+    "n": 60,
+    "wins": 24,
+    "losses": 26,
+    "ties": 10,
+    "win_rate": 0.48,
+    "tie_rate": 0.16666666666666666,
+    "lo": 0.34797135286578046,
+    "hi": 0.6148825510995539,
+    "p_value": 0.887724827340783,
+    "n_unlabelled": 0,
+    "target": "trained",
+    "corr_with_reward_gap": 0.023277919856011704
+   },
+   "agreement": {
+    "judges": [
+     "judge1",
+     "judge2"
+    ],
+    "n": 60,
+    "same_choice": 0.8833333333333333
+   }
+  }
+ }
+}
