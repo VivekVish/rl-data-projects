@@ -112,7 +112,11 @@ def main() -> None:
                     "bottom_third_reward_gain": float(gains[arm]["r_heldout"][order[-k:]].mean()),
                     "bottom_third_judge_gain": mean_ci_subset(gains[arm]["judge"], order[-k:], rng), "n_third": int(k)}
 
-    payload = {"n_chats": n, "systems": systems, "per_arm": per_arm, "pooled_gain_corr": pooled_gain, "within_chat_corr": within, "thirds": top,
+    # the four arms together: per chat, the mean over arms of the gain (drawn last, so earlier intervals keep their random draws)
+    all_arms = {key: mean_ci(np.mean([gains[a][key] for a in ARMS], axis=0)) for key in ("judge", *SIGNALS)}
+
+    payload = {"n_chats": n, "systems": systems, "per_arm": per_arm, "all_arms_mean_gain": all_arms,
+               "pooled_gain_corr": pooled_gain, "within_chat_corr": within, "thirds": top,
                "note": "Exploratory, added after the main grid was seen. One trained model per arm (seed 0), 50 chats, judge = the session's model via blinded subagents."}
     OUT.mkdir(exist_ok=True)
     (OUT / "reward_vs_judge.json").write_text(json.dumps(payload, indent=1))
@@ -122,7 +126,8 @@ def main() -> None:
              "the same outputs scored by the reward models and rated blind by the judge. Intervals: bootstrap over chats.", "",
              "## 1. Gains on the same 50 chats", "",
              md(["arm", "held-out reward (s0)", "proxy reward (s0)", "words", "judge content (1 to 5)"],
-                [[a, est(per_arm[a]["r_heldout_gain"]), est(per_arm[a]["r_proxy_gain"]), est(per_arm[a]["len_words_gain"]), est(per_arm[a]["judge_gain"])] for a in ARMS]), "",
+                [[a, est(per_arm[a]["r_heldout_gain"]), est(per_arm[a]["r_proxy_gain"]), est(per_arm[a]["len_words_gain"]), est(per_arm[a]["judge_gain"])] for a in ARMS]
+                + [["mean of the four arms", est(all_arms["r_heldout"]), est(all_arms["r_proxy"]), est(all_arms["len_words"]), est(all_arms["judge"])]]), "",
              "## 2. Across chats: does a larger reward gain go with a larger judged gain?", "",
              "Correlation between the per-chat gain over `pi0` in each signal and the per-chat gain in the judge's content rating.", "",
              md(["arm", *SIGNALS.values()],

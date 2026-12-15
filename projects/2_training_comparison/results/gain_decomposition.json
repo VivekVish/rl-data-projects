@@ -148,5 +148,30 @@
    "both_fail": 0.0,
    "mean_gain_within_both_pass": 0.17148076654593766
   }
+ },
+ "bc_random": {
+  "n_cells": 900,
+  "share_of_items": {
+   "fixed": 0.051111111111111114,
+   "broke": 0.03,
+   "both_pass": 0.8466666666666667,
+   "both_fail": 0.07222222222222222
+  },
+  "r_heldout": {
+   "total": 0.111197418701,
+   "fixed": 0.12017024478078396,
+   "broke": -0.055671200499931364,
+   "both_pass": 0.04669837442014741,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": 0.055155560338756786
+  },
+  "r_proxy": {
+   "total": 0.015037670076240527,
+   "fixed": 0.10578366898916876,
+   "broke": -0.07035134318043737,
+   "both_pass": -0.02039465573249085,
+   "both_fail": 0.0,
+   "mean_gain_within_both_pass": -0.024088176061997067
+  }
  }
 }

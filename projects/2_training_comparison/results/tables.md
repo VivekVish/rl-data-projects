@@ -21,6 +21,7 @@ Study label: **unvalidated reward (rm_B did not pass go/no-go 1)**. Go/no-go 2 (
 | rloo | +0.27 [+0.15, +0.39] | +0.25 [+0.17, +0.33] | 1.06 | +0.14 [+0.06, +0.23] | 0.54 | 16.7 (x1.10) | 11.9% | +0.023 [+0.011, +0.034] | +0.005 [-0.004, +0.014] | 0.28 | none | yes |
 | rloo/ungated | +0.34 [+0.24, +0.45] | +0.30 [+0.21, +0.39] | 1.14 | +0.16 [+0.09, +0.24] | 0.47 | 17.5 (x1.15) | 13.4% | +0.022 [+0.010, +0.034] | +0.004 [-0.006, +0.013] | 0.38 | none | yes |
 | rloo/neutral | +0.18 [+0.08, +0.29] | +0.15 [+0.07, +0.22] | 1.26 | +0.13 [+0.05, +0.21] | 0.71 | 16.0 (x1.05) | 12.6% | +0.025 [+0.012, +0.039] | +0.006 [-0.003, +0.014] | 0.25 | none | yes |
+| bc_random | +0.11 [+0.03, +0.19] | +0.02 [-0.07, +0.10] | 7.39 | +0.07 [-0.00, +0.15] | 0.65 | 15.6 (x1.02) | 10.2% | -0.010 [-0.037, +0.017] | +0.001 [-0.022, +0.024] | 3.50 | none | yes |
 
 `pi0` on the test set: 15.3 words, gate failures 12.3%, NLI faithfulness 0.396, ROUGE-L 0.370.
 
@@ -57,6 +58,7 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | rloo | +0.27 [+0.20, +0.34] | +0.30 [+0.18, +0.42] | +0.15 [-0.01, +0.30] | +0.16 [+0.00, +0.31] | +0.012 [-0.001, +0.025] |
 | rloo/ungated | +0.36 [+0.27, +0.44] | +0.42 [+0.30, +0.54] | +0.20 [+0.10, +0.30] | +0.20 [+0.09, +0.31] | +0.022 [+0.010, +0.033] |
 | rloo/neutral | +0.17 [+0.07, +0.27] | +0.22 [+0.08, +0.36] | +0.03 [-0.12, +0.19] | +0.04 [-0.10, +0.18] | +0.009 [-0.015, +0.033] |
+| bc_random | -0.03 [-0.11, +0.05] | +0.06 [-0.02, +0.14] | -0.13 [-0.29, +0.03] | -0.09 [-0.33, +0.15] | -0.003 [-0.027, +0.022] |
 
 ## Selection with no training (512 feedback prompts, samples of `pi0`)
 
@@ -76,7 +78,7 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 | P3 | refuted | bc_filtered: length-adjusted +0.20 of raw +0.44 (46%); dpo: length-adjusted +0.51 of raw +1.16 (44%); rloo: length-adjusted +0.14 of raw +0.27 (54%) |
 | P4 | refuted | gate failures 13.4% against 12.3% for pi0 (G3 passes); raw proxy score +0.36 SD, raw held-out score +0.42 SD (118% of the proxy's); mean words x1.15 |
 | P5 | refuted | mean words x1.05 of pi0; length-adjusted held-out gain +0.13 against +0.14 under the gated reward (paired difference -0.01 [-0.07, +0.04]) |
-| P6 | not evaluable | bc_random did not run |
+| P6 | refuted | bc_random held-out gain +0.11 [+0.03, +0.19]; bc_filtered minus bc_random +0.33 [+0.17, +0.49] |
 | P7 | refuted | selection transfer 0.79; bc_filtered 1.13; dpo 1.14; rloo 1.06 |
 | P8 | refuted | range across reward designs (rloo) 0.03; range across algorithms (gated) 0.37 |
 
@@ -93,6 +95,6 @@ Eligible: sft_more, bc_filtered, rloo. Recommended: **sft_more**. sft_more has t
 
 ## Provenance
 
-24 runs from 9 commits; all descend from the pre-registration commit `607b672`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
+27 runs from 11 commits; all descend from the pre-registration commit `607b672`: **True**; runs started with uncommitted code changes: 0. Code files that differ between the first and the last of those commits: none.
 
-Arms without all three seeds (not analysed): bc_filtered/ungated (0), bc_filtered/neutral (0), bc_random (0), rerank4 (0)
+Arms without all three seeds (not analysed): bc_filtered/ungated (0), bc_filtered/neutral (0), rerank4 (0)

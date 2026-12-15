@@ -1,11 +1,11 @@
 # Project 3: `runlab`, a tool to run and understand experiments faster
 
-A small library and command-line tool (4,000 lines, no server, plain files) that the other two projects were run with. It exists because of four things that slow this kind of research down, and each part of it removes one of them:
+A small library and command-line tool (4,000 lines, no server, plain files) that the other two projects were run with. It exists because of six things that slow this kind of research down, and each part of it removes one of them:
 
 | What costs time | What `runlab` does about it |
 |---|---|
 | Rerunning everything after a crash, an edit or one new system | A content-addressed cache at the level of single rows: only missing rows are computed |
-| "Which run was that, and what code produced it?" | A run store: the id is a hash of the config; git commit, uncommitted code files and package versions are captured |
+| "Which run was that, and what code produced it?" | A run store: the id is the run's name plus a hash of its config; git commit, uncommitted code files and package versions are captured |
 | A sweep that dies overnight, or half dies | Resumable sweeps in separate worker processes; failed, interrupted and orphaned runs are detected and can be retried alone |
 | Reading means and deciding by eye | Paired comparisons with the right unit of analysis, intervals, multiple-comparison correction, and the rows that moved most, with their text |
 | Failures that do not raise an error | Automatic checks on every run: collapse, length drift, broken format, proxy and held-out reward moving apart |
@@ -17,18 +17,20 @@ Everything below is real output from this repository.
 
 ### 1. Describe a sweep, run it, survive failures
 
-The main comparison of Project 2 is this file (`projects/2_training_comparison/sweeps/main.yaml`):
+The main comparison of Project 2 is this file (`projects/2_training_comparison/sweeps/main.yaml`, shown in compact form; the entrypoint is any function `(config, run) -> None`):
 
 ```yaml
 name: p2_main
-entrypoint: posttrain.train:run      # any function (run, config) -> None
+entrypoint: posttrain.train:run
 base: {proxy: rm_A, reward_design: gated, steps: 64, seqs_per_step: 32, version: 1}
 grid:
   method: [sft_more, bc_filtered, dpo, rloo]
 seeds: [0, 1, 2]
 overrides:
-  - when: {method: dpo}
-    set: {lr: 5.0e-05, dpo_beta: 0.1}
+  - {when: {method: sft_more},    set: {lr: 1.0e-04}}
+  - {when: {method: bc_filtered}, set: {lr: 1.0e-04}}
+  - {when: {method: dpo},         set: {lr: 5.0e-05, dpo_beta: 0.1}}
+  - {when: {method: rloo},        set: {lr: 5.0e-05, kl_coef: 1.0}}
 env: {RLDATA_THREADS: '2'}
 ```
 
@@ -38,7 +40,7 @@ runlab sweep projects/2_training_comparison/sweeps/main.yaml --workers 2
 
 Each trial runs in its own process. What decides whether a trial is done is what its run directory says, not the exit code, so the sweep is safe to start again at any time: completed trials are skipped, and `--retry-failed` relaunches the failed, interrupted and orphaned ones.
 
-This was needed. During the pilot the kernel killed two of three training workers for memory (a different job ran beside them). The log of the sweep:
+This was needed. Project 2 starts its stages through `scripts/p2_run.py`, which writes these files and calls the same `runlab.sweep.run_sweep`. During the pilot, two of three training workers died in the same second, 118 seconds in: the machine's memory limit had been reached (another job ran beside them). The log of that stage (`runs/logs/p2_pilot.log`):
 
 ```text
 [   118s] end  2/6 p2_pilot/method=bc_filtered/config=far/seed=3 failed 117.513
@@ -46,7 +48,7 @@ This was needed. During the pilot the kernel killed two of three training worker
 pilot: 6 trials, 2 failed, 1887s
 ```
 
-The two runs were stored as failed with the cause ("worker was killed by signal 9 (SIGKILL), return code -9 without finishing the run") and an alert `run_not_completed`. The same command with `--retry-failed` skipped the four completed trials and reran those two:
+The sweep recorded both runs as failed. For a worker killed by signal 9 the cause it stores reads "worker was killed by signal 9 (SIGKILL), return code -9 without finishing the run", and `runlab check` raises the alert `run_not_completed`. (The two failed records are gone: the rerun overwrote them.) Starting the stage again with `--retry-failed`, with two workers instead of three, skipped the four completed trials and reran those two:
 
 ```text
 [     0s] skip 1/6 p2_pilot/method=bc_filtered/config=near/seed=3 skipped
@@ -57,6 +59,8 @@ pilot: 6 trials, 0 failed, 861s
 A run whose worker vanished without a trace (the whole machine restarted) says "running" forever in most homegrown setups. Here a worker writes its process id next to the run, a "running" run without a live worker is reported as stale, and a stale run is retried or rewritten as failed.
 
 ### 2. See what exists
+
+The `id` column and the rule under the header are cut here for width:
 
 ```text
 $ runlab ls --group p2_pilot --metrics val_r_proxy,val_r_heldout,val_len_words,val_spec_ok
@@ -102,7 +106,7 @@ Runs are grouped into arms by a tag, paired with the baseline's runs by seed, an
   | Mostly between items | 95.1% | 93.8% | 83.9% | 82.8% |
   | Neither (noise only) | 98.3% | 95.5% | 95.2% | 95.5% |
 
-  Each shortcut is fine in one regime and badly overconfident in another, and which regime a comparison is in is not known in advance. The crossed interval is the only column that stays between 92 and 99%. In the real grid above, the share of the variance of the mean that comes from seeds runs from 24% (`rloo`, held-out reward) to 90% (`dpo`, word count), so no single shortcut would have been right for the whole table.
+  Each shortcut is fine in one regime and badly overconfident in another, and which regime a comparison is in is not known in advance. The crossed interval is the only column that stays between 92 and 99%. In the twelve rows of the real table above, the share of the variance of the mean that comes from seeds runs from 2% (`dpo`, format rule) to 90% (`dpo`, word count), so no single shortcut would have been right for the whole table.
 - `p_holm`: the p-value corrected over the metrics shown for that arm, so asking for more metrics costs power.
 - `mde`: the smallest true difference this design would detect with 80% power. It turns "no significant difference" into a statement with content: `bc_filtered` is not distinguishable from `sft_more` on the held-out reward, and the comparison could only have seen a difference of 0.27 or more.
 - `change`: filled in only when the interval excludes zero.
@@ -139,7 +143,7 @@ regressed on r_heldout:
     B: Robin wants to know about the Bulls Eye poker platform. Jacks played on it several times. Robin wants to know more about strategy. Jacks will send Robin links to some good sites.
 ```
 
-Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every mover shown has a score of -2.405 on one side, which is the floor the reward gives to an output that breaks the format rule; with `-k 10` it is all 10 of the largest differences between these two runs, and 14 of the largest 20. The biggest differences between the two models are not differences in quality that a reward model saw: they are single outputs crossing the copy rule, sometimes by one word. Nothing in the table of means says so.
+Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every mover shown has a score of -2.405 on one side, which is the fixed score the reward assigns to any output that breaks the format rule (a low one: about one valid output in twenty scores below it). Ranked by absolute difference, that is the case for all 10 of the largest differences between these two runs and for 14 of the largest 20. The biggest differences between the two models are not differences in quality that a reward model saw: they are single outputs crossing the format gate (the copy rule in 13 of the 14, a cut-off output in one), sometimes by one word. Nothing in the table of means says so.
 
 ### 5. Automatic checks
 
@@ -156,9 +160,9 @@ severity  code             message
 alert     output_collapse  One output accounts for 300 of 300 samples (100.0%): "I don't know.".
 ```
 
-The first run is the `dpo` model that gained most reward: the tool says, before anyone reads a number, that its outputs got 57% longer and that length alone can move a grader. The second is the planted "always answer the same thing" candidate of Project 1.
+The first run is seed 0 of `dpo`, the arm that gained most reward: the tool says, before anyone reads a number, that its outputs got 57% longer and that length alone can move a grader. The second is the planted "always answer the same thing" candidate of Project 1.
 
-The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline.
+The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline. Two of the checks, `guardrail_violation` and `out_of_support`, need limits that only the Python function `runlab.checks.check_run` accepts; the command has no option for them.
 
 ### 6. One file to send someone
 
@@ -181,11 +185,11 @@ runlab label projects/2_training_comparison/blind/pack_B.jsonl --out labels_B_me
 runlab label-score labels_B_me.jsonl <key outside the repo>/key_B.json --target trained
 ```
 
-A pack is a JSONL file of pairs (`pair_id`, `source`, `text_1`, `text_2`) in random order with random sides; the key that says which side is which is written separately. Labeling in the terminal is resumable. Scoring reports the win rate with a Wilson interval and the ties. The model judge of Projects 1 and 2 read exactly these files, so a person can label the same packs later and the two can be compared pair by pair.
+A pack is a JSONL file of pairs (`pair_id`, `source`, `text_1`, `text_2`) in random order with random sides; the key that says which side is which is written separately. Labeling in the terminal is resumable. Scoring reports the win rate with a Wilson interval and the ties. The model judges of Project 2 read exactly these files (packs A, B and C), so a person can label the same packs later and the two can be compared pair by pair.
 
 ## The cache, in numbers
 
-Scoring in Project 1 is a table of summaries by graders. Each cell is cached under a key made of the grader's spec (model id, revision, parameters, version, a fingerprint of its source code) and the row's inputs:
+Scoring in Project 1 is a table of summaries by graders. Each cell is cached under a key made of the grader's spec (grader name, model id or checkpoint hash, parameters, a version number) and the row's inputs:
 
 ```python
 cache = Cache("runs/_cache")
@@ -209,7 +213,7 @@ Rows are appended as each batch finishes, so a crash loses at most one batch. A 
 ## Design decisions
 
 - **Files, not a service.** A run is a directory with `run.json`, `metrics.jsonl` and `samples.jsonl`. Results are committed with the code, diffable, and readable without the tool. The cost: no live dashboard and no queries across thousands of runs.
-- **The run id is the hash of the config.** The same config is the same run, which is what makes sweeps resumable. Code is deliberately not in the hash (any edit would orphan every run); a `version` field in the config is bumped when a change to code should invalidate results, and each run records the commit and whether code files were uncommitted.
+- **The run id is the run's name plus a hash of its config.** The same name and config are the same run, which is what makes sweeps resumable. Code is deliberately not in the hash (any edit would orphan every run); a `version` field in the config is bumped when a change to code should invalidate results, and each run records the commit and whether code files were uncommitted.
 - **Row-level tables are the primary record.** Summaries are derived from them. Every comparison in the tool joins two runs on the item id, which is what makes paired statistics and "show me the rows that moved" one command each.
 - **Statistics are part of the tool.** A comparison prints an interval, a p-value corrected over the metrics shown, and the smallest effect it could have detected. Seeds and items are treated as crossed: three seeds on the same 300 chats are not 900 independent observations.
 - **Left out on purpose.** Scheduling across machines, GPU allocation, hyperparameter search strategies, a web app. Each is a product of its own, and none was the bottleneck here.
@@ -228,11 +232,12 @@ Rows are appended as each batch finishes, so a crash loses at most one batch. A 
 | `runlab.label` | 207 | blind pairwise packs, labeling loop, scoring |
 | `runlab.cli` | 344 | the `runlab` command |
 
-87 tests (`tests/test_runlab_*.py`) cover, among other things: the cache key changes when the spec changes and not when dictionary order does; a killed worker is recorded as failed and retried; statistics against closed-form cases.
+87 tests (`tests/test_runlab_*.py`) cover, among other things: the cache key changes when the spec changes and not when dictionary order does; a worker that dies without finishing its run is recorded as failed, and a failed or stale run is rerun only when retry is asked for; statistics against closed-form cases.
 
 ## Limits
 
 - One machine. Workers are local processes, and the sweep does not know how much memory a trial needs: the incident above was mine to prevent, the tool only made it cheap.
 - The checks are heuristics with thresholds chosen for this task. They are meant to make a person look, not to decide.
 - The report is static. It answers the questions asked when it was generated.
+- The cache does not see code. A grader's key holds its parameters and a version number that is bumped by hand; an edit to grader code that changes scores without a bump would be served stale results. `runlab.cache.source_fingerprint` can put a hash of the source into a spec, and the graders here do not use it.
 - The checks only know the metrics stored with a run. The failure that mattered most in Project 2, a reward rising while a validated judge saw no change, was invisible to them: both stored rewards rose together, so `proxy_heldout_divergence` stayed silent. It was found by joining judge labels to stored rows and by reading the largest movers. The tool made that quick; nothing automatic flagged it.

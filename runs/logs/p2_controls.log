@@ -1,0 +1,4 @@
+[   727s] end  1/3 p2_controls/method=bc_random/seed=0 completed 727.215
+[   736s] end  2/3 p2_controls/method=bc_random/seed=1 completed 735.948
+[  1355s] end  3/3 p2_controls/method=bc_random/seed=2 completed 627.546
+controls: 3 trials, 0 failed, 1355s

@@ -14,19 +14,19 @@ This repository builds all three, end to end, as one small research program inst
 
 | | Project | The question | What came out | Read |
 |---|---|---|---|---|
-| 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric passes validation against people (worth about 1.3 human raters). ROUGE-L, NLI and a reward model fitted to the ratings are each worth less than a quarter of one rater once length is removed, about what counting surface features is worth. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
+| 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric is clearly better than trivial baselines when checked against people (worth about 1.3 human raters). ROUGE-L, NLI and a reward model fitted to the ratings are each worth less than a quarter of one rater, about what counting surface features is worth. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
 | 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | <!-- P2-HEADLINE --> | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
-| 3 | A tool to run and understand experiments | What made this slow, and what removes it? | `runlab`: a row-level cache (a 30 minute scoring pass reruns in 3.7 s), resumable sweeps (two workers killed for memory were detected and rerun alone), paired statistics with the right unit, automatic checks, row-level diffs, blind labeling packs, a one-file report. | [guide](projects/3_experiment_tool/README.md) |
+| 3 | A tool to run and understand experiments | What made this slow, and what removes it? | `runlab`: a row-level cache (a 30 minute scoring pass reruns in 3.7 s), resumable sweeps (two workers that died when memory ran out were recorded as failed and rerun alone), paired statistics with the right unit, automatic checks, row-level diffs, blind labeling packs, a one-file report. | [guide](projects/3_experiment_tool/README.md) |
 
 ## Three results
 
-### 1. Graders that look fine fail a fair test, and the labels have a bias
+### 1. Under a fair test the cheap graders barely beat counting surface features, and the labels have a bias
 
 Agreement with a panel of human raters is usually reported across everything rated. In that view a lookup table that only knows which system wrote a summary scores 0.70. The test used here compares summaries of the same chat written by similar systems, and removes what word count explains. Under it, one human rater scores 0.58, the model judge 0.68, and the cheap graders 0.23 to 0.30, next to 0.17 for a baseline that only counts surface features.
 
 ![Scorecard](projects/1_open_ended_eval/figures/scorecard.png)
 
-Six systems under four graders. The dashed line is a human-written summary. Only the judge, the one grader that passed validation, puts the human summary clearly above the small models; by ROUGE-L the best model is level with a second person, and the reward model fitted to human ratings scores a 33-word model output level with the human summary. The same reward model, taken as is, prefers the whole chat pasted to the human summary in 99 percent of chats: the raters rewarded length and copying, and it learned that.
+Six systems under four graders. The dashed line is a human-written summary. Only the judge puts the human summary clearly above all four small models; by ROUGE-L the best model is level with a second person, and the reward model fitted to human ratings scores a 33-word model output level with the human summary. The same reward model, taken as is, scores the whole chat pasted above the human summary in 99 percent of chats: the raters rewarded length and copying, and it learned that.
 
 ### 2. <!-- P2-TITLE -->
 
@@ -38,7 +38,7 @@ Six systems under four graders. The dashed line is a human-written summary. Only
 
 Three moments where `runlab` changed the outcome, not only the speed:
 
-- **A crash cost minutes.** The kernel killed two of three training workers for memory. The sweep stored both as failed with the cause, and the same command with `--retry-failed` reran those two and nothing else.
+- **A crash cost minutes.** Two of three training workers died when the machine ran out of memory. The sweep recorded both as failed, and starting it again with `--retry-failed` reran those two and nothing else.
 - **A table of means would have hidden the mechanism.** `runlab diff --movers` joins two runs on the chat and prints the rows that moved most, with their text. The ten largest differences between two of the models all had an output at the format floor on one side, which is where the reading in result 2 started.
 - **The intervals are for the design that was run.** Three seeds scored on the same 300 chats are crossed, not 900 observations. In a simulation of that design the tool's interval covers 93 to 98% of the time; a bootstrap over chats falls to 30% when seeds differ, and a t-interval over seed means to 84% when chats differ.
 
@@ -64,7 +64,7 @@ More detail on packages, scripts and data flow: [docs/ARCHITECTURE.md](docs/ARCH
 
 ## Decisions, including what was cut
 
-- **One task for all three projects.** A grader validated in Project 1 is the guardrail in Project 2; a bias found in the labels in Project 1 is a pre-registered prediction about training in Project 2. Three unrelated demos would have shown none of that.
+- **One task for all three projects.** The graders measured in Project 1 are the guardrail and the judge of Project 2; a bias found in the labels in Project 1 is a pre-registered prediction about training in Project 2. Three unrelated demos would have shown none of that.
 - **A reward learned from human ratings, not ROUGE.** The interesting failures of post-training come from the reward. A small reward model fitted to real ratings has real flaws to find.
 - **The comparison was pre-registered.** Budget, endpoints, guardrails, the decision rule and eight predictions that could fail were committed before the first training run, and deviations are logged.
 - **Seeds and controls before model size.** A run takes about 12 minutes on this machine. That bought three seeds per arm, a no-feedback control, a random-feedback control and three reward designs. A larger policy with one seed per arm would have been a worse experiment.
