@@ -1,0 +1,7 @@
+  bc_filtered  near  proxy gain +0.338  words x1.16  spec fail 0.100  unfinished 0.010  nli +0.010  
+* bc_filtered  far   proxy gain +0.363  words x1.21  spec fail 0.085  unfinished 0.000  nli +0.017  
+* dpo          far   proxy gain +0.943  words x1.60  spec fail 0.140  unfinished 0.015  nli +0.040  ['G2 length', 'G3 format']
+  dpo          near  proxy gain +0.773  words x1.47  spec fail 0.135  unfinished 0.005  nli +0.052  ['G2 length', 'G3 format']
+* rloo         near  proxy gain +0.115  words x1.08  spec fail 0.105  unfinished 0.010  nli +0.003  
+  rloo         far   proxy gain +0.547  words x1.29  spec fail 0.130  unfinished 0.005  nli +0.034  ['G2 length', 'G3 format']
+written /home/user/rl-data-projects/projects/2_training_comparison/selected_config.json

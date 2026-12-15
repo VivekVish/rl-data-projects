@@ -10,3 +10,5 @@ pilot: 6 trials, 2 failed, 1887s
 [   663s] skip 4/6 p2_pilot/method=dpo/config=far/seed=3 skipped 
 [   663s] skip 5/6 p2_pilot/method=rloo/config=near/seed=3 skipped 
 [   663s] skip 6/6 p2_pilot/method=rloo/config=far/seed=3 skipped 
+[   861s] end  2/6 p2_pilot/method=bc_filtered/config=far/seed=3 completed 860.899
+pilot: 6 trials, 0 failed, 861s
