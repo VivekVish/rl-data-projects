@@ -1,0 +1,57 @@
+Loading weights:   0%|          | 0/190 [00:00<?, ?it/s]Loading weights: 100%|██████████| 190/190 [00:00<00:00, 3563.95it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3295.78it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3720.65it/s]
+pool seed 3: built (171s sampling, 70s scoring)
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 3279.44it/s]
+{
+ "spec_ok_rate": 0.94287109375,
+ "mean_words": 16.4326171875,
+ "len_ref": 2.731925966551427,
+ "rm": {
+  "rm_A": {
+   "floor": -2.5337890625,
+   "len_coef": 1.3649058403364134,
+   "scale": {
+    "gated": 1.0527225466014072,
+    "ungated": 0.9700058406922807,
+    "neutral": 0.9602745010134836
+   },
+   "raw_mean": -0.4868603814393282,
+   "raw_sd_within": 0.9700058406922807,
+   "raw_sd_total": 1.203661170395983,
+   "len_corr_within": 0.440618205162195
+  },
+  "rm_B": {
+   "floor": -2.411328125,
+   "len_coef": 1.4044809953383077,
+   "scale": {
+    "gated": 1.0025546747298288,
+    "ungated": 0.9475833699375661,
+    "neutral": 0.8935966840446634
+   },
+   "raw_mean": -0.5062832683324814,
+   "raw_sd_within": 0.9475833699375661,
+   "raw_sd_total": 1.1776377809073417,
+   "len_corr_within": 0.47213640835063914
+  }
+ },
+ "checks": {
+  "within_prompt_corr_gated": 0.7749964322682016,
+  "within_prompt_corr_raw": 0.7373866615356849,
+  "threshold": 0.4,
+  "passed": true
+ }
+}
+proxy_rm_A [(1, -0.029, 0.011, nan), (2, 0.515, 0.447, 0.87), (3, 0.779, 0.616, 0.79), (4, 0.949, 0.752, 0.79)]
+proxy_rm_B [(1, 0.011, -0.029, -2.69), (2, 0.544, 0.422, 0.77), (3, 0.807, 0.613, 0.76), (4, 0.969, 0.739, 0.76)]
+rm_A/gated {'log_words': 0.49, 'copied5': 0.01, 'nli_faith': 0.35, 'rouge_l': 0.01, 'n_sentences': 0.46, 'copy2': 0.18, 'repeat3': 0.02}
+rm_A/ungated {'log_words': 0.53, 'copied5': 0.21, 'nli_faith': 0.36, 'rouge_l': 0.04, 'n_sentences': 0.48, 'copy2': 0.29, 'repeat3': 0.05}
+rm_A/neutral {'log_words': 0.03, 'copied5': -0.07, 'nli_faith': 0.43, 'rouge_l': -0.01, 'n_sentences': 0.17, 'copy2': 0.12, 'repeat3': -0.09}
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4350.12it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4935.53it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4532.00it/s]
+pi0 eval seconds 185
+pi0 test: {'finished': 0.997, 'len_words': 15.28, 'copied5': 0.173, 'spec_ok': 0.877, 'r_A': -0.696, 'r_B': -0.813, 'rouge_l': 0.37, 'nli_faith': 0.396, 's_len_words': 16.82, 's_r_A': -0.527, 'kl_pi0': 0.0}
