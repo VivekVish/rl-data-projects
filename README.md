@@ -15,7 +15,7 @@ This repository builds all three, end to end, as one small research program inst
 | | Project | The question | What came out | Read |
 |---|---|---|---|---|
 | 1 | Evaluation for an open-ended task | Which graders measure the quality of a summary, and not its length or which system wrote it? | Of the graders tested, only a model judge given the written rubric is clearly better than trivial baselines when checked against people (worth about 1.3 human raters). On the same 50 held-out chats, ROUGE-L, NLI and a reward model fitted to the ratings are worth 0.11, 0.06 and 0.22 of one rater; counting surface features is worth 0.20. The human labels themselves reward length and copying. | [design doc](projects/1_open_ended_eval/README.md) |
-| 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | <!-- P2-HEADLINE --> | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
+| 2 | Compare training approaches | With 2,048 scored samples from a learned reward, which post-training method should go forward? | All four methods raised the reward, on the proxy and on a second reward model that none of them trained on. A blind judge saw no better summaries from any of them, and picking the reward model's favorite of four samples with no training gains about as much reward. The rule fixed in advance selects more supervised fine-tuning. The recommendation is to fix the reward before comparing optimizers again. | [decision memo](projects/2_training_comparison/README.md), [pre-registration](projects/2_training_comparison/PREREGISTRATION.md) |
 | 3 | A tool to run and understand experiments | What made this slow, and what removes it? | `runlab`: a row-level cache (a 30 minute scoring pass reruns in 3.7 s), resumable sweeps (two workers that died when memory ran out were recorded as failed and rerun alone), paired statistics with the right unit, automatic checks, row-level diffs, blind labeling packs, a one-file report. | [guide](projects/3_experiment_tool/README.md) |
 
 ## Three results
@@ -28,9 +28,13 @@ Agreement with a panel of human raters is usually reported across everything rat
 
 Six systems under four graders. The dashed line is a human-written summary. Only the judge puts the human summary clearly above all four small models; by ROUGE-L the best model is level with a second person, and the reward model fitted to human ratings scores a 33-word model output level with the human summary. The same reward model, taken as is, scores the whole chat pasted above the human summary in 99 percent of chats: the raters rewarded length and copying, and it learned that.
 
-### 2. <!-- P2-TITLE -->
+### 2. Four training methods raised the reward, and a blind judge saw no better summaries
 
-<!-- P2-FIGURE -->
+![Left: gain of each arm on the held-out reward model. Right: change in the blind judge's rating for the same arms.](projects/2_training_comparison/figures/reward_vs_judge.png)
+
+Four ways of training on the same 2,048 reward judgments, three seeds each, analysed by a plan that was committed before the first run. Left: every arm gains on a reward model it was not trained on, `dpo` by more than one standard deviation of the starting policy's own samples. Right: the judge that Project 1 validated against people cannot tell any arm from the starting policy, while it puts human-written summaries 2.2 points higher. The dashed line on the left is a control with no training at all: output the reward model's favorite of four samples. It collects +0.96, more than three of the four trained arms, and the judge prefers it in half of the blind pairs.
+
+Seven of the eight predictions I registered failed. The one that mattered was the belief that a second reward model, fitted to the same raters on other chats, would catch a policy that games the first. Both reward models learned from the same raters, the raters' taste for longer output included, and training moved the policy along what the two share. What caught it was an instrument that does not descend from those ratings.
 
 ### 3. The tool is why the first two could be trusted
 
