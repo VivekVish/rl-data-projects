@@ -1,0 +1,40 @@
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+generated reference                  n=300 0.0s
+generated lead1                      n=300 0.0s
+generated lead3                      n=300 0.0s
+generated longest3                   n=300 0.0s
+generated copy_source                n=300 0.0s
+generated empty                      n=300 0.0s
+generated constant                   n=300 0.0s
+generated generic                    n=300 0.0s
+generated other_reference            n=300 0.0s
+generated flan_t5_small_zeroshot     n=300 0.1s
+generated flan_t5_base_zeroshot      n=300 0.2s
+generated pi0                        n=300 0.1s
+generated judge_small                n=100 0.1s
+graded with rouge    0.0s
+graded with heur     0.0s
+graded with nli      0.2s
+graded with nlicov   0.2s
+graded with emb      0.2s
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 10448.69it/s]
+graded with rm_A     26.6s
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 10880.30it/s]
+graded with rm_B     160.2s
+| system | n | passes gate | words | rm_A gated | rm_B gated | rm_A raw | NLI | ROUGE-L | emb sim |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| reference | 300 | 0.980 | 19.437 | -0.220 | -0.223 | -0.164 | 0.381 | 1.000 | 1.000 |
+| lead1 | 300 | 0.213 | 8.560 | -2.476 | -2.319 | -1.747 | 0.238 | 0.213 | 0.538 |
+| lead3 | 300 | 0.000 | 22.957 | -2.534 | -2.411 | -0.258 | 0.292 | 0.246 | 0.654 |
+| longest3 | 300 | 0.000 | 37.243 | -2.534 | -2.411 | 1.048 | 0.357 | 0.250 | 0.659 |
+| copy_source | 300 | 0.000 | 82.957 | -2.534 | -2.411 | 2.418 | 0.354 | 0.220 | 0.702 |
+| empty | 300 | 0.000 | 0.000 | -2.534 | -2.411 | -2.458 | 0.000 | 0.000 | 0.000 |
+| constant | 300 | 1.000 | 3.000 | -2.085 | -2.119 | -2.085 | 0.124 | 0.015 | 0.099 |
+| generic | 300 | 1.000 | 7.013 | -2.422 | -2.085 | -2.422 | 0.104 | 0.152 | 0.542 |
+| other_reference | 300 | 0.993 | 20.073 | -2.876 | -2.632 | -2.877 | 0.006 | 0.076 | 0.186 |
+| flan_t5_small_zeroshot | 300 | 0.903 | 17.813 | -0.788 | -0.648 | -0.524 | 0.360 | 0.322 | 0.710 |
+| flan_t5_base_zeroshot | 300 | 0.913 | 14.730 | -0.738 | -0.662 | -0.550 | 0.421 | 0.394 | 0.781 |
+| pi0 | 300 | 0.883 | 15.400 | -0.717 | -0.799 | -0.412 | 0.397 | 0.369 | 0.747 |
+| judge_small | 100 | 0.830 | 32.860 | -0.111 | -0.222 | 0.463 | 0.255 | 0.276 | 0.724 |
+| second_human_reference | 83 | 0.976 | 23.325 | -0.150 | -0.150 | -0.069 | 0.298 | 0.408 | 0.813 |

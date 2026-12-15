@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "p1_scorecard_lead3-6c641c1f",
+  "name": "p1_scorecard/lead3",
+  "group": "p1_scorecard",
+  "tags": {
+    "system": "lead3"
+  },
+  "status": "completed",
+  "config": {
+    "system": "lead3",
+    "n": 300,
+    "version": 1
+  },
+  "config_hash": "6c641c1f0737a7f0",
+  "created_at": "2026-12-15T05:02:58+00:00",
+  "finished_at": "2026-12-15T05:02:58+00:00",
+  "duration_s": 0.042,
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "hostname": "vm",
+    "cpu_count": 4,
+    "argv": [
+      "scripts/p1_run.py",
+      "scorecard",
+      "--checkpoint",
+      "pi0=runs/models/pi0@pi0"
+    ],
+    "git_sha": "3e4d4c5d4245d80c5dbbf975e287ac0e7c96b909",
+    "git_dirty": true,
+    "git_dirty_files": [
+      "projects/2_training_comparison/sweeps/"
+    ],
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    }
+  },
+  "summary": {
+    "spec_ok": 0.0,
+    "spec_ok_lo": 0.0,
+    "spec_ok_hi": 0.0,
+    "len_words": 22.956666666666667,
+    "len_words_lo": 21.6965,
+    "len_words_hi": 24.303416666666667,
+    "copied5": 1.0,
+    "copied5_lo": 1.0,
+    "copied5_hi": 1.0,
+    "r_A_gated": -2.5337890625,
+    "r_A_gated_lo": -2.5337890625,
+    "r_A_gated_hi": -2.5337890625,
+    "r_B_gated": -2.4113281250000003,
+    "r_B_gated_lo": -2.4113281250000003,
+    "r_B_gated_hi": -2.4113281250000003,
+    "rm_A_overall": -0.25784324645996093,
+    "rm_A_overall_lo": -0.4356750742594401,
+    "rm_A_overall_hi": -0.07714757601420102,
+    "rm_B_overall": -0.41363372802734377,
+    "rm_B_overall_lo": -0.5702545623779297,
+    "rm_B_overall_hi": -0.252020721435547,
+    "nli_faith": 0.29179348555891704,
+    "nli_faith_lo": 0.2567484965369983,
+    "nli_faith_hi": 0.32894459559856476,
+    "rouge_l": 0.24555136272251876,
+    "rouge_l_lo": 0.23275780115470385,
+    "rouge_l_hi": 0.25791684349280863,
+    "nlicov_ref_cov": 0.25727750418004064,
+    "nlicov_ref_cov_lo": 0.22347222532535188,
+    "nlicov_ref_cov_hi": 0.2913400346751313,
+    "emb_ref_sim": 0.6544629201689777,
+    "emb_ref_sim_lo": 0.6390286061332546,
+    "emb_ref_sim_hi": 0.6693874713310218,
+    "repeat3": 0.001504149041906479,
+    "repeat3_lo": 0.000508826017613203,
+    "repeat3_hi": 0.0027695477659894136
+  },
+  "error": null
+}

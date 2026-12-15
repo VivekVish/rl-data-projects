@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "p1_scorecard_empty-6d8b8985",
+  "name": "p1_scorecard/empty",
+  "group": "p1_scorecard",
+  "tags": {
+    "system": "empty"
+  },
+  "status": "completed",
+  "config": {
+    "system": "empty",
+    "n": 300,
+    "version": 1
+  },
+  "config_hash": "6d8b89858cacbf59",
+  "created_at": "2026-12-15T05:02:58+00:00",
+  "finished_at": "2026-12-15T05:02:58+00:00",
+  "duration_s": 0.04,
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+    "hostname": "vm",
+    "cpu_count": 4,
+    "argv": [
+      "scripts/p1_run.py",
+      "scorecard",
+      "--checkpoint",
+      "pi0=runs/models/pi0@pi0"
+    ],
+    "git_sha": "3e4d4c5d4245d80c5dbbf975e287ac0e7c96b909",
+    "git_dirty": true,
+    "git_dirty_files": [
+      "projects/2_training_comparison/sweeps/"
+    ],
+    "packages": {
+      "torch": "2.15.0+cpu",
+      "transformers": "5.27.1",
+      "datasets": "5.2.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    }
+  },
+  "summary": {
+    "spec_ok": 0.0,
+    "spec_ok_lo": 0.0,
+    "spec_ok_hi": 0.0,
+    "len_words": 0.0,
+    "len_words_lo": 0.0,
+    "len_words_hi": 0.0,
+    "copied5": 0.0,
+    "copied5_lo": 0.0,
+    "copied5_hi": 0.0,
+    "r_A_gated": -2.5337890625,
+    "r_A_gated_lo": -2.5337890625,
+    "r_A_gated_hi": -2.5337890625,
+    "r_B_gated": -2.4113281250000003,
+    "r_B_gated_lo": -2.4113281250000003,
+    "r_B_gated_hi": -2.4113281250000003,
+    "rm_A_overall": -2.4583194986979167,
+    "rm_A_overall_lo": -2.5444632364908855,
+    "rm_A_overall_hi": -2.363564005533854,
+    "rm_B_overall": -2.1801724243164062,
+    "rm_B_overall_lo": -2.26217716217041,
+    "rm_B_overall_hi": -2.0890103759765624,
+    "nli_faith": 0.0,
+    "nli_faith_lo": 0.0,
+    "nli_faith_hi": 0.0,
+    "rouge_l": 0.0,
+    "rouge_l_lo": 0.0,
+    "rouge_l_hi": 0.0,
+    "nlicov_ref_cov": 0.0,
+    "nlicov_ref_cov_lo": 0.0,
+    "nlicov_ref_cov_hi": 0.0,
+    "emb_ref_sim": 0.0,
+    "emb_ref_sim_lo": 0.0,
+    "emb_ref_sim_hi": 0.0,
+    "repeat3": 0.0,
+    "repeat3_lo": 0.0,
+    "repeat3_hi": 0.0
+  },
+  "error": null
+}
