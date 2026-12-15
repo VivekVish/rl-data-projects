@@ -4,3 +4,17 @@ Found the latest cached dataset configuration 'default' at /home/user/rl-data-pr
 [rm_B] step    0 loss 1.049 pair 0.617 huber 0.864 5s
 [rm_B] step   10 loss 0.924 pair 0.607 huber 0.633 52s
 [rm_B] step   20 loss 0.824 pair 0.597 huber 0.454 96s
+[rm_B] step   30 loss 0.688 pair 0.517 huber 0.342 142s
+[rm_B] step   40 loss 0.605 pair 0.372 huber 0.467 183s
+[rm_B] step   50 loss 0.695 pair 0.524 huber 0.340 228s
+[rm_B] step   60 loss 0.593 pair 0.365 huber 0.456 277s
+[rm_B] step   70 loss 0.617 pair 0.453 huber 0.327 305s
+[rm_B] step   80 loss 0.547 pair 0.355 huber 0.385 358s
+[rm_B] step   90 loss 0.543 pair 0.317 huber 0.452 401s
+[rm_B] step  100 loss 0.509 pair 0.316 huber 0.387 432s
+[rm_B] step  110 loss 0.461 pair 0.307 huber 0.308 475s
+[rm_B] step  120 loss 0.544 pair 0.392 huber 0.302 521s
+[rm_B] step  130 loss 0.485 pair 0.354 huber 0.263 558s
+[rm_B] step  140 loss 0.439 pair 0.295 huber 0.289 596s
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  8.87it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  8.79it/s]
+[rm_B] ready at /home/user/rl-data-projects/runs/_cache/rm/9af115f57ef44cf9 (642s, 150 steps, final loss 0.478)

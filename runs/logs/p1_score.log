@@ -1,0 +1,17 @@
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+rouge          0.9s  rouge_1, rouge_2, rouge_l
+heur           0.3s  len_words, n_sentences, compression, copied5, longest_copied_span, copy2, repeat3, has_speaker_labels, spec_text_ok
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6379.68it/s]
+nli          226.2s  nli_faith, nli_faith_min, nli_contra
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 15552.56it/s]
+nliwin      1194.3s  nliwin_faith, nliwin_faith_min, nliwin_contra
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 7425.55it/s]
+nlicov        57.1s  nlicov_ref_cov
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 3174.28it/s]
+emb           26.2s  emb_ref_sim, emb_src_sim
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 2258.36it/s]
+rm_A         158.6s  rm_A_consistency, rm_A_relevance, rm_A_form, rm_A_overall
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 5117.44it/s]
+rm_B         157.1s  rm_B_consistency, rm_B_relevance, rm_B_form, rm_B_overall
+written /home/user/rl-data-projects/runs/p1/dse_scores.json; cache: {'hits': 0, 'computed': 10352, 'calls': [{'kind': 'map', 'namespace': 'grade/rouge', 'hits': 0, 'computed': 1294, 'seconds': 0.936}, {'kind': 'map', 'namespace': 'grade/heur', 'hits': 0, 'computed': 1294, 'seconds': 0.245}, {'kind': 'map', 'namespace': 'grade/nli', 'hits': 0, 'computed': 1294, 'seconds': 226.199}, {'kind': 'map', 'namespace': 'grade/nliwin', 'hits': 0, 'computed': 1294, 'seconds': 1194.331}, {'kind': 'map', 'namespace': 'grade/nlicov', 'hits': 0, 'computed': 1294, 'seconds': 57.048}, {'kind': 'map', 'namespace': 'grade/emb', 'hits': 0, 'computed': 1294, 'seconds': 26.19}, {'kind': 'map', 'namespace': 'grade/rm_A', 'hits': 0, 'computed': 1294, 'seconds': 158.565}, {'kind': 'map', 'namespace': 'grade/rm_B', 'hits': 0, 'computed': 1294, 'seconds': 157.101}]}

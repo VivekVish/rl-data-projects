@@ -42,5 +42,49 @@
   ],
   "train_seconds": 655.1169528000001,
   "version": 2
+ },
+ "rm_B": {
+  "config": {
+   "backbone": "cross-encoder/nli-distilroberta-base",
+   "bf16": true,
+   "dialogues_per_batch": 2,
+   "epochs": 6,
+   "grad_clip": 1.0,
+   "head_lr": 0.0003,
+   "huber_weight": 0.5,
+   "lowercase": true,
+   "lr": 3e-05,
+   "max_length": 512,
+   "pair_min_gap": 0.25,
+   "seed": 0,
+   "warmup_steps": 15,
+   "weight_decay": 0.01
+  },
+  "digest": "9af115f57ef44cf9",
+  "final_loss": 0.47770741283893586,
+  "fix_labels": true,
+  "half": "B",
+  "heads": [
+   "consistency",
+   "relevance",
+   "form"
+  ],
+  "n_dialogues": 50,
+  "n_rows": 700,
+  "normalize": true,
+  "path": "/home/user/rl-data-projects/runs/_cache/rm/9af115f57ef44cf9",
+  "steps": 150,
+  "target_mean": [
+   3.8023809523809495,
+   3.2514285714285696,
+   4.224285714285706
+  ],
+  "target_std": [
+   1.1252487757186125,
+   0.975553334467177,
+   0.5266070318429051
+  ],
+  "train_seconds": 639.4023425970004,
+  "version": 2
  }
 }
