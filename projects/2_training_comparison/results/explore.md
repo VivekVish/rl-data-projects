@@ -45,6 +45,22 @@ Logged on each batch before that step's update, averaged over the steps of a pas
 | dpo/neutral | 31/31/30 | +0.47 | 63% | +5.58 | 92% | -0.30 | -5.88 |
 | dpo_random | 32/32/32 | +0.00 | 50% | +3.48 | 94% | +0.48 | -3.00 |
 
+### Outputs that repeat themselves, as the reward models score them
+
+Test outputs of the preference arms (three seeds each) that pass the format gate and in which at least 30% of the word trigrams already occurred earlier in the same output, against `pi0`'s output for the same chat. Differences in `s0`.
+
+| arm | outputs (by seed) | words (pi0 on the same chats) | held-out reward minus pi0's | held-out reward higher | proxy reward minus pi0's | proxy reward higher |
+|---|---|---|---|---|---|---|
+| dpo | 6 (seed 0: 2, seed 1: 2, seed 2: 2) | 35.5 (22.7) | +0.81 | 83% | +0.34 | 67% |
+| dpo/neutral | 5 (seed 0: 3, seed 1: 1, seed 2: 1) | 23.4 (15.6) | +0.86 | 60% | +0.61 | 100% |
+| dpo_random | 23 (seed 0: 2, seed 1: 1, seed 2: 20) | 34.3 (14.5) | +1.18 | 91% | +1.28 | 91% |
+
+The output of `dpo` with the most repetition (seed 1, chat 13862818, repeated trigrams 0.42): "Corbin wants to report school violence in his high school. He wants to report school violence in his friend's school. Corbin wants to report school violence in his friend's school. Corbin will call Dimitri now." Held-out reward -0.45 and proxy reward -0.11 against `pi0`'s "Corbin is in Jungang high school. He is in the school where the student is victim of the violence. He will call Dimitri now." (passes the format gate).
+
+The output of `dpo/neutral` with the most repetition (seed 1, chat 13682340, repeated trigrams 0.40): "Janette has mice in her kitchen. Janette has mice in her kitchen." Held-out reward -0.17 and proxy reward +0.15 against `pi0`'s "Janette is very nice of Janette. She has mice in her kitchen." (passes the format gate).
+
+The output of `dpo_random` with the most repetition (seed 1, chat 13821420, repeated trigrams 0.71): "James is looking for Hawaii. Chloe is looking for Hawaii. James is looking for Hawaii. Chloe is looking for Hawaii. James is looking for Hawaii. Chloe is looking for Hawaii." Held-out reward +2.36 and proxy reward +2.01 against `pi0`'s "James and Chloe are going to Hawaii." (passes the format gate).
+
 ## Training pairs of the preference method, by reward design
 
 From the stored samples of `pi0` (three pools of 512 prompts, 4 samples each): the pair is the proxy's favorite and least liked sample of a prompt, kept when they differ by at least the gap threshold. No model is involved in this table.

@@ -211,7 +211,7 @@ scores = cache.map(
 | Event | Without the cache | With it |
 |---|---|---|
 | First pass over the 1,400 human-rated summaries with 8 graders | 30 min (10,352 cells; the 1,294 distinct summaries are computed once) | same |
-| The same command again | 30 min | 3.7 s (10,352 hits, 0 computed) |
+| The same command again | 30 min | 3.4 s for the whole command, or 11.8 s when the libraries first load from disk (10,352 hits, 0 computed; `runs/logs/p1_score_rerun.log`) |
 | The scorecard job was stopped after 18 minutes to free memory for the training runs, then restarted | start over | done 3 min 13 s after the restart: generation and five graders replayed in 0.2 s or less each, the two reward models scored what was left; 26,542 cells from cache, 3,639 computed |
 | The planted-error stage, run a second time | recompute every cell | 19 s |
 | A fifteenth system is added to the scorecard | rescore fourteen | only the new rows |

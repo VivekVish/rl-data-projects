@@ -9,8 +9,9 @@ Also computed here, from the stored samples and without loading a model: the len
 summaries in each training pair of the preference method under each reward design, the reading
 of the random-pair control that was declared before it ran (PREREGISTRATION.md, deviation 11), the
 preference arms one training seed at a time, the margin of the preference loss in the first and the
-second pass over the training pairs (from each run's training log), and the paired differences between
-reward designs for one method (descriptive, except P5).
+second pass over the training pairs (from each run's training log), how both reward models score the
+outputs of those arms that repeat themselves, and the paired differences between reward designs for
+one method (descriptive, except P5).
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ AGAINST = {"dpo/neutral": ["dpo", "sft_more"], "dpo_random": ["dpo"]}  # registe
 CONTROL = "dpo_random"
 LENGTH_LIMIT = 1.25  # the upper limit of guardrail G2: output length as a multiple of pi0's
 PREFERENCE = ("dpo", "dpo/neutral", "dpo_random")  # the arms trained with the preference loss
+REPEAT = 0.3  # an output repeats itself when at least this share of its word trigrams already occurred earlier in it
 
 
 def registered(store: RunStore, method: str) -> list:
@@ -114,6 +116,31 @@ def pass_margins(runs: list) -> dict:
     return out
 
 
+def repetition_rewards(store: RunStore, pi0) -> dict:
+    """Outputs of the preference arms that pass the format gate and repeat themselves, scored by both reward models
+    against pi0's output for the same test chat. The example is the one with the most repetition (ties: lowest item id)."""
+    base = pi0.samples_by_id()
+    out: dict = {}
+    for arm in PREFERENCE:
+        rows = []
+        for r in preference_runs(store, arm):
+            for i, s in sorted(r.samples_by_id().items()):
+                if s["spec_ok"] and s["repeat3"] >= REPEAT:
+                    rows.append({"seed": r.config["seed"], "item_id": i, "output": s["output"], "pi0": base[i]["output"],
+                                 "pi0_passes_gate": bool(base[i]["spec_ok"]), "words": s["len_words"], "words_pi0": base[i]["len_words"],
+                                 "repeat3": s["repeat3"], "repeat3_pi0": base[i]["repeat3"],
+                                 "d_heldout": s["r_heldout"] - base[i]["r_heldout"], "d_proxy": s["r_proxy"] - base[i]["r_proxy"]})
+        if not rows:
+            continue
+        seeds = sorted({x["seed"] for x in rows})
+        out[arm] = {"n": len(rows), "by_seed": {str(sd): sum(x["seed"] == sd for x in rows) for sd in seeds},
+                    "words": float(np.mean([x["words"] for x in rows])), "words_pi0": float(np.mean([x["words_pi0"] for x in rows])),
+                    "d_heldout": float(np.mean([x["d_heldout"] for x in rows])), "d_proxy": float(np.mean([x["d_proxy"] for x in rows])),
+                    "heldout_higher": float(np.mean([x["d_heldout"] > 0 for x in rows])), "proxy_higher": float(np.mean([x["d_proxy"] > 0 for x in rows])),
+                    "example": max(rows, key=lambda x: (x["repeat3"], -int(x["item_id"])))}
+    return out
+
+
 def code_changes(store: RunStore, runs: list) -> dict:
     """The commits an arm's runs started from, and the code files that differ from the first registered main run's commit."""
     main_runs = [r for m in pa.MAIN for r in registered(store, m)]
@@ -179,6 +206,7 @@ def main() -> None:
         res["preference_by_seed"] = {arm: by_seed(preference_runs(store, arm), pi0, summaries[arm]["heldout_len_adj"])
                                      for arm in PREFERENCE if arm in summaries}
         res["preference_margins"] = {arm: pass_margins(preference_runs(store, arm)) for arm in PREFERENCE if arm in summaries}
+        res["repetition_rewards"] = repetition_rewards(store, pi0)
     out = HERE / "results"
     (out / "explore.json").write_text(json.dumps(pa.clean(res), indent=1), encoding="utf-8")
     lines = ["# Project 2: exploratory arms", "",
@@ -225,6 +253,20 @@ def main() -> None:
                                 f"{m['second']['margin']:+.2f}", f"{m['second']['pref_acc']:.0%}",
                                 f"{m['second']['winner_logratio']:+.2f}", f"{m['second']['loser_logratio']:+.2f}"]
                                for arm, m in res["preference_margins"].items()]), ""]
+        rr = res["repetition_rewards"]
+        lines += ["### Outputs that repeat themselves, as the reward models score them", "",
+                  f"Test outputs of the preference arms (three seeds each) that pass the format gate and in which at least {REPEAT:.0%} of the "
+                  "word trigrams already occurred earlier in the same output, against `pi0`'s output for the same chat. Differences in `s0`.", "",
+                  pa.md_table(["arm", "outputs (by seed)", "words (pi0 on the same chats)", "held-out reward minus pi0's", "held-out reward higher",
+                               "proxy reward minus pi0's", "proxy reward higher"],
+                              [[arm, f"{v['n']} (" + ", ".join(f"seed {k}: {c}" for k, c in v["by_seed"].items()) + ")",
+                                f"{v['words']:.1f} ({v['words_pi0']:.1f})", f"{v['d_heldout']:+.2f}", f"{v['heldout_higher']:.0%}",
+                                f"{v['d_proxy']:+.2f}", f"{v['proxy_higher']:.0%}"] for arm, v in rr.items()]), ""]
+        for arm, v in rr.items():
+            x = v["example"]
+            lines += [f"The output of `{arm}` with the most repetition (seed {x['seed']}, chat {x['item_id']}, repeated trigrams {x['repeat3']:.2f}): "
+                      f"\"{x['output']}\" Held-out reward {x['d_heldout']:+.2f} and proxy reward {x['d_proxy']:+.2f} against `pi0`'s "
+                      f"\"{x['pi0']}\" ({'passes' if x['pi0_passes_gate'] else 'fails'} the format gate).", ""]
     lines += ["## Training pairs of the preference method, by reward design", "",
               "From the stored samples of `pi0` (three pools of 512 prompts, 4 samples each): the pair is the proxy's favorite and least liked "
               "sample of a prompt, kept when they differ by at least the gap threshold. No model is involved in this table.", "",
