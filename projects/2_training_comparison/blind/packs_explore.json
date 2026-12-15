@@ -40,5 +40,68 @@
    "test_items": 300,
    "outputs_that_differ": 292
   }
+ },
+ "F": {
+  "a": "dpo/neutral",
+  "b": "pi0",
+  "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_1-4949750e",
+  "run_b": "p2_pi0_method_pi0-cd51e382",
+  "seed": 12,
+  "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+  "pack_F": {
+   "n_pairs": 60,
+   "n_dropped_identical": 0,
+   "test_items": 300,
+   "outputs_that_differ": 236
+  },
+  "model_seed": 1,
+  "excluded_packs": [
+   "D"
+  ],
+  "replicates": "D",
+  "chats_excluded": 60
+ },
+ "G": {
+  "a": "dpo/neutral",
+  "b": "pi0",
+  "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_2-bfc82e22",
+  "run_b": "p2_pi0_method_pi0-cd51e382",
+  "seed": 13,
+  "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+  "pack_G": {
+   "n_pairs": 60,
+   "n_dropped_identical": 0,
+   "test_items": 300,
+   "outputs_that_differ": 179
+  },
+  "model_seed": 2,
+  "excluded_packs": [
+   "D",
+   "F"
+  ],
+  "replicates": "D",
+  "chats_excluded": 120
+ },
+ "H": {
+  "a": "dpo/neutral",
+  "b": "pi0",
+  "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_0-b3660668",
+  "run_b": "p2_pi0_method_pi0-cd51e382",
+  "seed": 14,
+  "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+  "pack_H": {
+   "n_pairs": 60,
+   "n_dropped_identical": 0,
+   "test_items": 300,
+   "outputs_that_differ": 114
+  },
+  "model_seed": 0,
+  "excluded_packs": [
+   "D",
+   "F",
+   "G"
+  ],
+  "replicates": "D",
+  "chats_excluded": 180
  }
 }

@@ -1,0 +1,25 @@
+name: p2_reward
+entrypoint: posttrain.train:run
+base:
+  proxy: rm_A
+  reward_design: gated
+  steps: 64
+  seqs_per_step: 32
+  version: 1
+grid:
+  method:
+  - bc_filtered
+  reward_design:
+  - ungated
+  - neutral
+seeds:
+- 0
+- 1
+- 2
+overrides:
+- when:
+    method: bc_filtered
+  set:
+    lr: 0.0001
+env:
+  RLDATA_THREADS: '2'

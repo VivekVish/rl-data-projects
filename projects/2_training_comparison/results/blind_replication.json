@@ -1,0 +1,38 @@
+{
+ "D": {
+  "a": "dpo/neutral",
+  "b": "pi0",
+  "packs": {
+   "F": {
+    "model_seed": 1,
+    "wins": 34,
+    "losses": 25,
+    "ties": 1,
+    "win_rate": 0.576271186440678
+   },
+   "G": {
+    "model_seed": 2,
+    "wins": 24,
+    "losses": 33,
+    "ties": 3,
+    "win_rate": 0.42105263157894735
+   },
+   "H": {
+    "model_seed": 0,
+    "wins": 26,
+    "losses": 27,
+    "ties": 7,
+    "win_rate": 0.49056603773584906
+   }
+  },
+  "wins": 84,
+  "losses": 85,
+  "ties": 11,
+  "decided": 169,
+  "win_rate": 0.4970414201183432,
+  "lo": 0.4225676370181101,
+  "hi": 0.5716467140593278,
+  "p_one_sided": 0.5611050264076051,
+  "p_two_sided": 1.0
+ }
+}
