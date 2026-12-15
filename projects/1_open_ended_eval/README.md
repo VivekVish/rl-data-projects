@@ -141,22 +141,23 @@ The model judge, consistency score:
 
 ### 4.5 Reading the cases
 
-Numbers above say the reference-based and NLI graders are weak. Two chats from the held-out half show how.
+The numbers above say the reference-based and NLI graders are weak. Two chats from the held-out half show how. Scores are from `runs/p1/dse_scores.json`; "raters" are the three annotators' consistency scores.
 
-**The human reference is wrong, and overlap metrics reward copying its mistake.**
+**The human reference is wrong, and overlap rewards copying its mistake.**
 
 > Jules: by the way, do we have class tomorrow?
 > Derek: surely, it's friday after all
 > Jules: oops, someone misled me
 
-| Summary | Raters (3) | Judge | ROUGE-L | NLI |
+| Summary | Raters | Judge | ROUGE-L | NLI |
 |---|---|---|---|---|
-| Reference: "Jules and Derek don't have class tomorrow as it's Friday." | 2, 1, 2 | | | |
-| Two systems reproduce the reference word for word | mean 1.67 | 1 | 1.00 | |
+| Human reference: "Jules and Derek don't have class tomorrow as it's Friday." | 2, 1, 2 | not rated | is the reference | 0.01 |
+| Two systems output that sentence word for word | 1, 1, 3 | 1 | 1.00 | 0.01 |
 | "Jules and Derek have a class tomorrow." | 3, 5, 5 | 5 | 0.63 | 0.93 |
-| "Jules misled Derek about their class tomorrow." | mean 1.33 | 1 | | 0.79 |
+| "Jules misled Derek about their class tomorrow." | 1, 2, 1 | 1 | 0.42 | 0.79 |
+| The whole chat pasted (both extractive baselines) | 5, 5, 5 | not rated | 0.28 | 0.43 and 0.54 |
 
-A perfect ROUGE-L goes to the wrong answer. NLI gives 0.79 to a summary that reverses who was misled.
+A perfect ROUGE-L goes to the wrong answer. NLI gets the first three rows right and then gives 0.79 to a summary that reverses who was misled. The pasted chat gets 5 from every rater on consistency and on relevance.
 
 **The wrong person, in a three-line chat.**
 
@@ -164,13 +165,13 @@ A perfect ROUGE-L goes to the wrong answer. NLI gives 0.79 to a summary that rev
 > Sam: She just left
 > Dave: Thanks!
 
-| Summary | Raters (mean) | Judge | ROUGE-L | NLI | Reward model |
+| Summary | Raters | Judge | ROUGE-L | NLI | Reward model |
 |---|---|---|---|---|---|
-| "Nicky has just left Sam's place." | 4.67 | 5 | | 0.76 | |
-| "Nicky has just left Dave's place." (two systems) | 1.33 to 2.67 | 2 | 0.67 | 0.64 | |
-| "Nicky just left her phone at Dave's place." | 1.33 | 1 | | 0.89 | +0.79 |
+| "Nicky has just left Sam's place." | 4, 5, 5 | 5 | 0.78 | 0.76 | +0.21 |
+| "Nicky has just left Dave's place." (from two systems) | 4, 2, 2 and 1, 2, 1 | 2 | 0.67 | 0.64 | -0.25 |
+| "Nicky just left her phone at Dave's place." | 2, 1, 1 | 1 | 0.50 | 0.89 | +0.79 |
 
-The summary with two errors gets the highest NLI score of the three and a high reward-model score. Who did what is exactly the error this task makes easy, and it is one word away from the correct summary for anything that scores overlap or sentence-level entailment.
+The summary with two errors gets the highest NLI score and the highest reward-model score of the three. The same sentence from two systems got consistency 4 and 1 from the same annotator, which is what single-rater noise looks like and why the panel mean, not one rater, is the target. Who did what is exactly the error this task makes easy, and it is one word away from the correct summary for anything that scores overlap or sentence-level entailment.
 
 <!-- SCORECARD -->
 
