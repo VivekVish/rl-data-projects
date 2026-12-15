@@ -187,6 +187,8 @@ def stage_validate(args) -> None:
     scores_b = {m: columns[m][mask_b] for m in names_b if m in columns}
     out["table_half_b"] = metaeval.validity_table(rows_b, scores_b, n_boot=n_boot)
     out["admission_half_b"] = metaeval.admission(out["table_half_b"])
+    content_b = {m: v for m, v in scores_b.items() if m in ("rouge_l", "nli_faith", "rm_A_overall") or m.endswith("_content")}
+    out["compare_content_half_b"] = _jsonable_compare(metaeval.compare_metrics(rows_b, content_b, "content", n_boot=n_boot))
     mass = {k: float(np.nanmean(columns[k][mask_b])) for k in columns if k.endswith("_mass")}
     out["judge_answer_mass"] = mass
 
