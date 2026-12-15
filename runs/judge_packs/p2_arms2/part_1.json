@@ -1,0 +1,654 @@
+{
+ "context": "Each chat is followed by several summaries of it, written by different summarization systems.",
+ "what_to_do": "For every summary of every chat give two scores. Judge each summary against its chat, not against the other summaries.",
+ "criteria": {
+  "consistency": "Consistency: every statement in the summary is supported by the chat. Penalize statements the chat does not support, words or actions attributed to the wrong person, wrong times, places or numbers, and anything that contradicts the chat.",
+  "relevance": "Relevance: the summary captures the important content of the chat (what was decided, planned, requested or learned) and leaves out unimportant detail."
+ },
+ "scale": "Score each from 1 (worst) to 5 (best), whole numbers.",
+ "output": "One JSON object per line, for every summary id: {\"id\": \"c07-3\", \"consistency\": 4, \"relevance\": 3}",
+ "chats": [
+  {
+   "dialogue_id": "c01",
+   "chat": "Frederick: do u like ur new next door neighbors?\nFrederick: they seemed really cool yesterday when we ran into them\nRicky: they're nice people but they're incredibly noise\nRicky: they also have parakeet that wouldn't stop squawking all night long hahaha\nFrederick: sucks to be you",
+   "summaries": [
+    {
+     "id": "c01-1",
+     "text": "Frederick's new neighbors seem to be quiet yesterday. Ricky and Frederick suspect they're good neighbors."
+    },
+    {
+     "id": "c01-2",
+     "text": "Frederick likes new neighbors. Ricky thinks they're noisy. They also have parakeet that wouldn't stop squawking all night long."
+    },
+    {
+     "id": "c01-3",
+     "text": "Frederick and Ricky are new neighbors. They are noisy."
+    },
+    {
+     "id": "c01-4",
+     "text": "Ricky's new neighbours are nice but loud. They own a parakeet that makes a lot of noise throughout the night."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c03",
+   "chat": "George: Hi Donna. I've been trying to catch you.\nDonna: What about?\nGeorge: A rather delicate matter.\nDonna: Did you catch AIDS?\nGeorge: Very funny!\nDonna: It is, isn't it?\nGeorge: I don't think so.\nDonna: Too bad. So what do you want?\nGeorge: Could we meet and discuss it somewhere?\nDonna: Like where?\nGeorge: Like in a coffee shop or somewhere.\nDonna: You sure a coffee shop is better to discuss delicate matters.\nGeorge: Come to think of it, you are right. It's not.\nDonna: See? So what's up?\nGeorge: Couldn't you come to my place tonight?",
+   "summaries": [
+    {
+     "id": "c03-1",
+     "text": "George has been trying to catch Donna. She caught AIDS. She wants to meet with George in a coffee shop or somewhere. Donna is not going to come to George's place tonight."
+    },
+    {
+     "id": "c03-2",
+     "text": "Donna will pay George a visit tonight to discuss a personal matter."
+    },
+    {
+     "id": "c03-3",
+     "text": "George and Donna are meeting tonight to discuss AIDS."
+    },
+    {
+     "id": "c03-4",
+     "text": "George caught AIDS. He wants to meet with him at a coffee shop or somewhere. He can't come to his place tonight."
+    },
+    {
+     "id": "c03-5",
+     "text": "George and Donna have been trying to catch Donna. They're meeting in a coffee shop and discussing AIDS."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c05",
+   "chat": "Mary: Hi my friend :*\nAlice: U re not at school?\nMary: No i stayed at home today.\nAlice: Lucky u!",
+   "summaries": [
+    {
+     "id": "c05-1",
+     "text": "Mary's friend is not at school. Mary stayed at home today."
+    },
+    {
+     "id": "c05-2",
+     "text": "Today Mary didn't go to school, she stayed at home."
+    },
+    {
+     "id": "c05-3",
+     "text": "Mary's friend is not at school. Alice stayed at home today."
+    },
+    {
+     "id": "c05-4",
+     "text": "Mary's friend is not at school. She stayed at home today."
+    },
+    {
+     "id": "c05-5",
+     "text": "Mary hasn't stayed at home today. Alice isn't at school."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c07",
+   "chat": "Terence: What the hell, Danny. You took my money, didn't you? :/\nDaniel: What, your money?? Why would I\nTerence: Don't play dumb\nDaniel: Are you calling me a liar, Terry??\nTerence: I'm not stupid, Danny\nDaniel: And I'm not a thief?? That's not cool, man :/\nTerence: ... Oh shit, I'm sorry, I've just found it. Forgot I'd placed it elsewhere last month\nDaniel: Good for you then\nTerence: Are you upset\nDaniel: What do you think?? Yeah, oh-fucking-course I am",
+   "summaries": [
+    {
+     "id": "c07-1",
+     "text": "Terence took his money. He didn't call him a liar. Terence found it. Terence didn't put it elsewhere last month."
+    },
+    {
+     "id": "c07-2",
+     "text": "Terence took Daniel's money because he didn't call him a liar. Terence didn't find it. Terence didn't put it elsewhere last month."
+    },
+    {
+     "id": "c07-3",
+     "text": "Terence accused Daniel of taking his money. Terence finds the money later and apologizes to Daniel. Daniel is still upset."
+    },
+    {
+     "id": "c07-4",
+     "text": "Terence didn't want Danny's money, because he was a thief. Daniel is upset because he'd placed it elsewhere last month."
+    },
+    {
+     "id": "c07-5",
+     "text": "Terence has just found a money that Daniel didn't want to play dumb. Terence is upset."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c09",
+   "chat": "Dane: Morning\nZariah: Morning\nDane: How are you\nZariah: In general ok but I have a big pain in my back. U?\nDane: From what ? I'm alright\nZariah: Almost every day I have had such a pain recently. Maybe because of the bed. But to be honest I don't think so since earlier it wasn't like this\nDane: Ok",
+   "summaries": [
+    {
+     "id": "c09-1",
+     "text": "Zariah has a big pain in her back. Dane doesn't consider a bed because of the bed."
+    },
+    {
+     "id": "c09-2",
+     "text": "Zariah has a big pain in his back. He's alright. He's alright since earlier it wasn't like this."
+    },
+    {
+     "id": "c09-3",
+     "text": "Zariah has been suffering from back pain recently."
+    },
+    {
+     "id": "c09-4",
+     "text": "Zariah has a big pain in her back."
+    },
+    {
+     "id": "c09-5",
+     "text": "Zariah has a big pain in her back. Zariah has a big pain recently."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c11",
+   "chat": "Eric: <file_video>, check it out :D\nSamantha: HAHA, what is our favorite professor?\nEric: Talking about this recent scandal on the news :P\nNoah: \"I am the smartest person alive, I knew this will happen\" :D\nSamantha: Hahaha, now I don't even need to open the video",
+   "summaries": [
+    {
+     "id": "c11-1",
+     "text": "Eric, Samantha and Noah's professor is commenting a recent scandal on the news."
+    },
+    {
+     "id": "c11-2",
+     "text": "Eric, Samantha and Noah are discussing the recent scandal on the news. Noah is the smartest person alive. Samantha doesn't need to open the video."
+    },
+    {
+     "id": "c11-3",
+     "text": "Eric sends Samantha a video about a recent scandal on the news. Noah and Samantha don't need to open the video."
+    },
+    {
+     "id": "c11-4",
+     "text": "Eric is talking about the recent scandal on the news. Noah is the smartest person alive. Samantha doesn't need to open the video."
+    },
+    {
+     "id": "c11-5",
+     "text": "Eric, Samantha and Noah are discussing the recent scandal on the news."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c13",
+   "chat": "Laura: Hi Tabs, how are you doing?\nTabby: I'm ok, the only problem is I have 2 exams next week. What about you?\nLaura: Oh, I'm ok, passed all exams but one. But that one was not so important.\nTabby: Ok.\nLaura: Are you coming to Daisy's party on Saturday?\nTabby: I must see how much progress I make with studying over the next couple of days. :(\nLaura: Ok... I understand that. :)\nTabby: Yeah! But I'm optimistic.\nLaura: Good! That's my girl!",
+   "summaries": [
+    {
+     "id": "c13-1",
+     "text": "Tabby has 2 exams next week. She is going to Daisy's party on Saturday."
+    },
+    {
+     "id": "c13-2",
+     "text": "Tabby has 2 exams next week. She passed all exams but one. Tabby is coming to Daisy's party on Saturday."
+    },
+    {
+     "id": "c13-3",
+     "text": "Tabby has 2 exams next week. Laura passed all her exams but one. Tabby may come to Daisy's party on Saturday, depending on her studying progress."
+    },
+    {
+     "id": "c13-4",
+     "text": "Tabby has 2 exams next week, but she has two exams next week. Tabby is coming to Daisy's party on Saturday."
+    },
+    {
+     "id": "c13-5",
+     "text": "Tabby has 2 exams next week. She passed all exams but one. She is coming to Daisy's party on Saturday. Tabby is optimistic."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c15",
+   "chat": "Raymond: Charlotte! Help!\nCharlotte: What's up bro??\nRaymond: What do I want to eat, pizza or pasta?\nCharlotte: Hmm.. What kind of pizza and what kind of pasta?\nRaymond: So I have a regular cheese and pepperoni pizza and I was thinking some pesto pennes.\nCharlotte: Oo, those both sound good.\nRaymond: That's not helpful.\nCharlotte: Have the pizza!\nRaymond: But pasta sounds so good.\nCharlotte: Then have the pasta silly.\nRaymond: But the pizza sounds delicious too.\nCharlotte: Omg Raymond, make up your mind.\nRaymond: I can't! Please help me.\nCharlotte: Why not have both?\nRaymond: Well, that's just unreasonable no?\nCharlotte: How about this. I come over and we have both!\nRaymond: That could work. That way I would eat the same amount but of the two things I want to eat.\nCharlotte: Alright, so I'm going to head over in like 10 minutes. That sound good?\nRaymond: For sure. Oh, and bring wine!\nCharlotte: Yes sir. See you in 15.",
+   "summaries": [
+    {
+     "id": "c15-1",
+     "text": "Charlotte, Raymond and Charlotte will have pizza and pasta to eat. They will come over in 10 minutes."
+    },
+    {
+     "id": "c15-2",
+     "text": "Raymond wants to eat pizza and pasta. Charlotte will come over in 10 minutes."
+    },
+    {
+     "id": "c15-3",
+     "text": "Raymond can't decide whether he wants pizza or pasta. He invites Charlotte over for a dinner at 15."
+    },
+    {
+     "id": "c15-4",
+     "text": "Raymond wants to eat pizza, pasta and pesto pennes. Charlotte is coming over in 10 minutes. He will bring wine."
+    },
+    {
+     "id": "c15-5",
+     "text": "Raymond wants to eat pizza, pasta and pesto pennes. Charlotte will come over in 10 minutes to have both pizza and pasta. Raymond will bring wine."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c17",
+   "chat": "Linda: I missed the train\nJoseph: When is the next one?\nLinda: In one hour\nDarcy: Not a tragedy\nLinda: It was 80 euros\nLinda: Return to Amsterdam\nLinda: I was shocked!!",
+   "summaries": [
+    {
+     "id": "c17-1",
+     "text": "Linda missed her train and the next one is in one hour. A return to Amsterdam was 80 euros."
+    },
+    {
+     "id": "c17-2",
+     "text": "Linda missed the train. It was 80 euros. It was returned to Amsterdam."
+    },
+    {
+     "id": "c17-3",
+     "text": "Linda missed the train, which is in one hour. It was 80 euros. She is back to Amsterdam."
+    },
+    {
+     "id": "c17-4",
+     "text": "Linda missed the train. It was 80 euros."
+    },
+    {
+     "id": "c17-5",
+     "text": "Linda missed the train. It took 80 euros and is returning to Amsterdam."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c19",
+   "chat": "Yvonne: How's uncle Sam?\nLucy: He's OK, just came back from work.\nChiara: We were worried about him. Dad told us he was in hospital.\nLucy: It's nothing serious, don't worry! How kind of you to write to us!\nYvonne: Auntie, you're like our second parents!\nLucy: <3\nChiara: <file_photo>\nChiara: It's us in Chicago 2 weeks ago.\nLucy: Wow, you looked stunning!\nYvonne: Thanks, it was at our cousins wedding.\nLucy: And how are you girls? Any nice boys in sight?\nChiara: Yvonne is dating a hot Argentinian!\nYvonne: Chiara, stop it!\nLucy: Oh, come on! Tell me the details!",
+   "summaries": [
+    {
+     "id": "c19-1",
+     "text": "Uncle Sam came back from work. He was in hospital. He was in hospital. Yvonne is dating a hot Argentinian."
+    },
+    {
+     "id": "c19-2",
+     "text": "Yvonne's uncle Sam came back from work. He was in hospital. He was in Chicago 2 weeks ago. Yvonne is dating a hot Argentinian."
+    },
+    {
+     "id": "c19-3",
+     "text": "Uncle Sam was in hospital, but it was nothing serious. He and Lucy are like second parents to Chiara and Yvonne. Chiara and Yvonne were in Chicago 2 weeks ago at their cousin's wedding. Yvonne is dating an Argentinian."
+    },
+    {
+     "id": "c19-4",
+     "text": "Yvonne has a girlfriend named Sam. He came back from work and his aunt told him he was in hospital. They are in Chicago 2 weeks ago. Yvonne is dating a hot Argentinian girl."
+    },
+    {
+     "id": "c19-5",
+     "text": "Uncle Sam came back from work. He was in hospital. Dad told him he was in hospital. Chiara and Lucy are gossiping about him. Yvonne is dating a hot Argentinian girl."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c21",
+   "chat": "Sam: You own a really nice hotel, guys 😊\nJessica: Thanks Sam 😊\nMichael: Thanks, mate\nSam: How is our hotel room set for next month? Hope that the manager will arrange the very best for us 😉\nMichael: you’re damn right, Sam\nMichael: are you coming on the 15th of August?\nSam: Yep! We’ll be at the hotel around 2 p.m.\nJessica: I’m soooo happy to see you again!\nSam: Me, too 😊",
+   "summaries": [
+    {
+     "id": "c21-1",
+     "text": "Sam owns a nice hotel. Jessica and Michael are coming on the 15th of August. Sam will be at the hotel around 2 pm."
+    },
+    {
+     "id": "c21-2",
+     "text": "Sam and Jessica are going to the hotel on the 15th of August. They will be at the hotel around 2 pm."
+    },
+    {
+     "id": "c21-3",
+     "text": "Sam appreciates the hotel owned by Jessica and Michael. Sam is going there on the 15th August at around 2pm."
+    },
+    {
+     "id": "c21-4",
+     "text": "Sam is planning to go to the hotel on the 15th of August. They will be there around 2 p.m."
+    },
+    {
+     "id": "c21-5",
+     "text": "Sam owns a nice hotel. Jessica is coming on the 15th of August. They will be at the hotel around 2 pm."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c23",
+   "chat": "Jackie: My sister called me she got pregnant.(°◇°)\nDeadrana: Wow. awesome! ヽ(^。^)ノ\nJackie: But I am a bit worried about her.(ーー゛)(ーー゛)\nDeadrana: Why? As I know your sister is healthy. Does she have any problem?\nJackie: No, no. Of course not.\nJackie: You know nowadays having kids and raise them takes a lot of money for whole your life\nDeadrana: That’s true.\nJackie: But I don't think my brother-in-law earns enough money for his kids.\nDeadrana: At least he doesn’t have any debt.\nDeadrana: I understand you are worried about your sister (・へ・)\nDeadrana: Cause she is your sister but your brother-in-law is hardworking guy. 🙂🙂\nDeadrana: Don’t worry too much.🙂\nJackie: My sister seemed also worried while she was talking about her pregnancy.\nDeadrana: I can imagine....🙁🙁\nJackie: Because her plan was to have a baby 2 years later.\nJackie: So it is like, so to speak, well, an accident.😢😢😢\nDeadrana: I understand. But life isn’t going only as you expected. Right?\nDeadrana: Maybe you can just say only bright future.\nJackie: Yeah..I guess you’re right. <_<<_<<_<\nJackie: Sometimes I feel lucky that I didn't get married yet.ヽ(´ー｀)┌",
+   "summaries": [
+    {
+     "id": "c23-1",
+     "text": "Jackie's sister is pregnant two years before she planned for it. Jackie is worried about her financial situation."
+    },
+    {
+     "id": "c23-2",
+     "text": "Jackie's sister called her to get pregnant. She has no problem with her sister. Her brother-in-law earns enough money for his children. Jackie's sister was worried about her pregnancy."
+    },
+    {
+     "id": "c23-3",
+     "text": "Jackie's sister got pregnant. She is worried about her sister. Her brother-in-law earns enough money for his kids. Jackie's sister was worried about her pregnancy."
+    },
+    {
+     "id": "c23-4",
+     "text": "Jackie's sister got pregnant. She is healthy. Her brother-in-law earns enough money for his kids. She is worried about her pregnancy."
+    },
+    {
+     "id": "c23-5",
+     "text": "Jackie's sister got pregnant. She is worried about her sister. She is worried about her sister."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c25",
+   "chat": "Violet: hi! :)\nViolet: do you know any good waxing salon in the neighbourhood?\nViolet: i'm going on vacation and i'm as hairy as a gorilla :o XD\nPaisley: waxing? wow, girl, you're brave :p\nPaisley: i've been in a waxing salon once and i'm not going back\nPaisley: waxing is painful af\nViolet: was it that bad?\nPaisley: leg waxing was ok-ish, but bikini... jesus\nPaisley: i was bleeding so fckin hard\nPaisley: blood was EVERYWHERE\nViolet: !!!\nViolet: i was going to get brazilian waxing, but now i'm scared\nPaisley: that's extreme :o\nPaisley: if i were you, i'd start from leg waxing or sugaring\nPaisley: but why won't you just shave down there?\nPaisley: ingrown hairs?\nViolet: yup\nViolet: i use scrubs and moisturize my skin almost every day but it's still bad\nViolet: i mean REALLY BAD, i look like a freaking chicken with all these razor bumps\nPaisley: try shaving with the grain\nPaisley: it helped with my ingrows\nViolet: i've tried everything\nViolet: i just need to man up and make an appointment\nPaisley: good luck, then ;)\nViolet: thanks",
+   "summaries": [
+    {
+     "id": "c25-1",
+     "text": "Violet is going on vacation. She's bleeding and bleeding. She's going to get brazilian waxing. She's afraid she'll start from leg waxing or sugaring. She's going to make an appointment."
+    },
+    {
+     "id": "c25-2",
+     "text": "Violet will make an appointment at a waxing salon. Home methods don't work for her."
+    },
+    {
+     "id": "c25-3",
+     "text": "Violet is going on vacation. She is going to get brazilian waxing. She is going to get brazilian waxing. She is going to get brazilian waxing."
+    },
+    {
+     "id": "c25-4",
+     "text": "Violet is going on vacation and is bleeding. She is going to get brazilian waxing. She is afraid she will start from leg waxing or sugaring. She is going to make an appointment."
+    },
+    {
+     "id": "c25-5",
+     "text": "Violet went to a waxing salon in the neighbourhood for a vacation and she's bleeding heavily. She's not going back to get brazilian waxing. She doesn't want to start from leg waxing with sugaring or shaving. Violet is afraid to have a facial."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c27",
+   "chat": "Henry: Good to see you back :-) How is the baby?\nMary: Good to be back :-) Susie is great. I'm so happy :-)\nHenry: Have you got any photo?\nMary: <file_photo>\nHenry: She's sweet! Congratulations :-)\nMary: Thank you :-)",
+   "summaries": [
+    {
+     "id": "c27-1",
+     "text": "Mary is back. Mary's baby, Susie, is doing great."
+    },
+    {
+     "id": "c27-2",
+     "text": "Mary is back home. Susie is great. Henry has any photo. Susie is sweet."
+    },
+    {
+     "id": "c27-3",
+     "text": "Mary is back. Susie is great. Henry has any photo. Susie is sweet."
+    },
+    {
+     "id": "c27-4",
+     "text": "Mary is back with Susie."
+    },
+    {
+     "id": "c27-5",
+     "text": "Mary is back. Susie is great."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c29",
+   "chat": "Jake: Maaaan! you in london?!\nMike: <file_photo>\nMike: yeah mate! dreams coming true!\nJake: cool! congrats!",
+   "summaries": [
+    {
+     "id": "c29-1",
+     "text": "Jake is in London. Mike sends him a photo. He is happy."
+    },
+    {
+     "id": "c29-2",
+     "text": "Jake is in London."
+    },
+    {
+     "id": "c29-3",
+     "text": "Mike is in London."
+    },
+    {
+     "id": "c29-4",
+     "text": "Jake is in London. He has dreams coming true."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c31",
+   "chat": "Mr. Benson: Hello everyone. First of all, thank you for staying after hours. As you know, I'm currently in Peru discussing a contract with a new client.\nMr. Benson: We need to discuss a couple of matters: your work while I'm gone and things I need from you asap.\nClaudia: Hello, Mr. Benson. Of course. What do you require from us?\nAndy: Hello, Mr. Benson. I'm here.\nMark: Hello, so am I. Sorry for being a little late. Had a call with a client. Did I miss anything?\nMr. Benson: No, Mark, we're just starting.",
+   "summaries": [
+    {
+     "id": "c31-1",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client. He has to discuss things he needs from them. Andy is here. Mark missed anything."
+    },
+    {
+     "id": "c31-2",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client. He has to discuss a couple of matters."
+    },
+    {
+     "id": "c31-3",
+     "text": "Mr. Benson is in Peru discussing a contract with a new client. He is in Peru. Andy is here. Mark missed anything."
+    },
+    {
+     "id": "c31-4",
+     "text": "Claudia, Andy and Mark stayed after hours at Mr. Benson's request. Mr. Benson is currently discussing a contract with a new client in Per and he wants to organize their work remotely."
+    },
+    {
+     "id": "c31-5",
+     "text": "Mr. Benson is in Peru and is in Peru discussing a contract with a new client. Mark's work is still going on, so Mr. Benson needs to discuss the matter."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c33",
+   "chat": "Joanne: What are your plans for the holidays?\nEvelyn: Nothing. I’ll stay at home and rest.\nJoanne: You must be exhausted after the past few weeks\nEvelyn: It’s been hectic\nJoanne: I’m going back home.\nEvelyn: To France?\nJoanne: Yes. Not that I want to go…\nEvelyn: Why? You always liked spending Christmas with your family.\nJoanne: I did. But my parents separated a few months ago\nJoanne: It is still pretty tense…\nEvelyn: I’m sorry to hear that\nJoanne: My dad left my mum for his secretary\nJoanne: Such a cliché\nJoanne: My mum is devastated\nJoanne: So I’m basically going to cheer her up\nJoanne: It’s really hard for her now\nJoanne: For me it’s also not easy\nEvelyn: I can imagine!\nEvelyn: If you want to bring your mum over here we could spend Christmas together.\nJoanne: Thanks, that’s really sweet. But I don’t think she’s in a condition for that. She’s been very depressive lately.",
+   "summaries": [
+    {
+     "id": "c33-1",
+     "text": "Evelyn is going back home to France. She's going to cheer her up."
+    },
+    {
+     "id": "c33-2",
+     "text": "Joanne is going back home to France. Her parents separated a few months ago. Joanne's mum is devastated. Joanne's mum is devastated. Joanne's mum is devastated. Joanne's mum is devastated."
+    },
+    {
+     "id": "c33-3",
+     "text": "Joanne is going to go back home to France for the holidays. She's going to cheer her mum up because her parents separated a few months ago. Evelyn offers Joanne to spend Christmas together if she brings her mum over here."
+    },
+    {
+     "id": "c33-4",
+     "text": "Joanne will stay at home and rest. She has nothing to do with her family. Her parents separated a few months ago. Joanne would like to cheer her up. She may not be in a condition for Christmas."
+    },
+    {
+     "id": "c33-5",
+     "text": "Joanne is going back home to France. She is going back home to France. Her parents separated a few months ago. Joanne's mum is devastated. Joanne's mum is devastated. Joanne's mum is devastated."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c35",
+   "chat": "Dima: hello!\nNada: hey girl, what's up?\nDima: I'm in a huge trouble, my laptop is broken and I have to deliver a translation tomorrow @9 😱😱\nNada: fuck what happened??\nDima: the stupid cat spilled coffee on it 😣😣 I'm freaking out!\nDima: you still have your old laptop? is it possible to lend it to me please?\nNada: no sorry, I've given it to my brother - but you're lucky! I've taken these two days off so you can take mine\nDima: ooh man! thank you sooo much!!! if it weren't for Trados, I wouldn't be panicking :(\nNada: no worries, it happened... but I always think about this... like man, we need some back up laptops!\nDima: I know! but I always change my mind and spend the money elsewhere lol\nNada: yeah, but it's like our only tool! so we need to invest in it\nDima: yup, true !\nDima: can I come in an hour to pick it up?\nNada: yes :) ttyl!",
+   "summaries": [
+    {
+     "id": "c35-1",
+     "text": "Nada's laptop is broken and she needs to deliver a translation tomorrow. She will lend it to her brother."
+    },
+    {
+     "id": "c35-2",
+     "text": "Dima's laptop is broken, as her cat spilled coffee on the laptop. Dima is worried, because she has to deliver a translation for Trados tomorrow. Dima will come to Nada in an hour to borrow Nada's laptop."
+    },
+    {
+     "id": "c35-3",
+     "text": "Dima's laptop is broken and needs to deliver a translation tomorrow. She has taken two days off so she can lend it to her brother. She took two days off so she can take it. She will come in an hour to pick it up."
+    },
+    {
+     "id": "c35-4",
+     "text": "Dima has a broken laptop and needs to deliver a translation tomorrow. Nada offers to lend her the old laptop to her brother. Dima will come in an hour to take it."
+    },
+    {
+     "id": "c35-5",
+     "text": "Dima's laptop is broken and she has to deliver a translation tomorrow at 9. Nada has taken two days off so she can lend it to her brother. Dima will come in an hour to pick it up."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c37",
+   "chat": "Whitney: Hello\nHailey:  Hey\nWhitney: Have you been to I-max cinemas?\nHailey: Nop\nHailey:  You planning on taking me?\nWhitney: Mmmh maybe\nWhitney: But it all depends if you will be available the day Aqua man is being released\nHailey:  I'll break the laws to make time for it😂\nWhitney: Haha. Then it is a deal\nHailey:  Cool.\nWhitney: Before I forget Shadrack and his girlfriend will be accompanying us\nHailey:  Even better.\nWhitney: Fine. I guess I will see you then.\nHailey:  Definitely",
+   "summaries": [
+    {
+     "id": "c37-1",
+     "text": "Whitney will take Hailey to I-max cinemas. She will break the laws to make time for it. Shadrack and his girlfriend will accompany Hailey."
+    },
+    {
+     "id": "c37-2",
+     "text": "Whitney is planning on taking Aqua man to I-max cinemas because Aqua man is being released. Whitney will break the laws to make time for it before forgetting Shadrack and his girlfriend will accompany them."
+    },
+    {
+     "id": "c37-3",
+     "text": "Whitney is planning to take Aqua man to I-max cinemas. She will break the laws to make time for it before she forgets Shadrack and his girlfriend will accompany them."
+    },
+    {
+     "id": "c37-4",
+     "text": "Whitney is going to I-max cinemas at the day Aqua man is released. Whitney will break the laws to make time for the movie. Shadrack and his girlfriend are accompanying Hailey."
+    },
+    {
+     "id": "c37-5",
+     "text": "Hailey hasn't been to I-max cinema yet and Whitney wants to take her to one to watch Aquaman. Hailey'll do everything to find some time for it. Whitney informs Hailey that Shadrack and his girlfriend are going with them."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c39",
+   "chat": "Dan: Fuck me guys, I wanted to wash my hands and the pipe under the wash basin literally exploded! 😱/😂\nSteve: lol sounds like fun. What shall we do?\nAndrea: That's so ridiculous. I'll write to the owner now\nDan: Thanks Andrea. Or you can give me her address and I'll do it myself\nAndrea: No, no worries, it's no big deal\nDan: Thanks! 💓",
+   "summaries": [
+    {
+     "id": "c39-1",
+     "text": "Dan wants to wash his hands and the pipe under the wash basin almost explodes. Steve will send Dan the address, then Dan will write to the owner."
+    },
+    {
+     "id": "c39-2",
+     "text": "Pipe under the wash basin exploded when Dan wanted to wash his hands. Andrea is going to write to the owner about it."
+    },
+    {
+     "id": "c39-3",
+     "text": "Dan wants to wash his hands and the pipe under the wash basin. Steve will write to the owner."
+    },
+    {
+     "id": "c39-4",
+     "text": "Dan wanted to wash his hands and the pipe under the wash basin literally exploded. Steve will write to the owner now. Andrea will do it himself."
+    },
+    {
+     "id": "c39-5",
+     "text": "Dan wanted to wash his hands and the pipe under the wash basin literally exploded. Steve will write to the owner now. Dan will do it himself."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c41",
+   "chat": "Haley: I found this old photo on my computer - look how cute Bella was a kitten <3 <file_photo>\nJenny: awwwwwwwww\nTess: omg omg omg <3\nHaley: she was the cutest little baby\nJenny: how old is she in that picture?\nHaley: About 2 weeks I think\nTess: I can't believe she's so big now\nHaley: Yup, in cat years she's actually middle-aged\nJenny: Haha, yeah, she is. But still totes adorable\nHaley: no doubt ;)",
+   "summaries": [
+    {
+     "id": "c41-1",
+     "text": "Haley found a photo of Bella as a kitten. She is about 2 weeks old. She is middle-aged."
+    },
+    {
+     "id": "c41-2",
+     "text": "Haley found a photo of Bella adorable. She is very young, but still totes adorable."
+    },
+    {
+     "id": "c41-3",
+     "text": "Bella was the cute little baby. She is about 2 weeks old. She is middle-aged now."
+    },
+    {
+     "id": "c41-4",
+     "text": "Haley sends Jenny and Tess a photo of when Bella the cat was 2 weeks old."
+    },
+    {
+     "id": "c41-5",
+     "text": "Haley found a photo of Bella on her computer. She is about 2 weeks old."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c43",
+   "chat": "Scarlett: Hey Daisy, can you send me your RGS application?\nDaisy: Oh sorry I totally forgot\nDaisy: I'm sending it to you right now\nScarlett: No worries, thanks!!\nDaisy: Good luck with yours\nDaisy: If you have any questions let me know\nScarlett: Thanks a lot Daisy!!",
+   "summaries": [
+    {
+     "id": "c43-1",
+     "text": "Daisy is sending Scarlett her RGS application."
+    },
+    {
+     "id": "c43-2",
+     "text": "Daisy needs Scarlett's RGS application, but she forgot and will send it to Daisy right now."
+    },
+    {
+     "id": "c43-3",
+     "text": "Daisy will send Scarlett the RGS application."
+    },
+    {
+     "id": "c43-4",
+     "text": "Daisy forgot to send her RGS application. She's sending it to Daisy right now."
+    },
+    {
+     "id": "c43-5",
+     "text": "Daisy forgot to send her RGS application to Scarlett right now. Daisy is sending it to Scarlett right now."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c45",
+   "chat": "Ernest: hey Mike, did you park your car on our street?\nMike: no, took it into garage today\nErnest: ok good\nMike: why?\nErnest: someone just crashed into a red honda looking just like yours\nMike: lol lucky me",
+   "summaries": [
+    {
+     "id": "c45-1",
+     "text": "Ernest took his car into the garage today."
+    },
+    {
+     "id": "c45-2",
+     "text": "Mike park his car on the street. Someone crashed into a red Honda looking like hiss."
+    },
+    {
+     "id": "c45-3",
+     "text": "Mike park his car on the street and took it into garage today. Someone crashed into a red Honda looking like hiss."
+    },
+    {
+     "id": "c45-4",
+     "text": "Mike didn't park his car on the street. Ernest took it into garage today."
+    },
+    {
+     "id": "c45-5",
+     "text": "Mike took his car into garage today. Ernest is relieved as someone had just crashed into a red Honda which looks like Mike's."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c47",
+   "chat": "Alexa: I want to confess something\nHunter: What is it?\nAlexa: I asked Ethan to Insult you :(\nHunter: But why did you do that?\nAlexa: I was too jealous to see you with Ethan that day, dats why :(\nHunter: But you could just ask me not to do something if you dont want me to?\nAlexa: We would talk about it tomorrow",
+   "summaries": [
+    {
+     "id": "c47-1",
+     "text": "Alexa asked Ethan to Insult her. He was jealous to see her with Ethan that day. They will talk about it tomorrow."
+    },
+    {
+     "id": "c47-2",
+     "text": "Alexa asked Ethan to Insult Hunter. Hunter is angry because Alexa asked Ethan to Insult her."
+    },
+    {
+     "id": "c47-3",
+     "text": "Alexa asked Ethan to Insult Hunter because he was too jealous to see Hunter with Ethan. Alexa will talk about it tomorrow."
+    },
+    {
+     "id": "c47-4",
+     "text": "Alexa asked Ethan to Insult her. Alexa asked Ethan not to do anything because she didn't want her to do something. Alexa is going to talk about it tomorrow."
+    },
+    {
+     "id": "c47-5",
+     "text": "Alexa asked Ethan to insult Hunter out of jealousy."
+    }
+   ]
+  },
+  {
+   "dialogue_id": "c49",
+   "chat": "Betty: What's on at the cinema tonight?\nPhil: I don't know. I haven't checked it either.\nBetty: I'm looking at the website. There are two comedies and one thriller which seem interesting.\nPhil: Choose. I'm fine with whatever.\nBetty: What if you get bored?\nPhil: I won't. Don't worry. Just choose.\nBetty: Ok. So the thriller. We watch lots of comedies at home.\nPhil: Fine :-) Could you book the tickets if you're already on the site?\nBetty: Sure.\nBetty: Done :-)\nPhil: When and where would you like to meet?\nBetty: How about 6pm near the theatre?\nPhil: It may be a little difficult for me. 6.30?\nBetty: Ok. I was thinking about a short walk before the movie but we can have a stroll afterwards as well :-)\nPhil: Thanks :-)\nBetty: Shall I prepare dinner or do you fancy eating out tonight?\nPhil: Dinner with you at home.\nBetty: Ok. I have a few ideas for our menu :-)\nPhil: Won't it be a big problem for you?\nBetty: Not at all. Pleasure.\nPhil: :-D Thanks and see you :-)\nBetty: :-*",
+   "summaries": [
+    {
+     "id": "c49-1",
+     "text": "Betty is looking for the website for the cinema tonight. She will meet at 6 pm near the theatre at 6.30. She will prepare dinner and she will go for dinner with Phil at home."
+    },
+    {
+     "id": "c49-2",
+     "text": "Betty is looking for tickets for the cinema tonight at 6 pm near the theatre. Betty will prepare dinner and prepare dinner with Phil at home."
+    },
+    {
+     "id": "c49-3",
+     "text": "Betty will book the tickets for the cinema tonight at 6 pm near the theatre. Betty is planning to watch a short walk before the movie. She'll prepare dinner for her at home."
+    },
+    {
+     "id": "c49-4",
+     "text": "Betty is looking for a cinema movie tonight at 6 pm near the theatre. She will prepare dinner or prepare dinner with Phil at home."
+    },
+    {
+     "id": "c49-5",
+     "text": "Betty and Phil are meeting at 6.30 to watch a thriller at the movies. They will have dinner at Phil's afterwards."
+    }
+   ]
+  }
+ ]
+}
