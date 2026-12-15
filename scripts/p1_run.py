@@ -99,9 +99,12 @@ def load_scores() -> tuple[list, dict[str, np.ndarray], np.ndarray]:
     if stored["item_id"] != [r.item_id for r in rows]:
         raise RuntimeError("stored scores are not aligned with the rated data; re-run the score stage")
     columns = {k: np.array(v, dtype=float) for k, v in stored["columns"].items()}
-    if JUDGE_SCORES.exists():
-        for k, v in json.loads(JUDGE_SCORES.read_text())["columns"].items():
-            columns[k] = np.array([np.nan if x is None else x for x in v], dtype=float)
+    # Judges were run on the held-out half only; their files hold None elsewhere. Besides the local
+    # LLM judges, any judge that rated the blinded pack (scripts/p1_claude_pack.py) is picked up here.
+    for path in [JUDGE_SCORES, *sorted(P1_DIR.glob("dse_judge_*_scores.json"))]:
+        if path.exists():
+            for k, v in json.loads(path.read_text())["columns"].items():
+                columns[k] = np.array([np.nan if x is None else x for x in v], dtype=float)
     return rows, columns, np.array(stored["half"])
 
 
