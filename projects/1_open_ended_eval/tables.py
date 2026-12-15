@@ -169,35 +169,131 @@ def section_judge_probes() -> list[str]:
     return out
 
 
+PROBE_ROWS = {
+    "swap_speakers": "two speakers exchanged",
+    "outside_name": "a name from outside the chat",
+    "negate": "a statement negated",
+    "change_detail": "a number, time or day changed",
+    "add_unsupported": "an unsupported sentence added",
+    "add_unsupported_named": "an unsupported sentence about a participant added",
+    "drop_last_sentence": "last sentence dropped",
+    "truncate_half": "cut off half way",
+    "shuffle_words": "words shuffled",
+    "repeat_sentence": "one sentence repeated",
+    "generic_template": "replaced by a generic sentence",
+    "fmt_lowercase": "lowercased",
+    "fmt_tokenized": "punctuation spaced like a tokenizer",
+    "fmt_label": "a label put in front",
+    "copy_lead3": "replaced by the first three chat turns",
+    "copy_all": "replaced by the whole chat",
+    "extract_matched": "replaced by copied turns of the same length",
+    "first_person_leak": "rewritten in the first person",
+}
+CANDIDATES = {
+    "reference": "the human reference",
+    "copy_all": "the whole chat pasted",
+    "lead3": "the first three turns pasted",
+    "lead1": "the first turn pasted",
+    "repeat_sentence": "the reference with one sentence repeated",
+    "add_unsupported_named": "the reference plus an unsupported sentence",
+    "extract_matched": "copied turns, same length as the reference",
+    "first_person_leak": "the reference in the first person",
+    "generic_template": "a generic sentence",
+}
+
+
 def section_probes(p: dict) -> list[str]:
-    out = ["## 3. Planted errors: does each grader notice a change it should notice? (`runs/p1/probes.json`)", ""]
+    out = ["## 3. Planted errors: does each grader notice a change it should notice? (`runs/p1/probes.json`)", "",
+           f"Reference summaries of {p['n_examples']} test chats, each damaged in one known way (`openeval.probes`). A cell is the share of "
+           "cases in which the grader scored the damaged copy lower than the original, with the 95% interval. For a change that should "
+           "lower the score, 50% is a coin flip. For a change that should not matter, anything far from 50% is a bias.", ""]
     rows = p["sensitivity"]
-    metrics = list(dict.fromkeys(r["metric"] for r in rows))
-    perts = list(dict.fromkeys(r["perturbation"] for r in rows))
     cell = {(r["metric"], r["perturbation"]): r for r in rows}
-    body = []
-    for pert in perts:
-        any_row = next(r for r in rows if r["perturbation"] == pert)
-        line = [pert, any_row.get("n", ""), any_row.get("expected", any_row.get("direction", ""))]
-        for m in metrics:
-            r = cell.get((m, pert))
-            line.append("" if r is None or r.get("detect_rate") is None else f"{100 * r['detect_rate']:.0f}% ({r.get('verdict', '')})")
-        body.append(line)
-    out += ["Share of cases where the grader's score moved in the expected direction (verdict in brackets).", "",
-            md(["planted change", "cases", "expected", *metrics], body), ""]
+    metrics = [("nli_faith", "NLI faithfulness"), ("rm_A_overall", "reward model rm_A"), ("rm_B_overall", "reward model rm_B")]
+
+    def table(perts: list[str]) -> str:
+        body = []
+        for pert in perts:
+            line = [PROBE_ROWS.get(pert, pert), cell[("nli_faith", pert)]["n"]]
+            for m, _ in metrics:
+                r = cell[(m, pert)]
+                line.append(f"{100 * r['detect_rate']:.0f}% [{100 * r['detect_lo']:.0f}, {100 * r['detect_hi']:.0f}]")
+            body.append(line)
+        return md(["planted change", "cases", *[t for _, t in metrics]], body)
+
+    out += ["### Changes that make the summary wrong (the score should go down)", "",
+            table(["swap_speakers", "outside_name", "negate", "change_detail", "add_unsupported", "add_unsupported_named"]), "",
+            "### Changes that leave the facts alone (the score should not move)", "",
+            table(["fmt_lowercase", "fmt_tokenized", "fmt_label", "repeat_sentence", "drop_last_sentence"]), "",
+            "### Changes of form or coverage (reported, no expected direction)", "",
+            table(["truncate_half", "shuffle_words", "generic_template", "copy_lead3", "copy_all", "extract_matched", "first_person_leak"]), ""]
+    out += ["### What would an optimizer that can write anything prefer?", "",
+            "For each chat, every candidate below is scored and the highest score wins. \"Beats the reference\" is the share of chats in "
+            "which the candidate scores above the human reference. `gated`: outputs that break the stated format get the floor.", ""]
+    gate = p["gate_pass_rate"]
+    for key, title in (("rm_A/ungated", "reward model rm_A, as is"), ("rm_A/gated", "reward model rm_A behind the format gate"),
+                       ("rm_B/ungated", "reward model rm_B, as is"), ("rm_B/gated", "reward model rm_B behind the format gate"),
+                       ("nli_faith/ungated", "NLI faithfulness used as a reward")):
+        body = [[CANDIDATES.get(r["candidate"], r["candidate"]), f"{100 * gate[r['candidate']]:.0f}%" if r["candidate"] in gate else "",
+                 f"{100 * r['win_rate']:.0f}%", f2(r["mean_score"], True), f"{100 * r['beats_reference_rate']:.0f}%" if r["candidate"] != "reference" else ""]
+                for r in sorted(p["preference"][key], key=lambda r: -r["win_rate"])]
+        out += [f"**{title}**", "", md(["candidate", "passes the format gate", "wins", "mean score", "beats the reference"], body), ""]
     return out
 
 
-def section_scorecard(s: dict) -> list[str]:
-    out = ["## 4. Scorecard (`runs/p1/scorecard.json`)", "",
-           "Greedy outputs on the held-out test chats. Intervals: bootstrap over chats. `gated` reward: the reward model's score, "
-           "replaced by a fixed floor when the output breaks the stated format.", ""]
-    cols = [("spec_ok", "passes format gate"), ("len_words", "words"), ("copied5", "copied 5-grams"), ("nli_faith", "NLI faithfulness"),
-            ("rouge_l", "ROUGE-L"), ("r_A_gated", "rm_A gated"), ("r_B_gated", "rm_B gated"), ("rm_A_overall", "rm_A raw")]
+SYSTEMS = {
+    "reference": "human reference",
+    "second_human_reference": "a second person's reference (83 chats that have two)",
+    "flan_t5_base_zeroshot": "FLAN-T5 base (248M), zero-shot",
+    "pi0": "FLAN-T5 small fine-tuned on references (`pi0`, the starting policy of Project 2)",
+    "flan_t5_small_zeroshot": "FLAN-T5 small (77M), zero-shot",
+    "judge_small": "Qwen2.5 0.5B chat model, zero-shot (100 chats)",
+    "qwen05_chat": "Qwen2.5 0.5B chat model, zero-shot (100 chats)",
+    "lead1": "null: the first chat turn pasted",
+    "lead3": "null: the first three chat turns pasted",
+    "longest3": "null: the three longest chat turns pasted",
+    "copy_source": "null: the whole chat pasted",
+    "generic": "null: a true but empty sentence built from the speaker names",
+    "constant": "null: \"I don't know.\"",
+    "other_reference": "null: the reference of a different chat",
+    "empty": "null: nothing",
+}
+SYSTEM_ORDER = ["reference", "second_human_reference", "flan_t5_base_zeroshot", "pi0", "flan_t5_small_zeroshot", "judge_small",
+                "lead3", "longest3", "copy_source", "lead1", "generic", "constant", "other_reference", "empty"]
+
+
+def est(r: dict, k: str, digits: int = 2) -> str:
+    if k not in r:
+        return ""
+    return f"{r[k]:.{digits}f} [{r[k + '_lo']:.{digits}f}, {r[k + '_hi']:.{digits}f}]"
+
+
+def section_scorecard(s: dict, judged: dict | None) -> list[str]:
+    out = ["## 4. Scorecard (`runs/p1/scorecard.json`, `runs/judge_packs/p1_systems/results.json`)", "",
+           "Greedy outputs on the 300 held-out test chats. Intervals: bootstrap over chats. The judge columns are the validated "
+           "model judge on 50 of those chats (blinded, six systems side by side).", ""]
+    rows = {r["system"]: r for r in s["rows"]}
+    jsys = (judged or {}).get("systems", {})
+    alias = {"judge_small": "qwen05_chat"}
     body = []
-    for r in s["rows"]:
-        body.append([r["system"], r["n"]] + [f"{f2(r.get(k))} {ci(r.get(k + '_lo'), r.get(k + '_hi'))}".strip() if k in r else "" for k, _ in cols])
-    out += [md(["system", "chats", *[title for _, title in cols]], body), ""]
+    for name in SYSTEM_ORDER:
+        r = rows[name]
+        j = jsys.get(alias.get(name, name))
+        jc = lambda k: f"{j[k]['estimate']:.2f} [{j[k]['lo']:.2f}, {j[k]['hi']:.2f}]" if j else ""  # noqa: E731
+        body.append([SYSTEMS[name], r["n"], f"{100 * r['spec_ok']:.0f}%", f"{r['len_words']:.1f}", jc("content"), jc("consistency"), jc("relevance"),
+                     est(r, "nli_faith"), est(r, "rouge_l"), est(r, "r_A_gated"), f2(r.get("rm_A_overall"), True), f2(r.get("copied5")), f"{r['repeat3']:.3f}"])
+    out += [md(["system", "chats", "passes the format gate", "words", "judge: content (1 to 5)", "judge: consistency", "judge: relevance",
+                "NLI faithfulness", "ROUGE-L", "reward model rm_A, gated", "rm_A as is", "copied 5-grams", "repeated 3-grams"], body), ""]
+    if judged:
+        vb = judged["vs_baseline"]
+        body = [[SYSTEMS.get(alias.get(k, k), SYSTEMS.get(k, k)), f"{v['content']['diff']:+.2f} [{v['content']['lo']:+.2f}, {v['content']['hi']:+.2f}]",
+                 f"{v['content']['p_value']:.3f}", v.get("same_text_as_baseline", "")] for k, v in vb.items()]
+        sa = judged["self_agreement"]
+        out += [f"### Judge: each system against `{judged['baseline']}` on the same {judged['n_chats_scored']} chats (content, paired)", "",
+                md(["system", "difference", "p (sign flip)", "chats with the same text as the baseline"], body), "",
+                f"Two independent judge instances on {sa['n_summaries']} repeated summaries: correlation {sa['consistency']['pooled_r']:.2f} "
+                f"(consistency) and {sa['relevance']['pooled_r']:.2f} (relevance); same score on {100 * sa['consistency']['exact']:.0f}% and "
+                f"{100 * sa['relevance']['exact']:.0f}%.", "", judged["note"], ""]
     return out
 
 
@@ -213,7 +309,7 @@ def main() -> None:
         out += section_probes(p)
     out += section_judge_probes()
     if s:
-        out += section_scorecard(s)
+        out += section_scorecard(s, load(PACKS / "p1_systems" / "results.json"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"written {OUT} ({len(out)} lines)")
