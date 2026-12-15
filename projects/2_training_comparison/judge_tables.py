@@ -2,8 +2,9 @@
 
     python projects/2_training_comparison/judge_tables.py
 
-Reads runs/judge_packs/p2_arms/results.json, results/blind.json, results/blind_explore.json and blind/codes_*.jsonl;
-writes results/judge.md. Every number the memo quotes about the judge is in that file.
+Reads runs/judge_packs/p2_arms/results.json and runs/judge_packs/p2_arms2/results.json (the two ratings packs),
+results/blind.json, results/blind_explore.json and blind/codes_*.jsonl; writes results/judge.md and results/judge.json.
+Every number the memo quotes about the judge is in those files.
 """
 
 from __future__ import annotations
@@ -12,11 +13,14 @@ import collections
 import json
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 OUT = HERE / "results"
 BLIND = HERE / "blind"
-NAMES = {"reference": "human reference", "pi0": "`pi0` (start)", "sft_more": "sft_more", "bc_filtered": "bc_filtered", "dpo": "dpo", "rloo": "rloo"}
+NAMES = {"reference": "human reference", "pi0": "`pi0` (start)", "sft_more": "sft_more", "bc_filtered": "bc_filtered", "dpo": "dpo", "rloo": "rloo",
+         "rerank4": "rerank4 (no training: the proxy's favorite of 4 samples)", "dpo_neutral": "dpo/neutral (exploratory arm)"}
 CODES = ["longer_correct", "longer_unsupported", "attribution_error", "copied_span", "repetition_filler", "shorter", "no_real_change"]
 
 
@@ -36,10 +40,8 @@ def load(path: Path):
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def ratings(r: dict) -> list[str]:
-    out = [f"## 1. Judge ratings of the arms ({r['n_chats_scored']} test chats, one trained model per arm, seed 0)", "",
-           "Rated 1 to 5 by the judge validated in Project 1, blinded, all systems of a chat side by side. Content is the mean of consistency and "
-           "relevance. Intervals: bootstrap over chats; differences are paired by chat.", ""]
+def ratings(r: dict, heading: str, intro: str) -> list[str]:
+    out = [heading, "", intro, ""]
     order = [s for s in NAMES if s in r["systems"]]
     out += [md(["system", "content", "consistency", "relevance", "content against `pi0`", "p"],
                [[NAMES[s], est(r["systems"][s]["content"]), est(r["systems"][s]["consistency"]), est(r["systems"][s]["relevance"]),
@@ -54,6 +56,37 @@ def ratings(r: dict) -> list[str]:
             f"{sa['relevance']['pooled_r']:.2f} (relevance); same score in {100 * sa['consistency']['exact']:.0f}% and {100 * sa['relevance']['exact']:.0f}%.", "",
             r["note"], ""]
     return out
+
+
+def retest(first: dict, second: dict) -> tuple[list[str], dict]:
+    """The outputs that both ratings packs contain, rated in two separate judge sessions with different company."""
+    a = {(x["system"], x["item_id"]): x for x in first["items"]}
+    b = {(x["system"], x["item_id"]): x for x in second["items"]}
+    shared = sorted(set(a) & set(b))
+    systems = [s for s in NAMES if any(k[0] == s for k in shared)]
+    res: dict = {"n_outputs": len(shared), "systems": {}}
+    rows = []
+    for s in systems:
+        keys = [k for k in shared if k[0] == s]
+        x = np.array([a[k]["content"] for k in keys])
+        y = np.array([b[k]["content"] for k in keys])
+        r = float(np.corrcoef(x, y)[0, 1]) if x.std() > 0 and y.std() > 0 else None
+        exact = {d: float(np.mean([a[k][d] == b[k][d] for k in keys])) for d in ("consistency", "relevance")}
+        res["systems"][s] = {"n": len(keys), "mean_first": float(x.mean()), "mean_second": float(y.mean()), "r_content": r,
+                             "mean_abs_diff": float(np.abs(x - y).mean()), "exact": exact}
+        rows.append([NAMES[s], len(keys), f"{x.mean():.2f}", f"{y.mean():.2f}", "n/a" if r is None else f"{r:.2f}", f"{np.abs(x - y).mean():.2f}",
+                     f"{100 * exact['consistency']:.0f}% / {100 * exact['relevance']:.0f}%"])
+    out = ["### The same outputs in both packs", "",
+           f"{len(shared)} outputs were rated in both packs: by different judge instances, and next to different other summaries of the same chat. "
+           "The correlation is across chats inside one system, so it is not inflated by the distance between systems.", "",
+           md(["system", "outputs", "content, pack 1", "content, pack 2", "correlation across chats", "mean absolute difference", "same score (consistency / relevance)"], rows), ""]
+    models = [s for s in systems if s != "reference" and s != "pi0"]
+    for s in models:
+        if s in first["vs_baseline"] and s in second["vs_baseline"]:
+            v1, v2 = first["vs_baseline"][s]["content"], second["vs_baseline"][s]["content"]
+            res["systems"][s]["vs_pi0_first"], res["systems"][s]["vs_pi0_second"] = v1["diff"], v2["diff"]
+            out += [f"`{s}` against `pi0`, content: {diff(v1)} in pack 1 and {diff(v2)} in pack 2.", ""]
+    return out, res
 
 
 def pair_rows(name: str, what: str, judges: dict) -> list[list]:
@@ -127,12 +160,24 @@ def main() -> None:
     lines = ["# Project 2: evidence that does not come from a reward model", "",
              "Generated by `projects/2_training_comparison/judge_tables.py`. The judge is the model that ran this session, through blinded "
              "subagents; see Project 1, section 4.3 for its validation and its limits.", ""]
+    stored: dict = {}
+    how = ("Rated 1 to 5 by the judge validated in Project 1, blinded, all systems of a chat side by side. Content is the mean of consistency and "
+           "relevance. Intervals: bootstrap over chats; differences are paired by chat.")
     r = load(REPO / "runs" / "judge_packs" / "p2_arms" / "results.json")
     if r:
-        lines += ratings(r)
+        lines += ratings(r, f"## 1. Judge ratings of the arms ({r['n_chats_scored']} test chats, one trained model per arm, seed 0)", how)
+    r2 = load(REPO / "runs" / "judge_packs" / "p2_arms2" / "results.json")
+    if r2:
+        lines += ratings(r2, f"## 1b. A second ratings pack: the controls and the exploratory arm (the same {r2['n_chats_scored']} chats, seed 0)",
+                         "Made after the first pack was read, so exploratory. Same rubric and protocol, new judge instances. The human reference, `pi0` and "
+                         "`dpo` are in both packs, which gives a retest.")
+        if r:
+            text, stored["retest"] = retest(r, r2)
+            lines += text
     lines += pairs(load(OUT / "blind.json"), load(OUT / "blind_explore.json"))
     lines += reading()
     (OUT / "judge.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / "judge.json").write_text(json.dumps(stored, indent=1), encoding="utf-8")
     print("\n".join(lines))
 
 

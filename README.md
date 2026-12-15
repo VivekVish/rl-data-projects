@@ -79,14 +79,15 @@ More detail on packages, scripts and data flow: [docs/ARCHITECTURE.md](docs/ARCH
 pip install -e ".[ml,dev]"
 pytest -m "not slow"                                   # 352 tests in total; the slow ones load real models
 
-# Project 1
+# Project 1 (its probes and scorecard need the starting policy of Project 2, so that is trained in between)
 python scripts/p1_train_reward_models.py               # rm_A, rm_B on halves of the rated chats
 python scripts/p1_run.py score && python scripts/p1_run.py validate && python scripts/p1_run.py raters
+python scripts/p2_train_pi0.py && python scripts/p2_prepare.py   # the starting policy pi0 and the calibration of the gated reward
 python scripts/p1_run.py probes && python scripts/p1_run.py scorecard --checkpoint pi0=runs/models/pi0@pi0
 python projects/1_open_ended_eval/tables.py && python projects/1_open_ended_eval/figures.py
 
 # Project 2
-python scripts/p2_train_pi0.py && python scripts/p2_prepare.py && python scripts/p2_prepare.py --pools 0 1 2
+python scripts/p2_prepare.py --pools 0 1 2             # four samples of pi0 for each of 512 feedback prompts, per seed
 python scripts/p2_run.py pilot && python scripts/p2_run.py select
 for stage in main reward controls rerank reward2; do python scripts/p2_run.py $stage --workers 2 --threads 2; done
 python scripts/p2_analyze.py && python projects/2_training_comparison/figures.py

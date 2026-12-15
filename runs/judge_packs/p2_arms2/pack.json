@@ -1,0 +1,18 @@
+{
+ "kind": "systems",
+ "isolated": false,
+ "systems": {
+  "reference": "p1_scorecard_reference-94836888",
+  "pi0": "p2_pi0_method_pi0-cd51e382",
+  "dpo": "p2_main_method_dpo_seed_0-fae322a8",
+  "rerank4": "p2_rerank_method_rerank4_seed_0-2cd0be0d",
+  "dpo_neutral": "p2_explore_method_dpo_reward_design_neutral_seed_0-b3660668"
+ },
+ "n_chats": 50,
+ "chats_available": 300,
+ "n_summaries": 242,
+ "n_outputs": 250,
+ "parts": 2,
+ "repeat_chats": 8,
+ "seed": 21
+}
