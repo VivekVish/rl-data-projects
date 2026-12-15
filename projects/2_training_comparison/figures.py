@@ -172,7 +172,7 @@ def fig_transfer() -> None:
     ax.text(top, top, "equal gain ", ha="right", va="top", fontsize=8.5, color=fs.INK2)
     t = RES["selection"]["transfer_best_of_4"]
     ax.plot([0, top], [0, t * top], color=fs.INK2, lw=1.2, ls=(0, (6, 4)))
-    ax.text(top, t * top, f"selection alone ({t:.2f}) ", ha="right", va="bottom", fontsize=8.5, color=fs.INK2)
+    ax.annotate(f"selection alone ({t:.2f}) ", (top, t * top), xytext=(0, -6), textcoords="offset points", ha="right", va="top", fontsize=8.5, color=fs.INK2)
     control = np.array([r["arm"] == "sft_more" for r in runs])
     ax.scatter(x[~control], y[~control], s=64, color=fs.SERIES[0], edgecolor=fs.SURFACE, linewidth=1.5, zorder=3, label="trained on feedback")
     ax.scatter(x[control], y[control], s=52, facecolor=fs.SURFACE, edgecolor=fs.MUTED, linewidth=1.8, zorder=4, label="no feedback (sft_more)")

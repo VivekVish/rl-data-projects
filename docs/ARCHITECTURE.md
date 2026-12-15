@@ -19,6 +19,9 @@ scripts/p2_run.py            pilot -> select -> main -> reward -> controls -> re
 scripts/p2_analyze.py        every table of the decision memo, from the run store
 scripts/p2_blind.py          blind preference packs and the close-reading sheet
 projects/*/figures.py, tables.py                                   figures and tables from result files
+projects/2_training_comparison/judge_tables.py, reward_vs_judge.py, gain_decomposition.py, explore_packs.py, explore_arms.py
+                             judge evidence and exploratory analyses of Project 2 (added after the main grid)
+projects/3_experiment_tool/coverage_sim.py                         coverage of the crossed interval against common shortcuts
 runs/                        the run store (small JSON results are committed; model weights and the cache are not)
 ```
 

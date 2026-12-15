@@ -139,7 +139,7 @@ regressed on r_heldout:
     B: Robin wants to know about the Bulls Eye poker platform. Jacks played on it several times. Robin wants to know more about strategy. Jacks will send Robin links to some good sites.
 ```
 
-Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every one of the largest movers has a score of -2.405 on one side, which is the floor the reward gives to an output that breaks the format rule. The biggest differences between the two models are not differences in quality that a reward model saw; they are single outputs crossing the copy rule, sometimes by one word. Nothing in the table of means says so.
+Two runs, joined on the item id: a paired table with wins, ties and losses, then the rows that moved most on one metric, with their text. This view is what changed the reading of the result. Every mover shown has a score of -2.405 on one side, which is the floor the reward gives to an output that breaks the format rule; with `-k 10` it is all 10 of the largest differences between these two runs, and 14 of the largest 20. The biggest differences between the two models are not differences in quality that a reward model saw: they are single outputs crossing the copy rule, sometimes by one word. Nothing in the table of means says so.
 
 ### 5. Automatic checks
 
