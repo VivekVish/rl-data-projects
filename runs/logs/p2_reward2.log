@@ -1,0 +1,7 @@
+[   741s] end  1/6 p2_reward/method=bc_filtered/reward_design=ungated/seed=0 completed 740.569
+[   743s] end  2/6 p2_reward/method=bc_filtered/reward_design=ungated/seed=1 completed 742.527
+[  1490s] end  4/6 p2_reward/method=bc_filtered/reward_design=neutral/seed=0 completed 747.245
+[  1509s] end  3/6 p2_reward/method=bc_filtered/reward_design=ungated/seed=2 completed 768.366
+[  2212s] end  5/6 p2_reward/method=bc_filtered/reward_design=neutral/seed=1 completed 721.977
+[  2244s] end  6/6 p2_reward/method=bc_filtered/reward_design=neutral/seed=2 completed 734.691
+reward2: 6 trials, 0 failed, 2244s
