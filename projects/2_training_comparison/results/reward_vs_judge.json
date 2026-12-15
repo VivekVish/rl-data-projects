@@ -1,0 +1,307 @@
+{
+ "n_chats": 50,
+ "systems": {
+  "pi0": "p2_pi0_method_pi0-cd51e382",
+  "sft_more": "p2_main_method_sft_more_seed_0-dac74eee",
+  "bc_filtered": "p2_main_method_bc_filtered_seed_0-d71dfa6b",
+  "dpo": "p2_main_method_dpo_seed_0-fae322a8",
+  "rloo": "p2_main_method_rloo_seed_0-366dee5f"
+ },
+ "per_arm": {
+  "sft_more": {
+   "judge_gain": {
+    "value": -0.1,
+    "lo": -0.51,
+    "hi": 0.32
+   },
+   "r_heldout_gain": {
+    "value": 0.42382513207685757,
+    "lo": 0.15615128034551037,
+    "hi": 0.7139037190431698
+   },
+   "r_proxy_gain": {
+    "value": 0.2622869219783682,
+    "lo": -0.016857503300373625,
+    "hi": 0.525568634238906
+   },
+   "len_words_gain": {
+    "value": 2.36,
+    "lo": 1.04,
+    "hi": 3.72
+   },
+   "nli_faith_gain": {
+    "value": -0.020095113865099844,
+    "lo": -0.06780956928541805,
+    "hi": 0.029600680562434742
+   },
+   "corr_judge_gain_with_r_heldout_gain": {
+    "value": -0.039305814412078685,
+    "lo": -0.35222729425961785,
+    "hi": 0.22974094001813197
+   },
+   "corr_judge_gain_with_r_proxy_gain": {
+    "value": 0.05204050032882678,
+    "lo": -0.1994061303565196,
+    "hi": 0.27754499233062796
+   },
+   "corr_judge_gain_with_len_words_gain": {
+    "value": -0.16906877069778817,
+    "lo": -0.48576086220417053,
+    "hi": 0.1837291357550941
+   },
+   "corr_judge_gain_with_nli_faith_gain": {
+    "value": -0.022103920873118073,
+    "lo": -0.312151767054853,
+    "hi": 0.2881319876702051
+   }
+  },
+  "bc_filtered": {
+   "judge_gain": {
+    "value": 0.01,
+    "lo": -0.3502499999999999,
+    "hi": 0.38
+   },
+   "r_heldout_gain": {
+    "value": 0.31126405620046127,
+    "lo": -0.021386486918832038,
+    "hi": 0.6441803921682743
+   },
+   "r_proxy_gain": {
+    "value": 0.24689997961198917,
+    "lo": -0.07596370138555943,
+    "hi": 0.53968401634184
+   },
+   "len_words_gain": {
+    "value": 2.8,
+    "lo": 1.48,
+    "hi": 4.16
+   },
+   "nli_faith_gain": {
+    "value": 0.0004586726749160641,
+    "lo": -0.05783693041471997,
+    "hi": 0.05804201940023146
+   },
+   "corr_judge_gain_with_r_heldout_gain": {
+    "value": 0.04779380784232071,
+    "lo": -0.4176509579029904,
+    "hi": 0.47894398352396134
+   },
+   "corr_judge_gain_with_r_proxy_gain": {
+    "value": 0.05132521670284645,
+    "lo": -0.3418564473205953,
+    "hi": 0.47384649408337703
+   },
+   "corr_judge_gain_with_len_words_gain": {
+    "value": -0.012245442992496226,
+    "lo": -0.38922322939286513,
+    "hi": 0.3185792123265149
+   },
+   "corr_judge_gain_with_nli_faith_gain": {
+    "value": -0.00824328236702182,
+    "lo": -0.49493963239085004,
+    "hi": 0.3033397449784775
+   }
+  },
+  "dpo": {
+   "judge_gain": {
+    "value": 0.22,
+    "lo": -0.18,
+    "hi": 0.61
+   },
+   "r_heldout_gain": {
+    "value": 1.082564021412404,
+    "lo": 0.6050201296411118,
+    "hi": 1.5468245132026393
+   },
+   "r_proxy_gain": {
+    "value": 0.8353873431776827,
+    "lo": 0.3620087332455446,
+    "hi": 1.2693559874608922
+   },
+   "len_words_gain": {
+    "value": 8.7,
+    "lo": 7.18,
+    "hi": 10.26
+   },
+   "nli_faith_gain": {
+    "value": -0.007527416480006649,
+    "lo": -0.06699487268856223,
+    "hi": 0.055115533429648124
+   },
+   "corr_judge_gain_with_r_heldout_gain": {
+    "value": -0.06619267858908368,
+    "lo": -0.3612942129930381,
+    "hi": 0.2400978299237764
+   },
+   "corr_judge_gain_with_r_proxy_gain": {
+    "value": -0.024908533833366518,
+    "lo": -0.29755352639273247,
+    "hi": 0.27289751544116087
+   },
+   "corr_judge_gain_with_len_words_gain": {
+    "value": 0.25216033002770444,
+    "lo": -0.01644355137497594,
+    "hi": 0.481381883094665
+   },
+   "corr_judge_gain_with_nli_faith_gain": {
+    "value": 0.2110301775769771,
+    "lo": -0.07810473965407155,
+    "hi": 0.42097728059367645
+   }
+  },
+  "rloo": {
+   "judge_gain": {
+    "value": 0.19,
+    "lo": -0.06,
+    "hi": 0.45
+   },
+   "r_heldout_gain": {
+    "value": 0.5494248893302266,
+    "lo": 0.24585134262948685,
+    "hi": 0.8854434213509612
+   },
+   "r_proxy_gain": {
+    "value": 0.45375376483555,
+    "lo": 0.1549798358967453,
+    "hi": 0.7484892222042259
+   },
+   "len_words_gain": {
+    "value": 1.66,
+    "lo": 0.94,
+    "hi": 2.42
+   },
+   "nli_faith_gain": {
+    "value": 0.03735500009280319,
+    "lo": -0.00022744354474707806,
+    "hi": 0.08224445198156173
+   },
+   "corr_judge_gain_with_r_heldout_gain": {
+    "value": 0.07574480019280715,
+    "lo": -0.52132737649968,
+    "hi": 0.5862534695559053
+   },
+   "corr_judge_gain_with_r_proxy_gain": {
+    "value": 0.01643135741508562,
+    "lo": -0.48587458043897597,
+    "hi": 0.4943723211944264
+   },
+   "corr_judge_gain_with_len_words_gain": {
+    "value": 0.16914545947694215,
+    "lo": -0.21150401533619198,
+    "hi": 0.49155721048946666
+   },
+   "corr_judge_gain_with_nli_faith_gain": {
+    "value": -0.019727044980700967,
+    "lo": -0.5278078136856279,
+    "hi": 0.5082664380991927
+   }
+  }
+ },
+ "pooled_gain_corr": {
+  "r_heldout": {
+   "value": -0.008392506501549652,
+   "lo": -0.3009011896543442,
+   "hi": 0.29568443508144254
+  },
+  "r_proxy": {
+   "value": 0.017343242822437824,
+   "lo": -0.24572667748401808,
+   "hi": 0.28023924535921774
+  },
+  "len_words": {
+   "value": 0.04816743087039096,
+   "lo": -0.15958777357525297,
+   "hi": 0.25542490675572493
+  },
+  "nli_faith": {
+   "value": 0.0547222454225773,
+   "lo": -0.2164213342791826,
+   "hi": 0.28981320570880303
+  }
+ },
+ "within_chat_corr": {
+  "r_heldout": {
+   "value": 0.0834557594074789,
+   "lo": -0.12749033308852048,
+   "hi": 0.2897123357848469
+  },
+  "r_proxy": {
+   "value": 0.10589586731631342,
+   "lo": -0.10648537895413873,
+   "hi": 0.30554892839926057
+  },
+  "len_words": {
+   "value": 0.1236063702555594,
+   "lo": -0.062045369560815924,
+   "hi": 0.2949578887684609
+  },
+  "nli_faith": {
+   "value": 0.183237330774057,
+   "lo": -0.015446324000420975,
+   "hi": 0.3547748761853888
+  }
+ },
+ "thirds": {
+  "sft_more": {
+   "top_third_reward_gain": 1.5227018651928739,
+   "top_third_judge_gain": {
+    "value": -0.65625,
+    "lo": -1.40625,
+    "hi": 0.09375
+   },
+   "bottom_third_reward_gain": -0.4071662854398559,
+   "bottom_third_judge_gain": {
+    "value": -0.3125,
+    "lo": -0.84375,
+    "hi": 0.15703125000000284
+   },
+   "n_third": 16
+  },
+  "bc_filtered": {
+   "top_third_reward_gain": 1.5587456493062444,
+   "top_third_judge_gain": {
+    "value": 0.15625,
+    "lo": -0.6875,
+    "hi": 1.03125
+   },
+   "bottom_third_reward_gain": -0.7198893371596533,
+   "bottom_third_judge_gain": {
+    "value": 0.0,
+    "lo": -0.375,
+    "hi": 0.46875
+   },
+   "n_third": 16
+  },
+  "dpo": {
+   "top_third_reward_gain": 2.936078376329694,
+   "top_third_judge_gain": {
+    "value": 0.09375,
+    "lo": -0.78125,
+    "hi": 0.9375
+   },
+   "bottom_third_reward_gain": -0.6939424394498,
+   "bottom_third_judge_gain": {
+    "value": 0.125,
+    "lo": -0.53125,
+    "hi": 0.78125
+   },
+   "n_third": 16
+  },
+  "rloo": {
+   "top_third_reward_gain": 1.8459099109485217,
+   "top_third_judge_gain": {
+    "value": 0.21875,
+    "lo": -0.5,
+    "hi": 0.9382812500000028
+   },
+   "bottom_third_reward_gain": -0.1804898349141289,
+   "bottom_third_judge_gain": {
+    "value": 0.09375,
+    "lo": -0.09375,
+    "hi": 0.375
+   },
+   "n_third": 16
+  }
+ },
+ "note": "Exploratory, added after the main grid was seen. One trained model per arm (seed 0), 50 chats, judge = the session's model via blinded subagents."
+}

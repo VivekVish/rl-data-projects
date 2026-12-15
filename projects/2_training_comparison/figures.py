@@ -197,8 +197,46 @@ def fig_transfer() -> None:
     fs.save(fig, OUT / "transfer.png")
 
 
+def fig_reward_vs_judge() -> None:
+    """The same four arms on two instruments: the held-out reward model and the blind judge that passed validation."""
+    path = HERE.parent.parent / "runs" / "judge_packs" / "p2_arms" / "results.json"
+    if not path.exists():
+        return
+    judged = json.loads(path.read_text())
+    arms = [a for a in MAIN if a in judged["vs_baseline"]]
+    if not arms:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(9.6, 0.55 * len(arms) + 1.5), sharey=True, gridspec_kw={"wspace": 0.07})
+    y = np.arange(len(arms))
+    left, right = axes
+    for yi, a in zip(y, arms, strict=True):
+        c = ARMS[a]["heldout"]
+        fs.interval(left, yi, c, fs.SERIES[0])
+        left.annotate(f"{c['mean']:+.2f}", (c["hi"], yi), xytext=(6, 0), textcoords="offset points", va="center", ha="left", fontsize=8.5, color=fs.INK,
+                      bbox={"facecolor": fs.SURFACE, "edgecolor": "none", "pad": 1.5}, zorder=5)
+        j = judged["vs_baseline"][a]["content"]
+        fs.interval(right, yi, {"mean": j["diff"], "lo": j["lo"], "hi": j["hi"]}, fs.SERIES[2])
+        right.annotate(f"{j['diff']:+.2f}", (j["hi"], yi), xytext=(6, 0), textcoords="offset points", va="center", ha="left", fontsize=8.5, color=fs.INK)
+    best4 = next(c for c in RES["selection"]["curve"] if c["n"] == 4)["heldout_gain"]
+    fs.reference_line(left, best4, "best of 4 samples,\n no training", where=0.985)
+    human = judged["vs_baseline"]["reference"]["content"]["diff"]
+    fs.reference_line(right, human, "human-written \nreference ", where=0.985, ha="right")
+    for ax in axes:
+        fs.zero_line(ax)
+        ax.grid(axis="y", visible=False)
+    left.set_yticks(y, [LABEL[a] for a in arms])
+    left.set_ylim(len(arms) - 0.5, -0.9)
+    left.set_xlim(min(0.0, min(ARMS[a]["heldout"]["lo"] for a in arms)) - 0.1, max(ARMS[a]["heldout"]["hi"] for a in arms) + 0.32)
+    right.set_xlim(min(judged["vs_baseline"][a]["content"]["lo"] for a in arms) - 0.15, human + 0.18)
+    left.set_title("Held-out reward model: gain over pi0")
+    right.set_title("Blind judge: change in rating from pi0")
+    left.set_xlabel("s0 units (3 seeds x 300 test chats)")
+    right.set_xlabel(f"points on the 1 to 5 scale (seed 0, {judged['n_chats_scored']} test chats)")
+    fs.save(fig, OUT / "reward_vs_judge.png")
+
+
 if __name__ == "__main__":
     fs.apply()
-    for f in (fig_arms, fig_reward_design, fig_curves, fig_transfer):
+    for f in (fig_arms, fig_reward_design, fig_curves, fig_transfer, fig_reward_vs_judge):
         f()
     print("written", sorted(p.name for p in OUT.glob("*.png")))
