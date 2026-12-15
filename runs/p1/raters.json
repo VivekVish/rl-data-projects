@@ -134,103 +134,103 @@
   }
  },
  "systems": {
-  "A": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "Reference": {
+   "consistency": 4.380000000000001,
+   "relevance": 4.0633333333333335,
+   "content": 4.221666666666667,
+   "form": 4.41,
+   "words": 20.9
   },
-  "B": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "LONGEST-3": {
+   "consistency": 4.6466666666666665,
+   "relevance": 4.14,
+   "content": 4.3933333333333335,
+   "form": 3.6766666666666667,
+   "words": 59.39
   },
-  "C": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "LEAD-3": {
+   "consistency": 4.643333333333333,
+   "relevance": 3.41,
+   "content": 4.0266666666666655,
+   "form": 4.335000000000001,
+   "words": 35.36
   },
-  "D": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "PGN": {
+   "consistency": 2.3966666666666665,
+   "relevance": 2.17,
+   "content": 2.283333333333333,
+   "form": 3.5783333333333327,
+   "words": 11.8
   },
-  "E": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "Transformer": {
+   "consistency": 1.7866666666666666,
+   "relevance": 1.7466666666666666,
+   "content": 1.7666666666666666,
+   "form": 3.483333333333334,
+   "words": 15.21
   },
-  "F": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "BART": {
+   "consistency": 3.95,
+   "relevance": 3.4033333333333333,
+   "content": 3.6766666666666663,
+   "form": 4.408333333333333,
+   "words": 17.96
   },
-  "G": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "PEGASUS": {
+   "consistency": 4.06,
+   "relevance": 3.19,
+   "content": 3.625,
+   "form": 4.446666666666666,
+   "words": 15.11
   },
-  "H": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "UniLM": {
+   "consistency": 3.533333333333333,
+   "relevance": 3.1833333333333327,
+   "content": 3.358333333333333,
+   "form": 4.3,
+   "words": 16.98
   },
-  "I": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "CODS": {
+   "consistency": 3.856666666666667,
+   "relevance": 3.356666666666667,
+   "content": 3.606666666666667,
+   "form": 4.324999999999999,
+   "words": 17.5
   },
-  "J": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "ConvoSumm": {
+   "consistency": 3.9999999999999996,
+   "relevance": 3.293333333333334,
+   "content": 3.6466666666666665,
+   "form": 4.4383333333333335,
+   "words": 16.45
   },
-  "K": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "MV-BART": {
+   "consistency": 3.99,
+   "relevance": 3.7233333333333336,
+   "content": 3.8566666666666665,
+   "form": 4.361666666666667,
+   "words": 21.74
   },
-  "L": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "PLM-BART": {
+   "consistency": 3.87,
+   "relevance": 3.456666666666667,
+   "content": 3.6633333333333327,
+   "form": 4.365,
+   "words": 18.63
   },
-  "M": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "Ctrl-DiaSumm": {
+   "consistency": 3.9599999999999995,
+   "relevance": 3.63,
+   "content": 3.7950000000000004,
+   "form": 4.358333333333333,
+   "words": 21.03
   },
-  "N": {
-   "consistency": NaN,
-   "relevance": NaN,
-   "content": NaN,
-   "form": NaN,
-   "words": NaN
+  "S-BART": {
+   "consistency": 3.51,
+   "relevance": 3.253333333333333,
+   "content": 3.381666666666667,
+   "form": 4.286666666666667,
+   "words": 18.89
   }
  },
  "label_correction": {
