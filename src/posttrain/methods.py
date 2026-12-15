@@ -49,6 +49,7 @@ __all__ = [
     "dpo_step",
     "dpo_backward",
     "rloo_step",
+    "rloo_backward",
     "select_pairs",
     "MAX_COST",
 ]
@@ -58,8 +59,10 @@ METHODS = ("sft_more", "bc_filtered", "bc_random", "dpo", "rloo", "rloo_offline"
 # Memory budget of one backward pass, in prompts x tokens^2: encoder attention maps kept for
 # the backward pass grow with it (32 prompts of 450 tokens need about 7 GB). A batch above
 # the budget is processed in chunks with gradients accumulated, which gives the same
-# gradient as the whole batch because every loss here is a sum over sequences.
-MAX_COST = 8 * 384 * 384
+# gradient as the whole batch because every loss here is a sum over sequences (for RLOO: over
+# prompts, since a sample's baseline uses only the other samples of its own prompt).
+# The value keeps a training process near 3 GB so that three can share a 15 GB machine.
+MAX_COST = 4 * 384 * 384
 
 
 @dataclass(frozen=True)
@@ -275,6 +278,36 @@ def rloo_step(
         "tokens_per_seq": float(mask.sum(dim=1).float().mean()),
     }
     return loss, stats
+
+
+def rloo_backward(
+    policy: Policy,
+    anchor: Policy,
+    sources: Sequence[str],
+    labels: torch.Tensor,
+    reward: np.ndarray,
+    cfg: TrainConfig,
+    max_cost: int = MAX_COST,
+) -> tuple[float, dict]:
+    """:func:`rloo_step` on the whole batch, backpropagated in chunks of prompts (gradients accumulate).
+
+    The advantage of a sample depends only on the rewards of its own prompt's samples, so
+    the loss is a sum of independent per-prompt terms and chunking by prompt leaves the
+    gradient unchanged.
+    """
+    k = reward.shape[1]
+    n = len(sources)
+    chunks = budget_chunks(policy.prompt_lengths(sources), max_cost)
+    total, agg = 0.0, {}
+    for idx in chunks:
+        rows = [i * k + j for i in idx for j in range(k)]
+        loss, stats = rloo_step(policy, anchor, [sources[i] for i in idx], labels[rows], reward[idx], cfg)
+        (loss * len(idx) / n).backward()
+        total += float(loss.detach()) * len(idx) / n
+        for key, value in stats.items():
+            agg[key] = agg.get(key, 0.0) + value * len(idx) / n
+    agg["chunks"] = len(chunks)
+    return total, agg
 
 
 def sample_and_reward(
