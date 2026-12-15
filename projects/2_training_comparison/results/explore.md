@@ -22,3 +22,15 @@ From the stored samples of `pi0` (three pools of 512 prompts, 4 samples each): t
 | gated | 1455 of 1536 | 19.7 | 14.8 | 72% | 4% |
 | ungated | 1466 of 1536 | 20.0 | 13.9 | 76% | 4% |
 | neutral | 1453 of 1536 | 16.9 | 16.8 | 49% | 5% |
+
+## The same method on another reward design, minus the same method on the gated reward
+
+Paired by seed and test chat, same endpoint (the held-out gated reward). Only the length-adjusted difference for `rloo` on the length-neutral reward is a registered quantity (prediction P5); the rest is descriptive, and the `dpo` row is the exploratory arm.
+
+| a minus b | held-out gain | length-adjusted held-out gain | words | format failures (points) |
+|---|---|---|---|---|
+| bc_filtered/ungated - bc_filtered | +0.01 [-0.19, +0.21] | +0.02 [-0.12, +0.17] | -0.1 [-1.0, +0.8] | -0.2 [-3.1, +2.7] |
+| bc_filtered/neutral - bc_filtered | -0.10 [-0.27, +0.07] | +0.06 [-0.11, +0.24] | -2.0 [-2.3, -1.8] | -1.4 [-3.1, +0.2] |
+| rloo/ungated - rloo | +0.07 [-0.13, +0.28] | +0.02 [-0.12, +0.15] | +0.8 [-0.5, +2.1] | +1.6 [-1.0, +4.1] |
+| rloo/neutral - rloo | -0.08 [-0.18, +0.01] | -0.01 [-0.07, +0.04] | -0.8 [-1.7, +0.2] | +0.7 [-1.7, +3.0] |
+| dpo/neutral - dpo | -0.11 [-0.20, -0.02] | +0.01 [-0.12, +0.13] | -1.2 [-3.8, +1.3] | +3.2 [-3.5, +9.9] |

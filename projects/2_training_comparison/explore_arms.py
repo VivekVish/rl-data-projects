@@ -6,8 +6,9 @@ Analysed with the same functions as the registered arms (scripts/p2_analyze.py),
 results.json, the decision rule and the predictions. Writes results/explore.json and results/explore.md.
 
 Also computed here, from the stored samples and without loading a model: the lengths of the two
-summaries in each training pair of the preference method under each reward design, and the reading
-of the random-pair control that was declared before it ran (PREREGISTRATION.md, deviation 11).
+summaries in each training pair of the preference method under each reward design, the reading
+of the random-pair control that was declared before it ran (PREREGISTRATION.md, deviation 11), and
+the paired differences between reward designs for one method (descriptive, except P5).
 """
 
 from __future__ import annotations
@@ -83,6 +84,28 @@ def code_changes(store: RunStore, runs: list) -> dict:
             "code_files_changed_since_first_main_run": pv["code_files_changed_across_commits"]}
 
 
+def design_contrasts(store: RunStore, pi0, slope: dict) -> dict:
+    """For one method: the arm trained on another reward design minus the arm trained on the gated reward, paired by seed and chat."""
+    out = {}
+    for method in ("bc_filtered", "rloo", "dpo"):
+        base = registered(store, method)
+        for design in ("ungated", "neutral"):
+            key = f"{method}/{design}"
+            if key not in pa.ARMS and key not in ARMS:
+                continue
+            group, tags = pa.ARMS[key] if key in pa.ARMS else ARMS[key]
+            runs = an.seed_sorted(store.list(group=group, status="completed", tags=tags))
+            if len(runs) != pa.SEEDS or len(base) != pa.SEEDS:
+                continue
+            out[f"{key} - {method}"] = {
+                "heldout": an.contrast(runs, base, "r_heldout"),
+                "heldout_len_adj": an.contrast(runs, base, "r_heldout", pi0=pi0, slope=slope["r_heldout"]),
+                "words": an.contrast(runs, base, "len_words"),
+                "spec_ok": an.contrast(runs, base, "spec_ok"),
+            }
+    return out
+
+
 def main() -> None:
     store = RunStore(RUNS_DIR)
     prep = load_prep()
@@ -106,6 +129,7 @@ def main() -> None:
                 "words": an.contrast(runs, base, "len_words"),
                 "nli_faith": an.contrast(runs, base, "nli_faith"),
             }
+    res["design_contrasts"] = design_contrasts(store, pi0, slope)
     if CONTROL in res["arms"]:
         dpo_runs = registered(store, "dpo")
         res["control_reading"] = control_reading(res["arms"][CONTROL], an.arm_summary(dpo_runs, pi0, prep))
@@ -140,6 +164,14 @@ def main() -> None:
               pa.md_table(["reward design", "pairs kept", "favorite, words", "least liked, words", "favorite is longer", "same length"],
                           [[r["design"], f"{r['pairs']} of {r['prompts']}", f"{r['favorite_words']:.1f}", f"{r['least_liked_words']:.1f}",
                             f"{r['favorite_longer']:.0%}", f"{r['same_length']:.0%}"] for r in res["pair_lengths"]]), ""]
+    if res["design_contrasts"]:
+        lines += ["## The same method on another reward design, minus the same method on the gated reward", "",
+                  "Paired by seed and test chat, same endpoint (the held-out gated reward). Only the length-adjusted difference for `rloo` on the "
+                  "length-neutral reward is a registered quantity (prediction P5); the rest is descriptive, and the `dpo` row is the exploratory arm.", "",
+                  pa.md_table(["a minus b", "held-out gain", "length-adjusted held-out gain", "words", "format failures (points)"],
+                              [[k, pa.ci(c["heldout"]), pa.ci(c["heldout_len_adj"]), pa.ci(c["words"], 1),
+                                f"{-100 * c['spec_ok']['mean']:+.1f} [{-100 * c['spec_ok']['hi']:+.1f}, {-100 * c['spec_ok']['lo']:+.1f}]"]
+                               for k, c in res["design_contrasts"].items()]), ""]
     (out / "explore.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 
