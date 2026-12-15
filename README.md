@@ -81,7 +81,7 @@ More detail on packages, scripts and data flow: [docs/ARCHITECTURE.md](docs/ARCH
 
 ```bash
 pip install -e ".[ml,dev]"
-pytest -m "not slow"                                   # 354 tests in total (345 fast, 9 slow); the slow ones load real models
+pytest -m "not slow"                                   # 356 tests in total (347 fast, 9 slow); the slow ones load real models
 
 # Project 1 (its probes and scorecard need the starting policy of Project 2, so that is trained in between)
 python scripts/p1_train_reward_models.py               # rm_A, rm_B on halves of the rated chats
@@ -112,6 +112,6 @@ src/runlab/       cache, run store, sweeps, statistics, comparisons, checks, rep
 scripts/          the pipeline stages of Projects 1 and 2
 projects/         one folder per project: write-up, result tables, figures
 runs/             stored runs and results (small JSON files; model checkpoints stay local)
-tests/            354 tests
+tests/            356 tests
 docs/             architecture
 ```

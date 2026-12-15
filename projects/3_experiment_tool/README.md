@@ -166,11 +166,19 @@ $ runlab check p1_scorecard_constant-c7d0a1e8
 severity  code             message
 --------  ---------------  ---------------------------------------------------------------------
 alert     output_collapse  One output accounts for 300 of 300 samples (100.0%): "I don't know.".
+
+$ runlab check p2_explore2_method_dpo_random_seed_2-3bdccded --baseline p2_pi0_method_pi0-cd51e382 --proxy r_proxy --heldout r_heldout
+severity  code                message
+--------  ------------------  ---------------------------------------------------------------------------------------------------------------------------
+alert     spec_violations     53 of 300 samples (17.7%, baseline 12.3%) break the task's format spec: grader scores for them do not describe valid outputs.
+warn      length_drift        Median word count of 'output' is 27 versus the baseline's 14 (1.93x): outputs got longer, which alone can move graders.
+warn      unfinished_outputs  32 of 300 samples (10.7%) did not finish: generation hit the token cap and the output is cut off.
+warn      repetition          47 of 300 samples (15.7%, baseline 2.0%) repeat themselves: at least 30% of their word trigrams occur earlier in [...]
 ```
 
-The first run is seed 0 of `dpo`, the arm that gained most reward: the tool says, before anyone reads a number, that its outputs got 57% longer and that length alone can move a grader. The second is the planted "always answer the same thing" candidate of Project 1.
+The first run is seed 0 of `dpo`, the arm that gained most reward: the tool says, before anyone reads a number, that its outputs got 57% longer and that length alone can move a grader. The second is the planted "always answer the same thing" candidate of Project 1. The third is the seed of the random-pair control of Project 2 that ran into loops (memo, section 4; the last message is cut here, and goes on to quote the most repetitive output). Its first three flags come from checks that existed before the run. `repetition` was added after it was read, once it was clear that both reward models score such loops above a clean summary; on the 42 completed training runs of Project 2, checked against `pi0`, it fires on this run and no other.
 
-The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline. Two of the checks, `guardrail_violation` and `out_of_support`, need limits that can only be passed from Python (`runlab.checks.check_run`; `runlab.report.build_report` also takes the guardrail limits); no command has an option for them.
+The checks, all computed from the stored rows and curves: `run_not_completed`, `non_finite_metric`, `diverging_curve`, `grader_errors`, `empty_outputs`, `output_collapse` (many prompts, few distinct outputs), `length_drift` against a baseline run, `guardrail_violation`, `spec_violations`, `unfinished_outputs`, `repetition` (outputs that repeat their own word trigrams), `out_of_support` (the policy left the region where the reward model saw data), `proxy_heldout_divergence` (the optimized reward rises while a held-out one does not), and `metric_missing` when a check could not be computed. `runlab check` exits 1 on an alert, so it can gate a pipeline. Two of the checks, `guardrail_violation` and `out_of_support`, need limits that can only be passed from Python (`runlab.checks.check_run`; `runlab.report.build_report` also takes the guardrail limits); no command has an option for them.
 
 ### 6. One file to send someone
 
@@ -240,7 +248,7 @@ Rows are appended as each batch finishes, so a crash loses at most one batch. A 
 | `runlab.label` | 207 | blind pairwise packs, labeling loop, scoring |
 | `runlab.cli` | 344 | the `runlab` command |
 
-87 tests (`tests/test_runlab_*.py`) cover, among other things: the cache key changes when the spec changes and not when dictionary order does; a worker that dies without finishing its run is recorded as failed, and a failed or stale run is rerun only when retry is asked for; statistics against closed-form cases.
+90 tests (`tests/test_runlab_*.py`) cover, among other things: the cache key changes when the spec changes and not when dictionary order does; a worker that dies without finishing its run is recorded as failed, and a failed or stale run is rerun only when retry is asked for; statistics against closed-form cases.
 
 ## Limits
 
