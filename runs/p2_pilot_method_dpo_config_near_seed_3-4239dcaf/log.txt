@@ -1,0 +1,15 @@
+[runlab.sweep] 2026-12-15T04:25:58+00:00 start p2_pilot/method=dpo/config=near/seed=3 (run p2_pilot_method_dpo_config_near_seed_3-4239dcaf)
+Loading weights:   0%|          | 0/190 [00:00<?, ?it/s]Loading weights: 100%|██████████| 190/190 [00:00<00:00, 42027.09it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6166.37it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6187.77it/s]
+[runlab.sweep] 2026-12-15T04:57:25+00:00 start p2_pilot/method=dpo/config=near/seed=3 (run p2_pilot_method_dpo_config_near_seed_3-4239dcaf)
+Loading weights:   0%|          | 0/190 [00:00<?, ?it/s]Loading weights: 100%|██████████| 190/190 [00:00<00:00, 45413.59it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie shared.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+Using the latest cached version of the dataset since knkarthick/samsum couldn't be found on the Hugging Face Hub (offline mode is enabled).
+Found the latest cached dataset configuration 'default' at /home/user/rl-data-projects/.cache/hf/datasets/knkarthick___samsum/default/0.0.0/6b929ff10edec703164e3ddb2e94aae058c9ab5f (last modified on Mon Dec 14 21:37:41 2026).
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 6932.52it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 11373.72it/s]
+Loading weights:   0%|          | 0/105 [00:00<?, ?it/s]Loading weights: 100%|██████████| 105/105 [00:00<00:00, 4808.46it/s]
