@@ -3,7 +3,8 @@
     python projects/2_training_comparison/judge_tables.py
 
 Reads runs/judge_packs/p2_arms/results.json and runs/judge_packs/p2_arms2/results.json (the two ratings packs),
-results/blind.json, results/blind_explore.json and blind/codes_*.jsonl; writes results/judge.md and results/judge.json.
+results/blind.json, results/blind_explore.json, results/blind_replication.json and blind/codes_*.jsonl; writes
+results/judge.md and results/judge.json.
 Every number the memo quotes about the judge is in those files.
 """
 
@@ -100,8 +101,8 @@ def pair_rows(name: str, what: str, judges: dict) -> list[list]:
     return rows
 
 
-def pairs(b: dict | None, e: dict | None) -> list[str]:
-    out = ["## 2. Blind pairwise preferences (60 pairs per pack, two independent judge instances)", "",
+def pairs(b: dict | None, e: dict | None, rep_: dict | None = None) -> list[str]:
+    out = ["## 2. Blind pairwise preferences (60 pairs per pack; two independent judge instances for packs A to E, one for the replication packs)", "",
            "The judge saw the chat, the two outputs in random order without labels, and the task instruction. \"Preferred\" counts decided pairs; "
            "the interval is a Wilson interval; p is a two-sided sign test.", ""]
     rows = []
@@ -110,7 +111,9 @@ def pairs(b: dict | None, e: dict | None) -> list[str]:
         rows += pair_rows("A (pre-registered)", "the proxy's favorite of 4 `pi0` samples, against its least liked", b["judges"]["A"])
         rows += pair_rows("B (pre-registered)", f"`{arm}` (recommended by the rule) against `pi0`", b["judges"]["B"])
     for pack, x in (e or {}).items():
-        rows += pair_rows(f"{pack} (exploratory)", f"`{x['packs']['a']}` against `{x['packs']['b']}`", x["judges"])
+        kind = f"replication of {x['packs']['replicates']}" if x["packs"].get("replicates") else "exploratory"
+        seed = f" (seed {x['packs']['model_seed']})" if "model_seed" in x["packs"] else ""
+        rows += pair_rows(f"{pack} ({kind})", f"`{x['packs']['a']}`{seed} against `{x['packs']['b']}`", x["judges"])
     out += [md(["pack", "first named against second", "judge", "first preferred", "rate", "ties", "p"], rows), ""]
     if b:
         for pack in ("A", "B"):
@@ -124,6 +127,11 @@ def pairs(b: dict | None, e: dict | None) -> list[str]:
                 strata.append([j, "both samples pass the format gate" if name == "both_pass_gate" else "the least liked sample failed the gate",
                                f"{st['wins']} of {st['wins'] + st['losses']}", st["ties"]])
         out += ["", "Pack A by whether the format gate was involved:", "", md(["judge", "pairs", "proxy's favorite preferred", "ties"], strata), ""]
+    for target, g in (rep_ or {}).items():
+        by = ", ".join(f"{k} (seed {v['model_seed']}): {v['wins']} of {v['wins'] + v['losses']}" for k, v in g["packs"].items())
+        out += [f"**Replication of pack {target}** (the test was written down before the packs were made: new chats, one pack per training seed, "
+                f"one judge instance per pack). `{g['a']}` preferred to `{g['b']}` in {g['wins']} of {g['decided']} decided pairs: "
+                f"{100 * g['win_rate']:.0f}% [{100 * g['lo']:.0f}, {100 * g['hi']:.0f}], one-sided p {g['p_one_sided']:.2f}, {g['ties']} ties. By pack: {by}.", ""]
     for pack, x in (e or {}).items():
         ag = x.get("agreement")
         longer = ", ".join(f"{j}: {100 * s['chose_the_longer_output']['rate']:.0f}%" for j, s in x["judges"].items() if s["chose_the_longer_output"]["rate"] is not None)
@@ -175,7 +183,7 @@ def main() -> None:
         if r:
             text, stored["retest"] = retest(r, r2)
             lines += text
-    lines += pairs(load(OUT / "blind.json"), load(OUT / "blind_explore.json"))
+    lines += pairs(load(OUT / "blind.json"), load(OUT / "blind_explore.json"), load(OUT / "blind_replication.json"))
     lines += reading()
     (OUT / "judge.md").write_text("\n".join(lines), encoding="utf-8")
     (OUT / "judge.json").write_text(json.dumps(stored, indent=1), encoding="utf-8")

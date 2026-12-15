@@ -144,7 +144,19 @@ Half of the gain of `sft_more` is real and needs no reward model to believe: it 
 
 <!-- REWARD-DESIGN -->
 
-<!-- CONTROLS -->
+## 5. Two controls
+
+Both were in the registered run list. Neither is a candidate; each isolates one ingredient. The judge columns are exploratory (the second ratings pack and pack E, added after the reward results of the controls were seen).
+
+| Control | What it isolates | Held-out gain | Proxy gain | Words (x `pi0`) | Format failures | Judge: change in rating | Judge: blind pairs against `pi0` |
+|---|---|---|---|---|---|---|---|
+| `bc_random` | The training procedure without the reward: imitate one of the four samples, chosen at random | +0.11 [+0.03, +0.19] | +0.02 [-0.07, +0.10] | 15.6 (x1.02) | 10.2% | not judged | not judged |
+| `rerank4` | The reward without training: at test time draw four samples and output the proxy's favorite | +0.96 [+0.84, +1.08] | +1.00 [+0.88, +1.11] | 19.6 (x1.28) | 0.2% | -0.31 [-0.72, +0.11] | preferred in 28 of 54 and 26 of 51 |
+
+- **Three quarters of the gain of `bc_filtered` is the reward's ranking.** It beats `bc_random` by +0.33 [+0.17, +0.49]. The remaining +0.11 appears with no information from the reward, and it is the format gate again: imitating the policy's own samples makes its greedy output break the format a little less often (10.2% against 12.3%), worth +0.12 from outputs that now pass and -0.06 from outputs that now fail.
+- **Reranking collects the reward without training, and the judge sees no better summaries there either.** The proxy's favorite of four samples scores +0.96 on the held-out reward, with almost no format failures, because the gate is part of what it selects by. Three of the four trained arms trail it by 0.5 to 0.7 `s0`; only `dpo` beats it (+0.19 [+0.07, +0.32]). The judge rates those outputs 0.31 points below the greedy output of the same model, with an interval that includes zero, and prefers them in half of the blind pairs (pack E).
+- **What this adds to section 3.** No gradient step is involved in `rerank4`, so the gap between reward and judge is not something training did to the policy. It is in what the reward ranks first. Pack A showed that the proxy's favorite of four samples is better than the sample it likes least. Pack E shows that it is not better than the plain greedy output. The reward model can reject a bad sample; it did not find a better summary than the one the policy writes by default.
+- **Cost.** Reranking needs four samples and four reward-model calls for every request. A trained policy needs neither.
 
 <!-- PREDICTIONS -->
 

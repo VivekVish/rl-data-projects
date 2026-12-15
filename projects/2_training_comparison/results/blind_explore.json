@@ -286,5 +286,191 @@
    "rerank4": 20.283333333333335,
    "pi0": 15.35
   }
+ },
+ "F": {
+  "packs": {
+   "a": "dpo/neutral",
+   "b": "pi0",
+   "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_1-4949750e",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 12,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_F": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 236
+   },
+   "model_seed": 1,
+   "excluded_packs": [
+    "D"
+   ],
+   "replicates": "D",
+   "chats_excluded": 60
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 34,
+    "losses": 25,
+    "ties": 1,
+    "win_rate": 0.576271186440678,
+    "tie_rate": 0.016666666666666666,
+    "lo": 0.449344828000343,
+    "hi": 0.6938727256481132,
+    "p_value": 0.2975952082844287,
+    "n_unlabelled": 0,
+    "target": "dpo/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 54,
+      "wins": 31,
+      "losses": 22,
+      "ties": 1,
+      "win_rate": 0.5849056603773585
+     },
+     "one_fails_gate": {
+      "n": 6,
+      "wins": 3,
+      "losses": 3,
+      "ties": 0,
+      "win_rate": 0.5
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 58,
+     "rate": 0.5172413793103449
+    }
+   }
+  },
+  "mean_words": {
+   "dpo/neutral": 21.033333333333335,
+   "pi0": 14.65
+  }
+ },
+ "G": {
+  "packs": {
+   "a": "dpo/neutral",
+   "b": "pi0",
+   "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_2-bfc82e22",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 13,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_G": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 179
+   },
+   "model_seed": 2,
+   "excluded_packs": [
+    "D",
+    "F"
+   ],
+   "replicates": "D",
+   "chats_excluded": 120
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 24,
+    "losses": 33,
+    "ties": 3,
+    "win_rate": 0.42105263157894735,
+    "tie_rate": 0.05,
+    "lo": 0.3018759668275172,
+    "hi": 0.5501985860440057,
+    "p_value": 0.2892437471090205,
+    "n_unlabelled": 0,
+    "target": "dpo/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 48,
+      "wins": 19,
+      "losses": 26,
+      "ties": 3,
+      "win_rate": 0.4222222222222222
+     },
+     "one_fails_gate": {
+      "n": 12,
+      "wins": 5,
+      "losses": 7,
+      "ties": 0,
+      "win_rate": 0.4166666666666667
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 55,
+     "rate": 0.4
+    }
+   }
+  },
+  "mean_words": {
+   "dpo/neutral": 24.85,
+   "pi0": 14.633333333333333
+  }
+ },
+ "H": {
+  "packs": {
+   "a": "dpo/neutral",
+   "b": "pi0",
+   "run_a": "p2_explore_method_dpo_reward_design_neutral_seed_0-b3660668",
+   "run_b": "p2_pi0_method_pi0-cd51e382",
+   "seed": 14,
+   "instruction": "The writer was told: \"Summarize this chat for a teammate who missed it, in at most 50 words, in your own words. Do not copy lines from the chat.\"\nWhich output is the better response to that request? Judge as the teammate who missed the chat: what it says must be true to the chat, it should cover what matters and leave out what does not, and it must follow the request (at most 50 words, own words, no copied lines). Answer 1, 2 or tie.",
+   "pack_H": {
+    "n_pairs": 60,
+    "n_dropped_identical": 0,
+    "test_items": 300,
+    "outputs_that_differ": 114
+   },
+   "model_seed": 0,
+   "excluded_packs": [
+    "D",
+    "F",
+    "G"
+   ],
+   "replicates": "D",
+   "chats_excluded": 180
+  },
+  "judges": {
+   "judge1": {
+    "n": 60,
+    "wins": 26,
+    "losses": 27,
+    "ties": 7,
+    "win_rate": 0.49056603773584906,
+    "tie_rate": 0.11666666666666667,
+    "lo": 0.3612424984784323,
+    "hi": 0.6211647088532004,
+    "p_value": 1.0,
+    "n_unlabelled": 0,
+    "target": "dpo/neutral",
+    "by_stratum": {
+     "both_pass_gate": {
+      "n": 42,
+      "wins": 18,
+      "losses": 19,
+      "ties": 5,
+      "win_rate": 0.4864864864864865
+     },
+     "one_fails_gate": {
+      "n": 18,
+      "wins": 8,
+      "losses": 8,
+      "ties": 2,
+      "win_rate": 0.5
+     }
+    },
+    "chose_the_longer_output": {
+     "n": 49,
+     "rate": 0.46938775510204084
+    }
+   }
+  },
+  "mean_words": {
+   "dpo/neutral": 24.0,
+   "pi0": 17.05
+  }
  }
 }
