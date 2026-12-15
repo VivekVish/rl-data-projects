@@ -20,7 +20,7 @@
     "seed": 0
   },
   "config_hash": "c5e9ef215aff1519",
-  "created_at": "2026-12-15T02:51:00+00:00",
+  "created_at": "2026-12-15T03:29:05+00:00",
   "finished_at": null,
   "duration_s": null,
   "env": {
@@ -31,8 +31,9 @@
     "argv": [
       "scripts/p2_train_pi0.py"
     ],
-    "git_sha": "64770c6209571288b9805c5e738c435bb367bcbe",
-    "git_dirty": true,
+    "git_sha": "e69c6e5e43baad19ac1f210dddf77f1a44cfecb0",
+    "git_dirty": false,
+    "git_dirty_files": [],
     "packages": {
       "torch": "2.15.0+cpu",
       "numpy": "2.5.5"
