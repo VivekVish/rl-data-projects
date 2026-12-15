@@ -125,7 +125,7 @@ def test_kl_is_zero_against_own_copy_and_counts_the_eos_position(tok):
     enc = tiny_enc()
     gen = pol.generate(enc, num_samples=2, temperature=0.7, seed=2)
     kl0 = seq_kl(pol.logits(enc, gen.labels, repeat=2), anchor.logits(enc, gen.labels, repeat=2), gen.mask, 0.7)
-    assert float(kl0.abs().max()) < 1e-6  # same weights, dropout off: no spurious KL at step 0
+    assert float(kl0.detach().abs().max()) < 1e-6  # same weights, dropout off: no spurious KL at step 0
     assert all(not p.requires_grad for p in anchor.model.parameters())
 
     # hand-built case: distributions differ only at the EOS position, so the KL must be positive there
