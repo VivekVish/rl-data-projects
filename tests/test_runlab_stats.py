@@ -156,7 +156,7 @@ def test_crossed_ci_matches_variance_components_and_covers():
             d = rng.normal(0, sd_seed, (3, 1)) + rng.normal(0, sd_item, (1, 60)) + rng.normal(0, 1.0, (3, 60))
             out = crossed_ci(d)
             covered[regime] += out["lo"] <= 0 <= out["hi"]
-    # nominal 95 percent; the reviewer's simulation found 92 to 96 across regimes with 3 seeds
+    # nominal 95 percent; projects/3_experiment_tool/coverage_sim.py measures the coverage across regimes
     assert 0.90 <= covered["seed_noise"] / n_sim <= 0.99
     assert 0.90 <= covered["item_noise"] / n_sim <= 0.99
 

@@ -6,7 +6,7 @@ Three Python packages, one per project, in one repository so that the evaluation
 |---|---|---|
 | `runlab` | 3 | Experiment tool: cache, run store, sweeps, statistics, compare and diff, checks, HTML report, blind labeling, CLI. Depends on numpy, scipy, pandas, pyyaml, click, jinja2. Never imports torch. |
 | `openeval` | 1 | The evaluation: data and splits, task definition and format gate, systems (things that write summaries), graders (things that score them), validation against human ratings, planted-error probes. |
-| `posttrain` | 2 | Training on feedback: policy wrapper, reward designs, the methods (`sft_more`, `bc_filtered`, `dpo`, `rloo`, `bc_random`), evaluation hook, pre-registered analysis. |
+| `posttrain` | 2 | Training on feedback: policy wrapper, reward designs, the methods (`sft_more`, `bc_filtered`, `dpo`, `rloo`) and their controls (`bc_random`, `dpo_random`), evaluation hook, pre-registered analysis. |
 
 `openeval` and `posttrain` use `runlab` for caching, run records and statistics. `runlab` knows nothing about them.
 

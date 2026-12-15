@@ -2,7 +2,7 @@
 
 ``run(config, run)`` is what ``runlab.sweep`` calls. One config is one arm and one seed::
 
-    method          sft_more | bc_filtered | bc_random | dpo | rloo | rloo_offline
+    method          sft_more | bc_filtered | bc_random | dpo | dpo_random | rloo | rloo_offline
     seed            pool samples, batch order and on-policy sampling all derive from it
     proxy           reward model trained against (rm_A); the other one is held out
     reward_design   gated (main) | ungated (ablation) | neutral (length-neutral arm)
@@ -38,6 +38,7 @@ from .methods import (
     dpo_backward,
     make_batches,
     pool_labels,
+    random_pairs,
     rloo_backward,
     sample_and_reward,
     select_pairs,
@@ -146,12 +147,13 @@ def run(config: dict, run) -> None:
         batches = [[keep[j] for j in b] for b in make_batches([len(sources[i]) for i in keep], cfg.seqs_per_step, cfg.steps, cfg.seed)]
         used["reward_queries"] = len(prompts) * k if cfg.method == "bc_filtered" else 0
         run.summary(n_train_targets=len(keep))
-    elif cfg.method == "dpo":
-        pairs = select_pairs(data.reward, data.texts(), cfg.min_gap)
+    elif cfg.method in ("dpo", "dpo_random"):
+        # dpo_random is the control: the same objective on pairs in random order, with no information from the reward
+        pairs = select_pairs(data.reward, data.texts(), cfg.min_gap) if cfg.method == "dpo" else random_pairs(data.texts(), rng)
         if not pairs:
             raise RuntimeError("no preference pairs survive the gap threshold")
         batches = [[pairs[j] for j in b] for b in make_batches([len(sources[p[0]]) for p in pairs], cfg.seqs_per_step // 2, cfg.steps, cfg.seed)]
-        used["reward_queries"] = len(prompts) * k
+        used["reward_queries"] = len(prompts) * k if cfg.method == "dpo" else 0
         run.summary(n_train_targets=len(pairs))
     else:  # rloo, rloo_offline: one pass over the feedback prompts, k samples each
         per_step = cfg.seqs_per_step // k
@@ -181,7 +183,7 @@ def run(config: dict, run) -> None:
             labels = pool_labels(policy, data, batch, [int(choice[i]) for i in batch])
             loss, stats = ce_backward(policy, [sources[i] for i in batch], labels)
             n_seq = len(batch)
-        elif cfg.method == "dpo":
+        elif cfg.method in ("dpo", "dpo_random"):
             p_idx, w_idx, l_idx = zip(*batch, strict=True)
             winners, losers = pool_labels(policy, data, p_idx, w_idx), pool_labels(policy, data, p_idx, l_idx)
             lp0_w = torch.tensor([pool[p]["samples"][s]["logp0"] for p, s in zip(p_idx, w_idx, strict=True)])

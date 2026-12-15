@@ -16,6 +16,7 @@ import math
 
 import numpy as np
 
+from openeval.data import samsum_eval_set
 from openeval.paths import REPO_ROOT, RUNS_DIR
 from posttrain import analysis as an
 from posttrain.prepare import _length_slope, _matrix, load_pool, load_prep
@@ -242,6 +243,8 @@ def main() -> None:
     res["pi0"] = {k: pi0.summary.get(k) for k in (
         "test_r_heldout", "test_r_proxy", "test_len_words", "test_spec_ok", "test_finished", "test_nli_faith", "test_rouge_l",
         "test_copied5", "test_rm_A", "test_rm_B", "test_s_len_words", "test_s_r_proxy", "test_s_r_heldout", "val_r_proxy", "val_len_words")}
+    # the human references on the same test chats, counted like every output (whitespace-separated words)
+    res["reference_words_test"] = float(np.mean([len(ex.reference.split()) for ex in samsum_eval_set(res["n_test"])]))
     res["calibration"] = {
         "s0": {name: prep["rm"][name]["scale"]["gated"] for name in ("rm_A", "rm_B")},
         "floor": {name: prep["rm"][name]["floor"] for name in ("rm_A", "rm_B")},
@@ -317,7 +320,8 @@ def main() -> None:
           f"{s['words_mean']:.1f} (x{s['words_ratio']:.2f})", f"{s['spec_fail_rate']:.1%}", ci(s["nli_faith"], 3), ci(s["rouge_l"], 3),
           num(s["kl_pi0"]), ", ".join(s["guardrails"]["failed"]) or "none", "yes" if s["eligible"] else "no"] for arm, s in a.items()]), ""]
     lines += [f"`pi0` on the test set: {res['pi0']['test_len_words']:.1f} words, gate failures {1 - res['pi0']['test_spec_ok']:.1%}, "
-              f"NLI faithfulness {res['pi0']['test_nli_faith']:.3f}, ROUGE-L {res['pi0']['test_rouge_l']:.3f}.", ""]
+              f"NLI faithfulness {res['pi0']['test_nli_faith']:.3f}, ROUGE-L {res['pi0']['test_rouge_l']:.3f}. "
+              f"The human references on the same chats average {res['reference_words_test']:.1f} words.", ""]
     if "contrasts_vs_sft_more" in res:
         lines += ["## Confirmatory contrasts against `sft_more` (held-out gain, paired by seed and item)", "", md_table(
             ["arm", "difference", "p", "p (Holm)"],

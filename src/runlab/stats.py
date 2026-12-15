@@ -412,8 +412,10 @@ def crossed_ci(d, *, alpha: float = 0.05) -> dict:
         V       = V_seed + V_item - V_resid
 
     The interval is ``mean +/- t(1 - alpha/2, df) * sqrt(V)`` with Satterthwaite degrees of
-    freedom. In simulation with 3 seeds this covers 92 to 96 percent across regimes where
-    the alternatives fall to 69 to 89 percent in their worst case. With a single seed it
+    freedom. In a simulation of 3 seeds on 300 items (projects/3_experiment_tool/coverage_sim.py)
+    it covers 93 to 98 percent of the time across regimes, where a bootstrap over items falls
+    to 30 percent when seeds differ and a t-interval over seed means to 84 percent when items
+    differ. With a single seed it
     reduces to the ordinary t-interval over items, and says so (``n_seeds == 1``): it then
     describes that one run, not the training procedure.
 

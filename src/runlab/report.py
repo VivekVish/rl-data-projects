@@ -474,20 +474,66 @@ def _movers_section(arms, order, baseline, pair_on, metric, k) -> str:
     return "".join(out) or _note("No arm to compare.")
 
 
+def _run_env(run) -> dict:
+    env = run.meta.get("env")
+    return env if isinstance(env, dict) else {}
+
+
+def _commits_text(all_runs) -> str | None:
+    """The commits the runs started from, with run counts: the first run's commit does not speak for the others."""
+    counts: Counter = Counter()
+    dirty = 0
+    for run in all_runs:
+        env = _run_env(run)
+        if env.get("git_sha"):
+            counts[str(env["git_sha"])[:9]] += 1
+            dirty += bool(env.get("git_dirty"))
+    if not counts:
+        return None
+    total = sum(counts.values())
+    if len(counts) == 1:
+        text = f"commit {next(iter(counts))}"
+    else:
+        text = f"{len(counts)} commits (" + ", ".join(f"{sha}: {n} runs" for sha, n in counts.most_common()) + ")"
+    if dirty:
+        text += f", {dirty} of {total} runs started with uncommitted files (listed per run below)"
+    return text
+
+
+def _run_metric(run, metric: str, rows_of: dict) -> Any:
+    """A run's value for a metric: its summary when it stored one, else the mean of that column over its samples."""
+    summary = run.summary if isinstance(run.summary, dict) else {}
+    if summary.get(metric) is not None:
+        return summary[metric]
+    if run.id not in rows_of:
+        rows_of[run.id] = run.samples()
+    values = [x for row in rows_of[run.id] if (x := _finite(row.get(metric))) is not None]
+    return sum(values) / len(values) if values else None
+
+
 def _runs_section(all_runs, by, pair_on, metrics) -> str:
-    headers = [("id", False), ("arm", False), (pair_on, False), ("status", False), ("duration", True)]
+    headers = [("id", False), ("arm", False), (pair_on, False), ("status", False), ("duration", True), ("commit", False)]
     headers += [(m, True) for m in metrics]
     rows = []
+    rows_of: dict = {}
     for run in all_runs:
+        env = _run_env(run)
+        files = env.get("git_dirty_files") or []
+        commit = str(env.get("git_sha") or "")[:9]
+        if files:
+            commit += f" (+{len(files)} uncommitted: {_short(', '.join(str(f) for f in files), 60)})"
+        elif env.get("git_dirty"):
+            commit += " (+uncommitted files)"
         cells = [_td(_e(run.id), cls="wrap"), _td(_e(run.tags.get(by, "")), cls="wrap"),
                  _td(_e(run.tags.get(pair_on, ""))),
-                 _td(_e(run.status)), _td(_dur(run.duration_s), True)]
-        summary = run.summary if isinstance(run.summary, dict) else {}
+                 _td(_e(run.status)), _td(_dur(run.duration_s), True), _td(_e(commit), cls="wrap")]
         for m in metrics:
-            value = summary.get(m)
+            value = _run_metric(run, m, rows_of)
             cells.append(_td("" if value is None else (_num(value) if _finite(value) is not None else _e(value)), True))
         rows.append("<tr>" + "".join(cells) + "</tr>")
-    return _table(headers, rows)
+    return _table(headers, rows) + _note(
+        "commit: the commit a run started from and the files that differed from it at that moment. A metric is the run's "
+        "summary value when it stored one, otherwise the mean of that column over its samples.")
 
 
 def _command(groups, by, baseline, metrics, pair_on, primary, proxy_metric, heldout_metrics, curves, title) -> str:
@@ -568,11 +614,11 @@ def build_report(
     title = title or f"runlab report: {', '.join(groups)}"
     status_counts = Counter(str(r.status) for r in all_runs)
     status_text = ", ".join(f"{n} {s}" for s, n in sorted(status_counts.items()))
-    env = all_runs[0].meta.get("env") or {}
     prov = [f"group {', '.join(groups)}", f"{len(all_runs)} runs ({status_text})",
             f"{len(order)} arms by {by}, baseline {baseline}"]
-    if isinstance(env, dict) and env.get("git_sha"):
-        prov.append(f"commit {str(env['git_sha'])[:12]}" + (" (dirty)" if env.get("git_dirty") else ""))
+    commits = _commits_text(all_runs)
+    if commits:
+        prov.append(commits)
     if generated_at:
         prov.append(f"generated {generated_at}")
     header = f'<header><h1>{_e(title)}</h1><p class="prov">{_e("; ".join(prov))}</p>'
