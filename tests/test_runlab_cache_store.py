@@ -1,12 +1,14 @@
 import json
 import multiprocessing as mp
+import shutil
+import subprocess
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from runlab.cache import Cache, canonical_json, digest, source_fingerprint
-from runlab.store import RunExists, RunStore
+from runlab.store import RunExists, RunStore, capture_env
 
 
 # ----------------------------------------------------------------------------- keys
@@ -243,3 +245,32 @@ def test_list_filters(tmp_path):
     assert store.list(status="failed") == []
     with pytest.raises(KeyError):
         store.get("nope")
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_capture_env_lists_dirty_files_exactly(tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "runs").mkdir()
+
+    def git(*args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                       cwd=repo, check=True, capture_output=True)
+
+    git("init", "-q")
+    (repo / "src" / "model.py").write_text("a\n")
+    (repo / "zz old.txt").write_text("b\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "init")
+    clean = capture_env(repo, exclude=repo / "runs")
+    assert clean["git_dirty"] is False and clean["git_dirty_files"] == []
+
+    # " M src/model.py" sorts first, so git's output starts with a space: stripping it used to
+    # cut the first path to "rc/model.py"
+    (repo / "src" / "model.py").write_text("changed\n")
+    git("mv", "zz old.txt", "zz new.txt")  # a rename, and a path with a space
+    (repo / "notes.md").write_text("untracked\n")
+    (repo / "runs" / "run.json").write_text("{}")  # the run store itself is left out
+    env = capture_env(repo, exclude=repo / "runs")
+    assert env["git_dirty"] is True
+    assert sorted(env["git_dirty_files"]) == ["notes.md", "src/model.py", "zz new.txt"]

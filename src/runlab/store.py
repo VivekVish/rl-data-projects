@@ -57,12 +57,33 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _git(args: list[str], cwd: Path) -> str | None:
+def _git(args: list[str], cwd: Path, strip: bool = True) -> str | None:
     try:
-        out = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, timeout=5)
-        return out.stdout.strip() if out.returncode == 0 else None
+        out = subprocess.run(
+            ["git", *args], cwd=cwd, capture_output=True, timeout=5, encoding="utf-8", errors="replace"
+        )
     except (OSError, subprocess.SubprocessError):
         return None
+    if out.returncode != 0:
+        return None
+    return out.stdout.strip() if strip else out.stdout
+
+
+def _porcelain_paths(status: str) -> list[str]:
+    """Paths from ``git status --porcelain -z``. Each entry is ``XY path``, NUL-terminated, and a
+    rename or copy is followed by one more entry holding the original path. Status must not be
+    stripped: a leading space is the X column of the first entry (" M path")."""
+    entries = status.split("\0")
+    paths, i = [], 0
+    while i < len(entries):
+        entry = entries[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        paths.append(entry[3:])
+        if "R" in entry[:2] or "C" in entry[:2]:
+            i += 1  # the original path of the rename or copy
+    return paths
 
 
 def capture_env(cwd: Path | None = None, exclude: Path | None = None) -> dict:
@@ -79,7 +100,7 @@ def capture_env(cwd: Path | None = None, exclude: Path | None = None) -> dict:
         if mod is not None:
             packages[name] = getattr(mod, "__version__", "?")
     sha = _git(["rev-parse", "HEAD"], cwd)
-    args = ["status", "--porcelain"]
+    args = ["status", "--porcelain", "-z"]
     top = _git(["rev-parse", "--show-toplevel"], cwd)
     if exclude is not None and top:
         try:
@@ -87,7 +108,8 @@ def capture_env(cwd: Path | None = None, exclude: Path | None = None) -> dict:
             args += ["--", ".", f":(top,exclude){inside.as_posix()}"]
         except ValueError:
             pass  # the store is outside the repository: nothing to exclude
-    status = _git(args, top or cwd)
+    status = _git(args, top or cwd, strip=False)
+    dirty_files = _porcelain_paths(status) if status else []
     return {
         "python": platform.python_version(),
         "platform": platform.platform(),
@@ -95,9 +117,9 @@ def capture_env(cwd: Path | None = None, exclude: Path | None = None) -> dict:
         "cpu_count": os.cpu_count(),
         "argv": list(sys.argv),
         "git_sha": sha,
-        "git_dirty": bool(status) if status is not None else None,
+        "git_dirty": bool(dirty_files) if status is not None else None,
         # which files differed, so a reader can tell an edited README from edited training code
-        "git_dirty_files": [line[3:] for line in status.splitlines()][:50] if status else [],
+        "git_dirty_files": dirty_files[:50],
         "packages": packages,
     }
 
